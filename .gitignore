@@ -39,3 +39,17 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+!.env.example
+
+# Playwright
+/test-results/
+/playwright-report/
+
+# Imágenes subidas en desarrollo
+/storage/
+
+# imágenes subidas en desarrollo y artefactos de pruebas
+/storage/
+/test-results/
+/playwright-report/

@@ -1,26 +1,215 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* =====================================================================
+   CercaPuno · Sistema de diseño
+   Paleta "Altiplano":
+     piedra  → neutros cálidos (sillar, adobe seco): fondos, bordes, texto
+     lago    → azul profundo del Titicaca: acción primaria, enlaces, foco
+     adobe   → terracota de la tierra y los tejidos: acento, "Pedir un producto"
+     exito / aviso / error → estados de disponibilidad (siempre con ícono + texto)
+   Contrastes verificados (WCAG 2.2 AA, texto normal ≥ 4.5:1) en docs/diseno.md
+   ===================================================================== */
+
+@theme {
+  --color-piedra-50: #faf7f2;   /* fondo de página */
+  --color-piedra-100: #f3eee6;  /* superficies secundarias */
+  --color-piedra-200: #e7dfd3;  /* bordes suaves, divisores */
+  --color-piedra-300: #d4c9b9;  /* bordes de inputs */
+  --color-piedra-400: #b0a391;  /* íconos decorativos */
+  --color-piedra-500: #857a6b;  /* íconos (no usar para texto pequeño) */
+  --color-piedra-600: #6b6255;  /* texto secundario · 5.6:1 */
+  --color-piedra-700: #524a40;  /* texto de apoyo · 8.1:1 */
+  --color-piedra-800: #3a342d;
+  --color-piedra-900: #231f1b;  /* texto principal · 15.3:1 */
+  --color-piedra-950: #15120f;
+
+  --color-lago-50: #eef6f8;
+  --color-lago-100: #d5e9ef;
+  --color-lago-200: #acd3df;
+  --color-lago-300: #79b5c8;
+  --color-lago-400: #4893ad;
+  --color-lago-500: #2c7893;
+  --color-lago-600: #1f6680;    /* enlaces · 6.0:1 */
+  --color-lago-700: #1a5267;    /* botón primario · 8.0:1 */
+  --color-lago-800: #18455a;    /* hover */
+  --color-lago-900: #163a4b;
+  --color-lago-950: #0c2431;
+
+  --color-adobe-50: #fcf3ee;
+  --color-adobe-100: #f9e3d7;
+  --color-adobe-200: #f2c4ad;
+  --color-adobe-300: #e99f7c;
+  --color-adobe-400: #de744a;
+  --color-adobe-500: #cc582b;
+  --color-adobe-600: #b5461f;   /* acento · 5.1:1 */
+  --color-adobe-700: #953a1c;   /* acento hover · 6.8:1 */
+  --color-adobe-800: #79311d;
+  --color-adobe-900: #632b1b;
+
+  --color-exito-50: #e9f4ea;
+  --color-exito-100: #cfe7d3;
+  --color-exito-600: #3a7f49;
+  --color-exito-700: #2f6b3c;   /* "Disponible según comercio" */
+
+  --color-aviso-50: #fdf1dc;
+  --color-aviso-100: #f8e0b0;
+  --color-aviso-600: #a86600;
+  --color-aviso-700: #8a5300;   /* "Por confirmar" */
+  --color-estrella: #b47c00;     /* estrellas de valoración: 3.4:1 sobre blanco (gráfico) */
+
+  --color-error-50: #fbe9e7;
+  --color-error-100: #f5cdc8;
+  --color-error-600: #c0392f;
+  --color-error-700: #a32b23;   /* "Agotado" */
+
+  --color-whatsapp: #157a45;    /* verde WhatsApp oscurecido para contraste 5.0:1 */
+  --color-whatsapp-oscuro: #0f5f35;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+
+  --radius-tarjeta: 0.875rem;
+  --shadow-tarjeta: 0 1px 2px rgb(35 31 27 / 0.06), 0 1px 3px rgb(35 31 27 / 0.08);
+  --shadow-elevada: 0 8px 24px rgb(35 31 27 / 0.12);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-piedra-50 text-piedra-900 font-sans antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-display text-piedra-900;
+    text-wrap: balance;
+  }
+  a {
+    @apply text-inherit;
+  }
+  /* Foco visible y consistente para teclado */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-lago-600;
+  }
+  ::selection {
+    @apply bg-lago-100 text-lago-900;
+  }
+  input, select, textarea {
+    font-size: 1rem; /* evita zoom automático en iOS */
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@utility contenedor {
+  @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
 }
+
+/* Leaflet: los marcadores usan divIcon propio */
+.marcador-tienda {
+  background: transparent;
+  border: none;
+}
+
+/* ---------- Vista de mapa de /buscar: marcadores con precio ---------- */
+.marcador-precio-envoltura {
+  background: transparent;
+  border: none;
+}
+.marcador-precio {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, calc(-100% - 7px));
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  font: 600 13px/1.2 var(--font-sans, system-ui);
+  color: #fff;
+  background: var(--color-lago-700);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.28);
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s;
+}
+/* Cola del globo: señala el punto exacto de la tienda */
+.marcador-precio::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: inherit;
+  border-top-color: var(--cola, var(--color-lago-700));
+  border-bottom: 0;
+}
+.marcador-precio__n {
+  font-weight: 500;
+  opacity: 0.85;
+}
+.marcador-precio--disponible { --cola: var(--color-lago-700); }
+.marcador-precio--por_confirmar { background: var(--color-aviso-700); --cola: var(--color-aviso-700); }
+.marcador-precio--agotado { background: var(--color-piedra-600); --cola: var(--color-piedra-600); }
+.marcador-precio--activo {
+  transform: translate(-50%, calc(-100% - 7px)) scale(1.18);
+  background: var(--color-adobe-600);
+  --cola: var(--color-adobe-600);
+}
+.leaflet-marker-icon:focus-visible .marcador-precio {
+  outline: 3px solid var(--color-adobe-500);
+  outline-offset: 2px;
+}
+
+/* Tú estás aquí */
+.punto-usuario-envoltura {
+  background: transparent;
+  border: none;
+}
+.punto-usuario {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #2563eb;
+  border: 4px solid #fff;
+  box-shadow: 0 0 0 0 rgb(37 99 235 / 0.5), 0 1px 4px rgb(0 0 0 / 0.35);
+  animation: pulso-usuario 2s infinite;
+}
+@keyframes pulso-usuario {
+  70% { box-shadow: 0 0 0 14px rgb(37 99 235 / 0), 0 1px 4px rgb(0 0 0 / 0.35); }
+  100% { box-shadow: 0 0 0 0 rgb(37 99 235 / 0), 0 1px 4px rgb(0 0 0 / 0.35); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .punto-usuario { animation: none; }
+  .marcador-precio { transition: none; }
+}
+.radio-busqueda {
+  stroke: #2563eb;
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+  fill: #2563eb;
+  fill-opacity: 0.06;
+}
+
+/* Popup de la tienda */
+.popup-tienda { font: 14px/1.4 var(--font-sans, system-ui); color: var(--color-piedra-900); }
+.popup-tienda a { color: var(--color-lago-700); }
+.popup-nombre { display: block; font-weight: 700; font-size: 15px; text-decoration: none; }
+.popup-nombre:hover { text-decoration: underline; }
+.popup-tienda p { margin: 2px 0 !important; color: var(--color-piedra-700); }
+.popup-ap--abierto { color: var(--color-exito-700); font-weight: 600; }
+.popup-ap--pronto { color: var(--color-aviso-700); font-weight: 600; }
+.popup-ap--cerrado { color: var(--color-error-700); font-weight: 600; }
+.popup-dist { font-weight: 600; color: var(--color-piedra-900) !important; }
+.popup-tienda ul { margin: 6px 0 4px; padding: 0; list-style: none; border-top: 1px solid var(--color-piedra-200); }
+.popup-tienda li { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding: 4px 0; border-bottom: 1px solid var(--color-piedra-100); }
+.popup-tienda li a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.popup-precio { font-weight: 600; }
+.popup-disp { grid-column: 1 / -1; font-size: 12px; font-weight: 600; }
+.popup-disp--disponible { color: var(--color-exito-700); }
+.popup-disp--por_confirmar { color: var(--color-aviso-700); }
+.popup-disp--agotado { color: var(--color-error-700); }
+.popup-mas { display: inline-block; font-size: 13px; margin-bottom: 4px; }
+.popup-llegar { display: inline-block; margin-top: 4px; font-weight: 600; }

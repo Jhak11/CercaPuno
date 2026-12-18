@@ -1,0 +1,58 @@
+"use client";
+
+import Link from "next/link";
+import { Suspense } from "react";
+import { usePathname } from "next/navigation";
+import { Bell, Bookmark, Heart, Megaphone, UserRound } from "lucide-react";
+import { InsigniaConteo } from "@/components/notificaciones/icono-notificacion";
+import type { ConteoNotificaciones } from "@/lib/datos-notificaciones";
+import { cn } from "@/lib/utils";
+
+const PESTANAS: { href: string; etiqueta: string; Icono: typeof Bell; conteo?: keyof ConteoNotificaciones; aviso?: string }[] = [
+  { href: "/cuenta/guardados", etiqueta: "Guardados", Icono: Bookmark },
+  { href: "/cuenta/tiendas", etiqueta: "Mis tiendas", Icono: Heart },
+  { href: "/cuenta/solicitudes", etiqueta: "Mis solicitudes", Icono: Megaphone, conteo: "solicitudes", aviso: "respuestas nuevas" },
+  { href: "/cuenta/notificaciones", etiqueta: "Notificaciones", Icono: Bell, conteo: "total", aviso: "sin leer" },
+  { href: "/cuenta/perfil", etiqueta: "Perfil", Icono: UserRound },
+];
+
+/** Navegación local de la sección "Mi cuenta". */
+export function NavCuenta({ conteo }: { conteo?: ConteoNotificaciones }) {
+  return (
+    <Suspense fallback={<NavCuentaBase ruta="" conteo={conteo} />}>
+      <NavCuentaConRuta conteo={conteo} />
+    </Suspense>
+  );
+}
+
+function NavCuentaConRuta({ conteo }: { conteo?: ConteoNotificaciones }) {
+  return <NavCuentaBase ruta={usePathname()} conteo={conteo} />;
+}
+
+function NavCuentaBase({ ruta, conteo }: { ruta: string; conteo?: ConteoNotificaciones }) {
+  return (
+    <nav aria-label="Secciones de mi cuenta" className="-mx-4 mt-4 overflow-x-auto border-b border-piedra-200 px-4">
+      <ul className="flex gap-1">
+        {PESTANAS.map(({ href, etiqueta, Icono, conteo: clave, aviso }) => {
+          const activo = ruta.startsWith(href);
+          return (
+            <li key={href}>
+              <Link
+                href={href}
+                aria-current={activo ? "page" : undefined}
+                className={cn(
+                  "-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 border-transparent px-3 py-3 font-medium text-piedra-700 hover:text-piedra-900",
+                  activo && "border-lago-700 text-lago-800",
+                )}
+              >
+                <Icono aria-hidden className="size-4" />
+                {etiqueta}
+                {clave && conteo && <InsigniaConteo n={conteo[clave]} etiqueta={aviso ?? ""} />}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}

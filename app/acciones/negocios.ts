@@ -1,0 +1,173 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { esUuid } from "@/lib/db";
+import {
+  cambiarActivo,
+  cambiarDisponibilidad,
+  confirmarVigencia,
+  eliminarProducto,
+  guardarProducto,
+  guardarTienda,
+  miTienda,
+} from "@/lib/datos-negocios";
+import { ErrorImagen, guardarImagen } from "@/lib/imagenes";
+import { camposDe, disponibilidad, erroresDe, idOpcional, precioOpcional, textoOpcional, type EstadoForm } from "@/lib/formularios";
+import { obtenerSesionVigente } from "@/lib/sesion";
+import { MENSAJE_LIMITE, type Disponibilidad } from "@/lib/taxonomia";
+
+const esLimite = (e: unknown) => e instanceof Error && e.message.includes("LIMITE_PRODUCTOS");
+
+async function comerciante() {
+  const s = await obtenerSesionVigente();
+  return s && s.rol === "comerciante" ? s : null;
+}
+
+const coordenada = z
+  .string()
+  .trim()
+  .transform((v) => (v === "" || !Number.isFinite(Number(v)) ? null : Number(v)));
+
+const esquemaTienda = z.object({
+  nombre: z.string().trim().min(2, "Escribe el nombre de tu tienda").max(80, "Máximo 80 caracteres"),
+  rubro_id: idOpcional.refine((v) => v !== null, "Elige el rubro principal"),
+  zona_id: idOpcional.refine((v) => v !== null, "Elige la zona donde está tu tienda"),
+  direccion: textoOpcional(160),
+  referencia: textoOpcional(160),
+  whatsapp: z
+    .string()
+    .transform((v) => v.replace(/\D/g, "").replace(/^51(?=9\d{8}$)/, ""))
+    .refine((v) => /^9\d{8}$/.test(v), "Escribe un celular de 9 dígitos que empiece con 9")
+    .transform((v) => `51${v}`),
+  horario: textoOpcional(80),
+  descripcion: textoOpcional(400),
+  lat: coordenada,
+  lng: coordenada,
+});
+
+const hora = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Hora no válida");
+const esquemaHorarios = z
+  .array(z.object({ dia: z.number().int().min(1).max(7), abre: hora, cierra: hora }))
+  .max(14)
+  .superRefine((turnos, ctx) => {
+    for (const t of turnos) {
+      if (t.abre >= t.cierra) ctx.addIssue({ code: "custom", message: "La hora de cierre debe ser posterior a la de apertura." });
+    }
+    for (let d = 1; d <= 7; d++) {
+      const delDia = turnos.filter((t) => t.dia === d).sort((a, b) => a.abre.localeCompare(b.abre));
+      if (delDia.length > 2) ctx.addIssue({ code: "custom", message: "Máximo dos turnos por día." });
+      if (delDia.length === 2 && delDia[1].abre < delDia[0].cierra) ctx.addIssue({ code: "custom", message: "Los turnos de un mismo día no pueden cruzarse." });
+    }
+  });
+
+function leerHorarios(valor: FormDataEntryValue | null) {
+  if (typeof valor !== "string" || valor === "") return { ok: true as const, datos: undefined };
+  try {
+    const r = esquemaHorarios.safeParse(JSON.parse(valor));
+    return r.success ? { ok: true as const, datos: r.data } : { ok: false as const, error: r.error.issues[0]?.message ?? "Horario no válido" };
+  } catch {
+    return { ok: false as const, error: "Horario no válido" };
+  }
+}
+
+export async function guardarTiendaAccion(_prev: EstadoForm, form: FormData): Promise<EstadoForm> {
+  const s = await comerciante();
+  if (!s) return { error: "Necesitas una cuenta de comerciante." };
+  const campos = camposDe(form, ["nombre", "rubro_id", "zona_id", "direccion", "referencia", "whatsapp", "horario", "descripcion", "lat", "lng", "horarios"]);
+  const datos = esquemaTienda.safeParse(campos);
+  const horarios = leerHorarios(form.get("horarios"));
+  if (!datos.success || !horarios.ok) {
+    return { campos, errores: { ...(datos.success ? {} : erroresDe(datos.error)), ...(horarios.ok ? {} : { horarios: horarios.error }) } };
+  }
+  const nueva = !(await miTienda(s.id));
+  await guardarTienda(s.id, datos.data, horarios.datos);
+  revalidatePath("/negocios", "layout");
+  revalidatePath("/tiendas");
+  if (nueva) redirect("/negocios/productos/nuevo?aviso=tienda-creada");
+  return { ok: true, campos };
+}
+
+const esquemaProducto = z.object({
+  nombre: z.string().trim().min(2, "Escribe el nombre del producto").max(120, "Máximo 120 caracteres"),
+  categoria_id: idOpcional.refine((v) => v !== null, "Elige una categoría"),
+  precio: precioOpcional,
+  descripcion: textoOpcional(1000),
+  disponibilidad,
+  etiquetas: z
+    .string()
+    .transform((v) => [...new Set(v.split(",").map((e) => e.trim().toLowerCase()).filter((e) => e.length > 1))].slice(0, 8)),
+});
+
+export async function guardarProductoAccion(_prev: EstadoForm, form: FormData): Promise<EstadoForm> {
+  const s = await comerciante();
+  if (!s) return { error: "Necesitas una cuenta de comerciante." };
+  const tienda = await miTienda(s.id);
+  if (!tienda) return { error: "Primero registra tu tienda." };
+
+  const campos = camposDe(form, ["nombre", "categoria_id", "precio", "descripcion", "disponibilidad", "etiquetas"]);
+  const datos = esquemaProducto.safeParse(campos);
+  if (!datos.success) return { campos, errores: erroresDe(datos.error) };
+
+  let foto_url: string | null | undefined;
+  try {
+    foto_url = (await guardarImagen(form.get("foto"), "productos")) ?? (form.get("quitar_foto") === "1" ? null : undefined);
+  } catch (e) {
+    if (e instanceof ErrorImagen) return { campos, errores: { foto: e.message } };
+    throw e;
+  }
+
+  const id = String(form.get("id") ?? "");
+  let guardado;
+  try {
+    guardado = await guardarProducto(s.id, tienda.id, esUuid(id) ? id : null, {
+      ...datos.data,
+      categoria_id: datos.data.categoria_id!,
+      foto_url,
+    });
+  } catch (e) {
+    if (esLimite(e)) return { campos, error: MENSAJE_LIMITE };
+    throw e;
+  }
+  if (!guardado) return { campos, error: "No se pudo guardar el producto." };
+  revalidatePath("/negocios/productos");
+  redirect(`/negocios/productos?aviso=${esUuid(id) ? "actualizado" : "creado"}`);
+}
+
+export async function cambiarDisponibilidadAccion(id: string, disp: Disponibilidad) {
+  const s = await comerciante();
+  if (!s || !esUuid(id) || !["disponible", "por_confirmar", "agotado"].includes(disp)) return { ok: false };
+  await cambiarDisponibilidad(s.id, id, disp);
+  revalidatePath("/negocios/productos");
+  return { ok: true };
+}
+
+export async function confirmarVigenciaAccion(id: string) {
+  const s = await comerciante();
+  if (!s || !esUuid(id)) return { ok: false };
+  await confirmarVigencia(s.id, id);
+  revalidatePath("/negocios/productos");
+  return { ok: true };
+}
+
+export async function cambiarActivoAccion(id: string, activo: boolean): Promise<{ ok: boolean; error?: string }> {
+  const s = await comerciante();
+  if (!s || !esUuid(id)) return { ok: false };
+  try {
+    await cambiarActivo(s.id, id, activo);
+  } catch (e) {
+    if (esLimite(e)) return { ok: false, error: MENSAJE_LIMITE };
+    throw e;
+  }
+  revalidatePath("/negocios/productos");
+  return { ok: true };
+}
+
+export async function eliminarProductoAccion(id: string) {
+  const s = await comerciante();
+  if (!s || !esUuid(id)) return;
+  await eliminarProducto(s.id, id);
+  revalidatePath("/negocios/productos");
+  redirect("/negocios/productos?aviso=eliminado");
+}

@@ -1,0 +1,40 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { FormularioProducto } from "@/components/negocios/formulario-producto";
+import { Esqueleto, MigasDePan } from "@/components/ui/varios";
+import { obtenerCategorias } from "@/lib/datos";
+import { miProducto, miTienda } from "@/lib/datos-negocios";
+import { exigirComerciante } from "@/lib/sesion";
+
+export const metadata: Metadata = { title: "Editar producto" };
+
+export default function PaginaEditarProducto({ params }: PageProps<"/negocios/productos/[id]">) {
+  return (
+    <Suspense fallback={<Esqueleto className="h-[36rem]" />}>
+      <Contenido params={params} />
+    </Suspense>
+  );
+}
+
+async function Contenido({ params }: { params: PageProps<"/negocios/productos/[id]">["params"] }) {
+  const { id } = await params;
+  const sesion = await exigirComerciante(`/negocios/productos/${id}`);
+  const [producto, tienda, categorias] = await Promise.all([miProducto(sesion.id, id), miTienda(sesion.id), obtenerCategorias()]);
+  if (!producto) notFound();
+  return (
+    <>
+      <MigasDePan className="mb-4" migas={[{ etiqueta: "Mis productos", href: "/negocios/productos" }, { etiqueta: producto.nombre }]} />
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <h1 className="text-3xl font-semibold">Editar producto</h1>
+        {producto.activo && (
+          <Link href={`/producto/${producto.id}`} className="text-sm font-medium text-lago-700 hover:underline">Ver como comprador</Link>
+        )}
+      </div>
+      <div className="max-w-3xl rounded-3xl border border-piedra-200 bg-white p-5 sm:p-7">
+        <FormularioProducto producto={producto} categorias={categorias} rubroId={tienda?.rubro_id ?? null} />
+      </div>
+    </>
+  );
+}

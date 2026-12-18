@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CercaPuno
 
-## Getting Started
+Plataforma de búsqueda local de productos y demanda inversa para Puno.
+Proyecto del curso Interacción Humano Computador. El plan está en [`docs/PlanDesarrollo.md`](docs/PlanDesarrollo.md) y la documentación técnica en [`docs/InformeTecnico.md`](docs/InformeTecnico.md).
 
-First, run the development server:
+## Requisitos
+
+- Node.js 20 o superior
+- Docker Desktop
+
+## Puesta en marcha
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local      # y cambia SESSION_SECRET por un valor aleatorio
+npm run db:up                   # levanta PostgreSQL 16 en Docker (puerto 5433)
+npm run db:reset                # crea esquema + RLS + búsqueda + datos semilla
+npm run dev                     # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Cuentas de prueba
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Todas usan la contraseña `cercapuno123`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Rol | Correo |
+|---|---|
+| Comerciante (Ferretería El Altiplano) | altiplano@cercapuno.pe |
+| Comerciante (TecnoPuno Accesorios) | tecnopuno@cercapuno.pe |
+| Comprador | lucia@cercapuno.pe · kevin@cercapuno.pe · sofia@cercapuno.pe |
 
-## Learn More
+## Scripts
 
-To learn more about Next.js, take a look at the following resources:
+| Comando | Qué hace |
+|---|---|
+| `npm run db:up` / `db:down` | Inicia / detiene el contenedor de PostgreSQL |
+| `npm run db:reset` | Borra la BD local y la vuelve a crear con la semilla |
+| `npm run db:migrate` | Aplica solo las migraciones |
+| `npm test` | Pruebas de RLS y búsqueda (Vitest, requiere la BD) |
+| `npx playwright test` | Pruebas E2E en 1280 px y 375 px (requiere `npm run build && npm start`) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Cómo se aplica RLS
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+La app se conecta como `cercapuno_app`, un rol **sin privilegios propios**. Cada consulta
+(`lib/db.ts`) abre una transacción que adopta el rol de Supabase que corresponde
+(`anon`, `authenticated` o `service_role`) y fija el claim `sub` que lee `auth.uid()`.
+Así las políticas de `db/migrations/0002_rls.sql` se aplican siempre, igual que en Supabase.
 
-## Deploy on Vercel
+## Paso a Supabase
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Ejecutar `db/migrations/*.sql` en Supabase. **No** ejecutar `db/local/`, porque Supabase ya
+   tiene esos roles, `auth.users` y `auth.uid()`.
+2. Sustituir el ingreso propio (`app/acciones/auth.ts`) por Supabase Auth. El trigger
+   `crear_perfil_desde_auth` ya crea el perfil a partir de `raw_user_meta_data`.
+3. Apuntar `DATABASE_URL` a la conexión de Supabase, o migrar las consultas al cliente de Supabase.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Despliegue (Vercel + Supabase)
+
+1. **Supabase.** Crea un proyecto, de preferencia en la región São Paulo (`sa-east-1`), la más cercana a Puno.
+   - **Base de datos:** prepárala desde tu máquina con la cadena *Session pooler* (puerto 5432):
+     ```bash
+     DATABASE_ADMIN_URL="postgres://postgres.<ref>:<password>@aws-0-sa-east-1.pooler.supabase.com:5432/postgres" npm run db:setup
+     ```
+     `db:setup` aplica `db/migrations` y la semilla. **No** ejecuta `db/local/00_supabase_compat.sql`, que solo emula Supabase en Docker. Para cambios futuros usa `npm run db:migrate` con la misma variable.
+   - **Storage:** crea un bucket **público** llamado `imagenes`, donde se guardan las fotos subidas por tiendas y compradores.
+2. **Vercel.** Importa el repositorio y define estas variables de entorno (Production):
+   | Variable | Valor |
+   |---|---|
+   | `DATABASE_URL` | Cadena *Transaction pooler* (puerto **6543**) |
+   | `SESSION_SECRET` | Valor aleatorio largo (distinto del de desarrollo) |
+   | `SUPABASE_URL` | `https://<ref>.supabase.co` |
+   | `SUPABASE_SERVICE_ROLE_KEY` | Clave *service_role* / *secret* (solo servidor) |
+
+   Configura la región de las funciones en *Settings → Functions* como `gru1` (São Paulo), igual que la base.
+
+La app no usa Supabase Auth: tiene sesión propia (JWT en una cookie httpOnly) y aplica RLS cambiando de rol (`anon`, `authenticated` o `service_role`) en cada transacción. El acceso a `auth.users` pasa por las funciones de `0008_cuentas.sql`.

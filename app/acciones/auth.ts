@@ -1,0 +1,93 @@
+"use server";
+
+import bcrypt from "bcryptjs";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { comoServicio } from "@/lib/db";
+import { cerrarSesion, iniciarSesion } from "@/lib/sesion";
+import type { Rol } from "@/lib/jwt";
+
+export type EstadoFormulario = {
+  error?: string;
+  campos?: Record<string, string>;
+  errores?: Partial<Record<string, string>>;
+};
+
+/** Solo rutas internas (evita redirecciones abiertas) y acordes al rol. */
+function destinoSeguro(valor: FormDataEntryValue | null, rol: Rol) {
+  const porDefecto = rol === "comerciante" ? "/negocios" : "/";
+  const v = typeof valor === "string" ? valor : "";
+  if (!v.startsWith("/") || v.startsWith("//")) return porDefecto;
+  if (v.startsWith("/negocios") && rol !== "comerciante") return "/cuenta/perfil?aviso=solo-comerciantes";
+  return v;
+}
+
+const esquemaIngreso = z.object({
+  email: z.email("Escribe un correo válido, por ejemplo nombre@correo.com").trim().toLowerCase(),
+  password: z.string().min(1, "Escribe tu contraseña"),
+});
+
+export async function ingresar(_prev: EstadoFormulario, form: FormData): Promise<EstadoFormulario> {
+  const datos = esquemaIngreso.safeParse({ email: form.get("email"), password: form.get("password") });
+  const campos = { email: String(form.get("email") ?? "") };
+  if (!datos.success) {
+    return { campos, errores: Object.fromEntries(datos.error.issues.map((i) => [String(i.path[0]), i.message])) };
+  }
+
+  const [usuario] = await comoServicio(
+    (tx) => tx<{ id: string; encrypted_password: string; nombre: string; rol: Rol }[]>`
+      select * from credenciales_de(${datos.data.email})`,
+  );
+
+  const valido = usuario ? await bcrypt.compare(datos.data.password, usuario.encrypted_password) : false;
+  if (!usuario || !valido) {
+    return { campos, error: "El correo o la contraseña no coinciden. Revisa e inténtalo de nuevo." };
+  }
+
+  await iniciarSesion({ id: usuario.id, nombre: usuario.nombre, rol: usuario.rol });
+  redirect(destinoSeguro(form.get("siguiente"), usuario.rol));
+}
+
+const esquemaRegistro = z.object({
+  nombre: z.string().trim().min(2, "Escribe tu nombre (mínimo 2 letras)").max(60, "Máximo 60 caracteres"),
+  email: z.email("Escribe un correo válido, por ejemplo nombre@correo.com").trim().toLowerCase(),
+  password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres").max(72),
+  rol: z.enum(["consumidor", "comerciante"], { message: "Elige cómo usarás CercaPuno" }),
+});
+
+export async function registrarse(_prev: EstadoFormulario, form: FormData): Promise<EstadoFormulario> {
+  const crudo = {
+    nombre: form.get("nombre"),
+    email: form.get("email"),
+    password: form.get("password"),
+    rol: form.get("rol"),
+  };
+  const campos = { nombre: String(crudo.nombre ?? ""), email: String(crudo.email ?? ""), rol: String(crudo.rol ?? "") };
+  const datos = esquemaRegistro.safeParse(crudo);
+  if (!datos.success) {
+    return { campos, errores: Object.fromEntries(datos.error.issues.map((i) => [String(i.path[0]), i.message])) };
+  }
+
+  const hash = await bcrypt.hash(datos.data.password, 10);
+  let id: string;
+  try {
+    const [fila] = await comoServicio(
+      (tx) => tx<{ id: string }[]>`
+        select registrar_usuario(${datos.data.email}, ${hash}, ${tx.json({ nombre: datos.data.nombre, rol: datos.data.rol })}) as id`,
+    );
+    id = fila.id;
+  } catch (e) {
+    if ((e as { code?: string }).code === "23505") {
+      return { campos, errores: { email: "Ya existe una cuenta con este correo. ¿Quieres ingresar?" } };
+    }
+    throw e;
+  }
+
+  await iniciarSesion({ id, nombre: datos.data.nombre, rol: datos.data.rol });
+  redirect(destinoSeguro(form.get("siguiente"), datos.data.rol));
+}
+
+export async function salir() {
+  await cerrarSesion();
+  redirect("/");
+}

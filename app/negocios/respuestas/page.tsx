@@ -1,0 +1,69 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { MessageSquareReply } from "lucide-react";
+import { InsigniaDisponibilidad } from "@/components/producto/insignia-disponibilidad";
+import { InsigniaEstadoSolicitud } from "@/components/solicitud/tarjeta-solicitud";
+import { clasesBoton } from "@/components/ui/boton";
+import { Tiempo } from "@/components/ui/tiempo";
+import { Esqueleto, EstadoVacio } from "@/components/ui/varios";
+import { misRespuestas } from "@/lib/datos-solicitudes";
+import { exigirComerciante } from "@/lib/sesion";
+import { formatearPrecio, plural } from "@/lib/utils";
+
+export const metadata: Metadata = { title: "Mis respuestas" };
+
+export default function PaginaMisRespuestas() {
+  return (
+    <>
+      <h1 className="text-3xl font-semibold">Mis respuestas</h1>
+      <p className="mb-5 mt-1 text-piedra-700">Seguimiento de las cotizaciones que enviaste a compradores.</p>
+      <Suspense fallback={<div className="space-y-3">{[0, 1, 2].map((i) => <Esqueleto key={i} className="h-24" />)}</div>}>
+        <Lista />
+      </Suspense>
+    </>
+  );
+}
+
+async function Lista() {
+  const sesion = await exigirComerciante("/negocios/respuestas");
+  const respuestas = await misRespuestas(sesion.id);
+  if (respuestas.length === 0) {
+    return (
+      <EstadoVacio
+        icono={<MessageSquareReply />}
+        titulo="Aún no respondiste solicitudes"
+        acciones={<Link href="/negocios/solicitudes" className={clasesBoton("primario")}>Ver solicitudes</Link>}
+      >
+        Cuando respondas a un comprador, tu respuesta aparecerá aquí.
+      </EstadoVacio>
+    );
+  }
+  return (
+    <>
+      <p className="mb-2 text-sm text-piedra-600">{plural(respuestas.length, "respuesta enviada", "respuestas enviadas")}</p>
+      <ul className="divide-y divide-piedra-200 overflow-hidden rounded-tarjeta border border-piedra-200 bg-white">
+        {respuestas.map((r) => (
+          <li key={r.id} className="grid gap-2 p-4 sm:grid-cols-[1fr_auto] sm:items-center">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <InsigniaEstadoSolicitud estado={r.solicitud_estado} />
+                <Link href={`/solicitudes/${r.solicitud_id}`} className="font-semibold hover:text-lago-700 hover:underline">
+                  {r.solicitud}
+                </Link>
+              </div>
+              <p className="mt-1 line-clamp-2 text-sm text-piedra-700">“{r.mensaje}”</p>
+              <p className="mt-1 text-xs text-piedra-600">
+                {r.solicitud_zona ?? "Cualquier zona"} · respondiste <Tiempo fecha={r.creado_en} />
+              </p>
+            </div>
+            <div className="flex items-center gap-3 sm:flex-col sm:items-end">
+              <span className="text-lg font-bold">{formatearPrecio(r.precio)}</span>
+              <InsigniaDisponibilidad estado={r.disponibilidad} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}

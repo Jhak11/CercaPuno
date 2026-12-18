@@ -1,0 +1,34 @@
+import { CircleCheck, Heart, Megaphone, MessageSquareReply, RefreshCw, Star } from "lucide-react";
+import type { TipoNotificacion } from "@/lib/datos-notificaciones";
+import { cn } from "@/lib/utils";
+
+const ICONOS: Record<TipoNotificacion, { Icono: typeof Megaphone; tono: string; etiqueta: string }> = {
+  respuesta_nueva: { Icono: MessageSquareReply, tono: "bg-exito-50 text-exito-700", etiqueta: "Nueva respuesta" },
+  respuesta_actualizada: { Icono: RefreshCw, tono: "bg-lago-50 text-lago-700", etiqueta: "Respuesta actualizada" },
+  solicitud_nueva: { Icono: Megaphone, tono: "bg-adobe-50 text-adobe-700", etiqueta: "Solicitud de tu rubro" },
+  solicitud_cerrada: { Icono: CircleCheck, tono: "bg-piedra-100 text-piedra-700", etiqueta: "Solicitud cerrada" },
+  valoracion_nueva: { Icono: Star, tono: "bg-aviso-50 text-aviso-700", etiqueta: "Nueva valoración" },
+  tienda_novedad: { Icono: Heart, tono: "bg-adobe-50 text-adobe-700", etiqueta: "Novedad de Mis tiendas" },
+};
+
+export const etiquetaTipo = (t: TipoNotificacion) => ICONOS[t]?.etiqueta ?? "Aviso";
+
+export function IconoNotificacion({ tipo, className }: { tipo: TipoNotificacion; className?: string }) {
+  const { Icono, tono } = ICONOS[tipo] ?? ICONOS.respuesta_actualizada;
+  return (
+    <span className={cn("grid size-9 shrink-0 place-items-center rounded-full", tono, className)} aria-hidden>
+      <Icono className="size-4" />
+    </span>
+  );
+}
+
+/** Insignia numérica para la navegación (no depende solo del color: muestra el número). */
+export function InsigniaConteo({ n, etiqueta, className }: { n: number; etiqueta: string; className?: string }) {
+  if (n <= 0) return null;
+  return (
+    <span className={cn("inline-grid h-5 min-w-5 place-items-center rounded-full bg-adobe-600 px-1.5 text-xs font-bold text-white", className)}>
+      {n > 99 ? "99+" : n}
+      <span className="sr-only"> {etiqueta}</span>
+    </span>
+  );
+}

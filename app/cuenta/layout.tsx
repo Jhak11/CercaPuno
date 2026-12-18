@@ -1,0 +1,21 @@
+import { Suspense } from "react";
+import { contarNoLeidas } from "@/lib/datos-notificaciones";
+import { obtenerSesion } from "@/lib/sesion";
+import { NavCuenta } from "./nav-cuenta";
+
+export default function LayoutCuenta({ children }: LayoutProps<"/cuenta">) {
+  return (
+    <div className="contenedor py-6">
+      <h1 className="text-3xl font-semibold">Mi cuenta</h1>
+      <Suspense fallback={<NavCuenta />}>
+        <NavConConteo />
+      </Suspense>
+      <div className="mt-6">{children}</div>
+    </div>
+  );
+}
+
+async function NavConConteo() {
+  const s = await obtenerSesion();
+  return <NavCuenta conteo={s ? await contarNoLeidas(s.id) : undefined} />;
+}
