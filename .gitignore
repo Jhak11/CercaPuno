@@ -53,3 +53,6 @@ next-env.d.ts
 /storage/
 /test-results/
 /playwright-report/
+
+.vercel
+.env*
