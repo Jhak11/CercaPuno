@@ -17,8 +17,8 @@ export default function Inicio() {
       {/* Portada: el buscador es el protagonista (tarea principal) */}
       <section className="relative overflow-hidden border-b border-piedra-200 bg-gradient-to-b from-lago-50 to-piedra-50">
         <PatronAndino />
-        <div className="contenedor relative grid items-stretch lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)]">
-          <div className="py-12 sm:py-20">
+        <div className="contenedor relative grid grid-cols-[minmax(0,1fr)] items-stretch lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)]">
+          <div className="min-w-0 py-12 sm:py-20">
             <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-sm font-medium text-lago-800 ring-1 ring-lago-100">
               <Store aria-hidden className="size-4" /> Tiendas locales de Puno
             </p>
