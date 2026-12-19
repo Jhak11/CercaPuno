@@ -273,6 +273,21 @@ where p.nombre = v.nombre and p.foto_url is null
   and p.tienda_id in (select id from public.tiendas where propietario::text like '00000000-0000-4000-a000-0000000001%');
 alter table public.productos enable trigger t_productos_actualizado;
 
+-- Portadas de demostración de los comercios (imágenes ilustrativas del catálogo) y un aviso de ejemplo
+update public.tiendas t set portada_url = v.url
+from (values
+  ('ferreteria-el-altiplano', '/productos/taladro-percutor-650-w.jpg'),
+  ('tecnopuno-accesorios',    '/productos/audifonos-inalambricos-bluetooth-5-3.jpg'),
+  ('libreria-bazar-titicaca', '/productos/caja-de-colores-24-unidades.jpg'),
+  ('textiles-wari',           '/productos/manta-aguayo-multicolor.jpg'),
+  ('botica-salud-andina',     '/productos/bloqueador-solar-fps-50-120-ml.jpg'),
+  ('repuestos-laykakota',     '/productos/bateria-12-v-13-placas.jpg'),
+  ('hogar-lago-sagrado',      '/productos/juego-de-tazas-de-ceramica-x-6.jpg'),
+  ('patitas-del-lago',        '/productos/cama-acolchada-para-mascota.jpg')
+) as v(slug, url)
+where t.slug = v.slug;
+update public.tiendas set aviso = 'Campaña de frío: 10 % de descuento en chompas y chalinas esta semana.' where slug = 'textiles-wari';
+
 -- ---------- CercaPuno Admin ----------
 -- El registro nunca crea administradores: se promueve la cuenta directamente (como postgres).
 insert into auth.users (id, email, encrypted_password, raw_user_meta_data) values

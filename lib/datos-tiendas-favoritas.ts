@@ -9,7 +9,7 @@ export type TiendaFavorita = TiendaResumen & {
   guardada_en: Date;
 };
 
-/** Agrega o quita la tienda de "Mis tiendas". Devuelve el estado final. */
+/** Agrega o quital comercio de "Mis comercios". Devuelve el estado final. */
 export async function alternarTiendaFavorita(usuarioId: string, tiendaId: string) {
   return comoUsuario(usuarioId, async (tx) => {
     const borradas = await tx`delete from tiendas_favoritas where usuario_id = ${usuarioId} and tienda_id = ${tiendaId} returning 1`;
@@ -32,7 +32,7 @@ export async function esTiendaFavorita(usuarioId: string, tiendaId: string) {
   return !!f;
 }
 
-/** Mis tiendas: abiertas primero, luego las guardadas más recientemente. */
+/** Mis comercios: abiertas primero, luego las guardadas más recientemente. */
 export async function listarTiendasFavoritas(usuarioId: string, limite = 50) {
   return comoUsuario(
     usuarioId,

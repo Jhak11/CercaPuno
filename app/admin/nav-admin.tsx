@@ -12,7 +12,7 @@ const ITEMS = [
   { href: "/admin", etiqueta: "Resumen", Icono: LayoutDashboard, exacto: true },
   { href: "/admin/reportes", etiqueta: "Reportes", Icono: Flag, conteo: true },
   { href: "/admin/usuarios", etiqueta: "Usuarios", Icono: Users },
-  { href: "/admin/tiendas", etiqueta: "Tiendas", Icono: Store },
+  { href: "/admin/tiendas", etiqueta: "Comercios", Icono: Store },
   { href: "/admin/contenido", etiqueta: "Contenido", Icono: Shapes },
   { href: "/admin/taxonomia", etiqueta: "Taxonomía", Icono: FolderTree },
   { href: "/admin/bitacora", etiqueta: "Bitácora", Icono: ScrollText },

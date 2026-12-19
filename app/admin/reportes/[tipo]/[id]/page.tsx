@@ -50,7 +50,7 @@ async function Revisar({ params }: { params: PageProps<"/admin/reportes/[tipo]/[
             <dl className="mt-4 grid gap-1 text-sm text-piedra-700">
               {o.tienda && (
                 <div className="flex gap-1">
-                  <dt className="font-medium">Tienda:</dt>
+                  <dt className="font-medium">Comercio:</dt>
                   <dd>{o.tienda}</dd>
                 </div>
               )}

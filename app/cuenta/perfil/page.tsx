@@ -31,7 +31,7 @@ async function Perfil({ searchParams }: { searchParams: PageProps<"/cuenta/perfi
       {sp.aviso === "solo-comerciantes" && (
         <p role="status" className="flex gap-2 rounded-xl bg-aviso-50 p-4 text-aviso-700">
           <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-          CercaPuno Negocios es solo para cuentas de comerciante. Si tienes una tienda, crea una cuenta de comerciante.
+          CercaPuno Negocios es solo para cuentas de comerciante. Si tienes un comercio, crea una cuenta de comerciante.
         </p>
       )}
       {sp.aviso === "solo-administradores" && (
@@ -51,7 +51,7 @@ async function Perfil({ searchParams }: { searchParams: PageProps<"/cuenta/perfi
       {perfil.rol === "comerciante" && (
         <section className="flex flex-wrap items-center justify-between gap-4 rounded-tarjeta border border-piedra-200 bg-white p-6">
           <div>
-            <h2 className="text-xl font-semibold">Tu tienda</h2>
+            <h2 className="text-xl font-semibold">Tu comercio</h2>
             <p className="text-piedra-700">Administra productos y responde solicitudes.</p>
           </div>
           <Link href="/negocios" className={clasesBoton("primario")}>

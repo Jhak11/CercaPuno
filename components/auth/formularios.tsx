@@ -80,7 +80,7 @@ export function FormularioRegistro({ siguiente, rolInicial }: { siguiente: strin
 
   const opciones = [
     { valor: "consumidor", titulo: "Quiero comprar", texto: "Busco productos y publico solicitudes", Icono: ShoppingBag },
-    { valor: "comerciante", titulo: "Tengo una tienda", texto: "Publico productos y respondo pedidos", Icono: Store },
+    { valor: "comerciante", titulo: "Tengo un comercio", texto: "Publico productos y respondo pedidos", Icono: Store },
   ] as const;
 
   return (
@@ -110,7 +110,7 @@ export function FormularioRegistro({ siguiente, rolInicial }: { siguiente: strin
       </fieldset>
 
       <Campo
-        etiqueta={rol === "comerciante" ? "Tu nombre (responsable de la tienda)" : "Tu nombre"}
+        etiqueta={rol === "comerciante" ? "Tu nombre (responsable del comercio)" : "Tu nombre"}
         name="nombre"
         autoComplete="name"
         required

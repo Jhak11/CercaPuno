@@ -42,7 +42,7 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/negocios/
   return (
     <>
       <MigasDePan className="mb-4" migas={[{ etiqueta: "Mis productos", href: "/negocios/productos" }, { etiqueta: "Publicar producto" }]} />
-      <AvisoUrl aviso={sp.aviso} mensajes={{ "tienda-creada": "¡Tienda registrada! Ahora publica tu primer producto." }} />
+      <AvisoUrl aviso={sp.aviso} mensajes={{ "tienda-creada": "¡Comercio registrado! Ahora publica tu primer producto." }} />
       <h1 className="mb-6 text-3xl font-semibold">Publicar producto</h1>
       <div className="max-w-3xl rounded-3xl border border-piedra-200 bg-white p-5 sm:p-7">
         <FormularioProducto producto={null} categorias={categorias} rubroId={tienda.rubro_id} />

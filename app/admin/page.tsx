@@ -33,7 +33,7 @@ async function Resumen() {
     { etiqueta: "Reportes pendientes", valor: m.reportes_pendientes, sub: `${m.reportes_7d} en los últimos 7 días`, Icono: Flag, href: "/admin/reportes", tono: m.reportes_pendientes ? "text-aviso-700 bg-aviso-50" : "text-exito-700 bg-exito-50" },
     { etiqueta: "Usuarios", valor: m.usuarios, sub: `${m.consumidores} compradores · ${m.comerciantes} comerciantes`, Icono: Users, href: "/admin/usuarios", tono: "text-lago-700 bg-lago-50" },
     { etiqueta: "Altas en 7 días", valor: m.altas_7d, sub: "Cuentas nuevas", Icono: UserPlus, href: "/admin/usuarios", tono: "text-lago-700 bg-lago-50" },
-    { etiqueta: "Tiendas", valor: m.tiendas, sub: `${m.tiendas_suspendidas} suspendidas · ${m.tiendas_sin_productos} sin productos`, Icono: Store, href: "/admin/tiendas", tono: "text-adobe-700 bg-adobe-50" },
+    { etiqueta: "Comercios", valor: m.tiendas, sub: `${m.tiendas_suspendidas} suspendidos · ${m.tiendas_sin_productos} sin productos`, Icono: Store, href: "/admin/tiendas", tono: "text-adobe-700 bg-adobe-50" },
     { etiqueta: "Productos publicados", valor: m.productos_publicados, sub: `${m.productos_ocultos} ocultos por moderación`, Icono: Package, href: "/admin/contenido/productos", tono: "text-lago-700 bg-lago-50" },
     { etiqueta: "Sin actualizar +15 días", valor: `${pct}%`, sub: `${m.productos_desactualizados} productos`, Icono: Clock, href: "/admin/tiendas", tono: pct > 30 ? "text-aviso-700 bg-aviso-50" : "text-exito-700 bg-exito-50" },
     { etiqueta: "Solicitudes abiertas", valor: m.solicitudes_abiertas, sub: `${m.solicitudes_sin_respuesta} sin respuesta hace +3 días`, Icono: Megaphone, href: "/admin/contenido/solicitudes", tono: "text-adobe-700 bg-adobe-50" },
@@ -112,7 +112,7 @@ async function Resumen() {
             </ul>
           )}
           <p className="mt-3 text-sm text-piedra-600">
-            Sugerencia: si se repiten en una categoría, faltan tiendas de ese rubro. Revisa la taxonomía o invita comercios.
+            Sugerencia: si se repiten en una categoría, faltan comercios de ese rubro. Revisa la taxonomía o invita comercios.
           </p>
         </section>
       </div>

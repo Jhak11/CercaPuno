@@ -25,7 +25,7 @@ async function Lista() {
 
   return (
     <>
-      <TituloAdmin titulo="Taxonomía" descripcion="Zonas de Puno que usan los filtros, las tiendas y las solicitudes.">
+      <TituloAdmin titulo="Taxonomía" descripcion="Zonas de Puno que usan los filtros, los comercios y las solicitudes.">
         <EditorZona />
       </TituloAdmin>
       <PestanasTaxonomia activa="zonas" />
@@ -45,7 +45,7 @@ async function Lista() {
             <span className="min-w-0 flex-1">
               <span className="block truncate font-semibold">{z.nombre}</span>
               <span className="block truncate text-xs text-piedra-600">
-                {z.slug} · {z.tiendas} tiendas · {z.solicitudes} solicitudes{z.lat === null ? " · sin coordenadas" : ""}
+                {z.slug} · {z.tiendas} comercios · {z.solicitudes} solicitudes{z.lat === null ? " · sin coordenadas" : ""}
               </span>
             </span>
             <EditorZona zona={z} />

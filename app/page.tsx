@@ -22,7 +22,7 @@ export default function Inicio() {
         <div className="contenedor relative grid grid-cols-[minmax(0,1fr)] items-center gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:py-20">
           <div className="min-w-0">
             <p className="animar-entrada mb-4 inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-sm font-medium text-lago-800 ring-1 ring-lago-100">
-              <Store aria-hidden className="size-4" /> Tiendas locales de Puno
+              <Store aria-hidden className="size-4" /> Comercios locales de Puno
             </p>
             <h1
               className="animar-entrada max-w-2xl text-[clamp(2.4rem,5.2vw,4.25rem)] font-semibold leading-[1.04] tracking-[-0.02em]"
@@ -34,7 +34,7 @@ export default function Inicio() {
               className="animar-entrada mt-5 max-w-xl text-lg text-piedra-700 sm:text-xl"
               style={{ "--retraso": "120ms" } as React.CSSProperties}
             >
-              Revisa qué tiendas lo tienen, a qué precio y cuándo actualizaron su información. Luego escríbeles por WhatsApp.
+              Revisa qué comercios lo tienen, a qué precio y cuándo actualizaron su información. Luego escríbeles por WhatsApp.
             </p>
             <div className="animar-entrada mt-8 max-w-2xl" style={{ "--retraso": "180ms" } as React.CSSProperties}>
               <Suspense fallback={<BuscadorEsqueleto variante="portada" />}>
@@ -57,7 +57,7 @@ export default function Inicio() {
             <p className="animar-entrada mt-4 text-sm text-piedra-700" style={{ "--retraso": "300ms" } as React.CSSProperties}>
               ¿No lo encuentras?{" "}
               <Link href="/solicitudes/nueva" className="font-medium text-adobe-700 underline-offset-2 hover:underline">
-                Pídelo y las tiendas te responden
+                Pídelo y los comercios te responden
               </Link>
             </p>
           </div>
@@ -75,7 +75,7 @@ export default function Inicio() {
           <TituloSeccion
             id="t-recientes"
             titulo="Actualizados recientemente"
-            descripcion="Productos cuya disponibilidad confirmaron las tiendas hace poco."
+            descripcion="Productos cuya disponibilidad confirmaron los comercios hace poco."
             enlace={{ href: "/buscar?orden=recientes", etiqueta: "Ver todos" }}
           />
           <Suspense fallback={<RejillaEsqueleto />}>
@@ -87,7 +87,7 @@ export default function Inicio() {
           <TituloSeccion
             id="t-economicos"
             titulo="Por S/ 10 o menos"
-            descripcion="Lo del día a día, al mejor precio de las tiendas de Puno."
+            descripcion="Lo del día a día, al mejor precio de los comercios de Puno."
             enlace={{ href: urlBusqueda(FILTRO_ECONOMICOS), etiqueta: "Ver todos" }}
           />
           <Suspense fallback={<RejillaEsqueleto n={4} />}>
@@ -100,7 +100,7 @@ export default function Inicio() {
           <div>
             <h2 className="text-3xl font-semibold text-white">¿No encuentras lo que necesitas?</h2>
             <p className="mt-2 max-w-xl text-adobe-50">
-              Publica una solicitud con lo que buscas. Las tiendas de Puno que lo tengan te responderán con su precio.
+              Publica una solicitud con lo que buscas. Los comercios de Puno que lo tengan te responderán con su precio.
             </p>
           </div>
           <Link href="/solicitudes/nueva" className={clasesBoton("secundario", "lg", "border-transparent text-adobe-800")}>
@@ -109,7 +109,7 @@ export default function Inicio() {
         </section>
 
         <section aria-labelledby="t-tiendas">
-          <TituloSeccion id="t-tiendas" titulo="Tiendas en CercaPuno" enlace={{ href: "/tiendas", etiqueta: "Ver directorio" }} />
+          <TituloSeccion id="t-tiendas" titulo="Comercios en CercaPuno" enlace={{ href: "/comercios", etiqueta: "Ver directorio" }} />
           <Suspense fallback={<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <Esqueleto key={i} className="h-32" />)}</div>}>
             <TiendasDestacadas />
           </Suspense>
@@ -118,8 +118,8 @@ export default function Inicio() {
         <section aria-labelledby="t-abiertas">
           <TituloSeccion
             id="t-abiertas"
-            titulo="Disponible en tiendas abiertas ahora"
-            descripcion="Productos disponibles en tiendas que están atendiendo en este momento."
+            titulo="Disponible en comercios abiertos ahora"
+            descripcion="Productos disponibles en comercios que están atendiendo en este momento."
             enlace={{ href: urlBusqueda(FILTRO_ABIERTAS), etiqueta: "Ver todos" }}
           />
           <Suspense fallback={<RejillaEsqueleto n={4} />}>
@@ -134,8 +134,8 @@ export default function Inicio() {
           <ol className="grid gap-4 md:grid-cols-3">
             {[
               { Icono: Search, titulo: "1. Busca", texto: "Escribe el producto. Filtra por zona, precio y disponibilidad." },
-              { Icono: MessageCircle, titulo: "2. Consulta", texto: "Revisa la ficha y escribe a la tienda por WhatsApp para confirmar." },
-              { Icono: Megaphone, titulo: "3. Si no está, pídelo", texto: "Publica una solicitud y recibe respuestas de las tiendas." },
+              { Icono: MessageCircle, titulo: "2. Consulta", texto: "Revisa la ficha y escribe al comercio por WhatsApp para confirmar." },
+              { Icono: Megaphone, titulo: "3. Si no está, pídelo", texto: "Publica una solicitud y recibe respuestas de los comercios." },
             ].map(({ Icono, titulo, texto }) => (
               <li key={titulo} className="rounded-tarjeta border border-piedra-200 bg-white p-5">
                 <span className="grid size-11 place-items-center rounded-xl bg-lago-50 text-lago-700">
@@ -222,17 +222,17 @@ function BannerNegocios() {
       <div className="p-8 sm:p-10">
         <p className="text-sm font-semibold uppercase tracking-[0.14em] text-lago-200">CercaPuno Negocios</p>
         <h2 id="t-negocios" className="mt-3 text-3xl font-semibold text-white sm:text-4xl">
-          Abre tu tienda a más búsquedas
+          Abre tu comercio a más búsquedas
         </h2>
         <p className="mt-3 max-w-md text-lago-100">
           Publica gratis tu catálogo, actualiza precios y stock con un toque y recibe consultas directas por WhatsApp.
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-4">
           <Link href="/registro?rol=comerciante" className={clasesBoton("secundario", "lg", "border-transparent text-lago-900")}>
-            Registrar mi tienda <ArrowRight />
+            Registrar mi comercio <ArrowRight />
           </Link>
           <Link href="/ayuda" className="font-medium text-lago-100 underline-offset-4 hover:text-white hover:underline">
-            ¿Cómo funciona para tiendas?
+            ¿Cómo funciona para comercios?
           </Link>
         </div>
       </div>

@@ -46,7 +46,7 @@ async function Comparacion({ searchParams }: { searchParams: PageProps<"/compara
             </Link>
           }
         >
-          Toca «Comparar» en hasta 4 productos y míralos aquí lado a lado: precio, disponibilidad, tienda y horario.
+          Toca «Comparar» en hasta 4 productos y míralos aquí lado a lado: precio, disponibilidad, comercio y horario.
         </EstadoVacio>
       </>
     );
@@ -76,10 +76,10 @@ async function Comparacion({ searchParams }: { searchParams: PageProps<"/compara
     { titulo: "Disponibilidad", celda: (p) => <InsigniaDisponibilidad estado={p.disponibilidad} completa /> },
     { titulo: "Actualizado", celda: (p) => <MarcaFrescura fecha={p.actualizado_en} /> },
     {
-      titulo: "Tienda",
+      titulo: "Comercio",
       celda: (p) => (
         <div className="space-y-1">
-          <Link href={`/tiendas/${p.tienda_slug}`} className="inline-flex items-center gap-1.5 font-semibold hover:text-lago-700 hover:underline">
+          <Link href={`/comercios/${p.tienda_slug}`} className="inline-flex items-center gap-1.5 font-semibold hover:text-lago-700 hover:underline">
             <Store aria-hidden className="size-4 text-adobe-600" /> {p.tienda}
           </Link>
           <Estrellas promedio={p.tienda_valoracion} total={p.tienda_valoraciones} className="block" />

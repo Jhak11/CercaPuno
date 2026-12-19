@@ -9,7 +9,7 @@ import { obtenerCategorias, obtenerZonas } from "@/lib/datos";
 import { listarTiendasAdmin } from "@/lib/datos-admin";
 import { exigirAdmin } from "@/lib/sesion";
 
-export const metadata: Metadata = { title: "Tiendas · CercaPuno Admin" };
+export const metadata: Metadata = { title: "Comercios · CercaPuno Admin" };
 
 const id = (v: string | undefined) => (v && /^\d+$/.test(v) ? Number(v) : null);
 
@@ -33,15 +33,15 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/admin/tiendas
 
   return (
     <>
-      <TituloAdmin titulo="Tiendas" descripcion="Primero las que tienen reportes pendientes. La frescura indica cuántos productos llevan más de 15 días sin actualizar." />
-      <BarraFiltros accion="/admin/tiendas" q={q} placeholder="Tienda o dueño" hayFiltros={!!(q || zona || rubro || estado)}>
+      <TituloAdmin titulo="Comercios" descripcion="Primero las que tienen reportes pendientes. La frescura indica cuántos productos llevan más de 15 días sin actualizar." />
+      <BarraFiltros accion="/admin/tiendas" q={q} placeholder="Comercio o dueño" hayFiltros={!!(q || zona || rubro || estado)}>
         <SelectFiltro name="rubro" etiqueta="Rubro" valor={rubro ? String(rubro) : null} opciones={categorias.map((c) => [String(c.id), c.nombre])} />
         <SelectFiltro name="zona" etiqueta="Zona" valor={zona ? String(zona) : null} opciones={zonas.map((z) => [String(z.id), z.nombre])} todos="Todas" />
         <SelectFiltro name="estado" etiqueta="Estado" valor={estado} opciones={[["activa", "Activa"], ["suspendida", "Suspendida"]]} />
       </BarraFiltros>
 
       {r.filas.length === 0 ? (
-        <EstadoVacio icono={<Store />} titulo="No hay tiendas con esos filtros" />
+        <EstadoVacio icono={<Store />} titulo="No hay comercios con esos filtros" />
       ) : (
         <ul className="divide-y divide-piedra-200 rounded-tarjeta border border-piedra-200 bg-white">
           {r.filas.map((t) => (

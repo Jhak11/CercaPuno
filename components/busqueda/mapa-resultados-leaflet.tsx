@@ -47,9 +47,9 @@ function popup(t: TiendaMapa) {
         `<li><a data-interno href="/producto/${p.id}">${esc(p.nombre)}</a><span class="popup-precio">${esc(formatearPrecio(p.precio))}</span><span class="popup-disp popup-disp--${p.disponibilidad}">${DISPONIBILIDAD[p.disponibilidad].corta}</span></li>`,
     )
     .join("");
-  const mas = t.productos.length > 3 ? `<a data-interno class="popup-mas" href="/tiendas/${t.slug}#catalogo">y ${t.productos.length - 3} más en la tienda</a>` : "";
+  const mas = t.productos.length > 3 ? `<a data-interno class="popup-mas" href="/comercios/${t.slug}#catalogo">y ${t.productos.length - 3} más en el comercio</a>` : "";
   return `<div class="popup-tienda">
-    <a data-interno class="popup-nombre" href="/tiendas/${t.slug}">${esc(t.nombre)}</a>
+    <a data-interno class="popup-nombre" href="/comercios/${t.slug}">${esc(t.nombre)}</a>
     <p class="popup-meta"><span class="popup-ap popup-ap--${ap.tono}">${esc(ap.titulo)}</span>${t.zona ? ` · ${esc(t.zona)}` : ""}</p>
     ${dist ? `<p class="popup-dist">${esc(dist)}</p>` : ""}
     <ul>${prods}</ul>${mas}
@@ -87,7 +87,7 @@ export default function MapaResultadosLeaflet({ tiendas, usuario, radioKm, selec
         .addTo(m)
         .bindPopup(popup(t), { maxWidth: 280, minWidth: 220, autoPanPadding: [24, 24] });
       mk.on("click", () => alSel.current(t.id, "mapa"));
-      // Solo deselecciona si se cerró el popup de la tienda seleccionada (no al cambiar a otra)
+      // Solo deselecciona si se cerró el popup del comercio seleccionado (no al cambiar a otra)
       mk.on("popupclose", () => {
         if (sel.current === t.id) alSel.current(null, "mapa");
       });

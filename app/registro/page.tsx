@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Crear cuenta" };
 
 export default function PaginaRegistro({ searchParams }: PageProps<"/registro">) {
   return (
-    <MarcoAuth titulo="Crea tu cuenta" subtitulo="Es gratis. Elige si vienes a comprar o a ofrecer los productos de tu tienda.">
+    <MarcoAuth titulo="Crea tu cuenta" subtitulo="Es gratis. Elige si vienes a comprar o a ofrecer los productos de tu comercio.">
       <Suspense fallback={<Esqueleto className="h-[28rem]" />}>
         <Contenido searchParams={searchParams} />
       </Suspense>

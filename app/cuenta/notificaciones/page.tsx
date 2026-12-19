@@ -32,13 +32,13 @@ async function Lista() {
           {noLeidas > 0 ? `Tienes ${noLeidas} sin leer.` : "Estás al día."}{" "}
           {sesion.rol === "comerciante"
             ? "Te avisamos cuando un comprador pide algo de tu rubro o cierra una solicitud que respondiste."
-            : "Te avisamos cuando una tienda responde a tus solicitudes."}
+            : "Te avisamos cuando un comercio responde a tus solicitudes."}
         </p>
         {notificaciones.length > 0 && <AccionesLista noLeidas={noLeidas} leidas={notificaciones.length - noLeidas} />}
       </div>
       {notificaciones.length === 0 ? (
         <EstadoVacio icono={<Bell />} titulo="No tienes notificaciones">
-          {sesion.rol === "comerciante" ? "Aquí verás las solicitudes nuevas de tu rubro." : "Publica una solicitud y aquí verás cuando una tienda te responda."}
+          {sesion.rol === "comerciante" ? "Aquí verás las solicitudes nuevas de tu rubro." : "Publica una solicitud y aquí verás cuando un comercio te responda."}
         </EstadoVacio>
       ) : (
         <ul className="divide-y divide-piedra-200 overflow-hidden rounded-tarjeta border border-piedra-200 bg-white">

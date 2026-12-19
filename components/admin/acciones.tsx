@@ -16,7 +16,7 @@ import { DialogoMotivo } from "./dialogo-motivo";
 const SUGERENCIAS_OCULTAR = ["Información falsa o engañosa", "Precio engañoso confirmado", "Contenido inapropiado", "Publicación repetida (spam)"];
 const SUGERENCIAS_SUSPENDER = ["Reportes repetidos de estafa", "Incumplimiento reiterado de las normas", "Suplantación de identidad"];
 
-/** Ocultar / restaurar contenido; en tiendas: suspender / reactivar. */
+/** Ocultar / restaurar contenido; en comercios: suspender / reactivar. */
 export function BotonModerar({
   tipo,
   id,
@@ -42,9 +42,9 @@ export function BotonModerar({
           </Boton>
         }
         titulo={esTienda ? `¿Reactivar «${nombre}»?` : `¿Restaurar este ${etiqueta}?`}
-        descripcion={esTienda ? "La tienda y su catálogo volverán a ser visibles para todos." : `«${nombre}» volverá a ser visible para todos.`}
-        textoConfirmar={esTienda ? "Reactivar tienda" : "Restaurar"}
-        sugerencias={["Revisado: cumple las normas", "La tienda corrigió la información"]}
+        descripcion={esTienda ? "El comercio y su catálogo volverán a ser visibles para todos." : `«${nombre}» volverá a ser visible para todos.`}
+        textoConfirmar={esTienda ? "Reactivar comercio" : "Restaurar"}
+        sugerencias={["Revisado: cumple las normas", "El comercio corrigió la información"]}
         alConfirmar={(m) => moderarAccion(tipo, id, false, m)}
       />
     );
@@ -59,10 +59,10 @@ export function BotonModerar({
       titulo={esTienda ? `¿Suspender «${nombre}»?` : `¿Ocultar este ${etiqueta}?`}
       descripcion={
         esTienda
-          ? "La tienda y todo su catálogo dejarán de verse en CercaPuno. Su dueño recibirá un aviso con el motivo. Podrás reactivarla."
+          ? "El comercio y todo su catálogo dejarán de verse en CercaPuno. Su dueño recibirá un aviso con el motivo. Podrás reactivarlo."
           : `«${nombre}» dejará de verse en CercaPuno. Su autor recibirá un aviso con el motivo. Podrás restaurarlo cuando quieras.`
       }
-      textoConfirmar={esTienda ? "Suspender tienda" : "Ocultar"}
+      textoConfirmar={esTienda ? "Suspender comercio" : "Ocultar"}
       sugerencias={esTienda ? SUGERENCIAS_SUSPENDER : SUGERENCIAS_OCULTAR}
       alConfirmar={(m) => moderarAccion(tipo, id, true, m)}
     />
@@ -109,7 +109,7 @@ export function BotonSuspenderUsuario({
           </Boton>
         }
         titulo={`¿Reactivar la cuenta de ${nombre}?`}
-        descripcion={`Podrá volver a ingresar y publicar.${tieneTienda ? " Su tienda también se reactivará." : ""}`}
+        descripcion={`Podrá volver a ingresar y publicar.${tieneTienda ? " Su comercio también se reactivará." : ""}`}
         textoConfirmar="Reactivar"
         sugerencias={["Apelación aceptada", "Suspensión por error"]}
         alConfirmar={(m) => suspenderUsuarioAccion(id, false, m)}
@@ -125,7 +125,7 @@ export function BotonSuspenderUsuario({
       }
       titulo={`¿Suspender la cuenta de ${nombre}?`}
       descripcion={`No podrá ingresar ni publicar; su sesión se cerrará en su próxima acción.${
-        tieneTienda ? " Su tienda y catálogo también dejarán de verse." : ""
+        tieneTienda ? " Su comercio y catálogo también dejarán de verse." : ""
       } Nada se borra: puedes reactivarla.`}
       textoConfirmar="Suspender cuenta"
       sugerencias={SUGERENCIAS_SUSPENDER}
@@ -148,7 +148,7 @@ export function SelectorRol({ id, nombre, rol, tieneTienda }: { id: string; nomb
       titulo={`Cambiar el rol de ${nombre}`}
       descripcion={`Hoy es ${ROLES[rol].toLowerCase()}. El cambio se aplica en su próxima visita y le avisaremos.`}
       textoConfirmar="Cambiar rol"
-      sugerencias={["Abrió una tienda en Puno", "Ya no tiene tienda", "Se une al equipo de CercaPuno"]}
+      sugerencias={["Abrió un comercio en Puno", "Ya no tiene comercio", "Se une al equipo de CercaPuno"]}
       alConfirmar={(m) =>
         nuevo === rol ? Promise.resolve({ ok: false, error: "Elige un rol distinto al actual." }) : cambiarRolAccion(id, nuevo, m)
       }
@@ -165,7 +165,7 @@ export function SelectorRol({ id, nombre, rol, tieneTienda }: { id: string; nomb
       </label>
       {rol === "comerciante" && tieneTienda && nuevo !== "comerciante" && (
         <p className="mt-3 rounded-xl bg-aviso-50 p-3 text-sm text-aviso-700">
-          Tiene una tienda: seguirá visible, pero no podrá administrarla. Si debe dejar de verse, suspéndela.
+          Tiene un comercio: seguirá visible, pero no podrá administrarla. Si debe dejar de verse, suspéndela.
         </p>
       )}
       {nuevo === "administrador" && rol !== "administrador" && (

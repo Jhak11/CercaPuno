@@ -10,7 +10,7 @@ import { BotonMisTiendas } from "./boton-mis-tiendas";
 import { EstadoApertura } from "./estado-apertura";
 import { InterruptorAviso } from "./interruptor-aviso";
 
-/** Tarjeta de /cuenta/tiendas: todo lo necesario para volver a comprar sin buscar. */
+/** Tarjeta de /cuenta/comercios: todo lo necesario para volver a comprar sin buscar. */
 export function TarjetaMiTienda({ tienda: t }: { tienda: TiendaFavorita }) {
   return (
     <article className="flex flex-col gap-3 rounded-tarjeta border border-piedra-200 bg-white p-4 shadow-tarjeta">
@@ -20,7 +20,7 @@ export function TarjetaMiTienda({ tienda: t }: { tienda: TiendaFavorita }) {
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="font-sans text-base font-semibold leading-snug">
-            <Link href={`/tiendas/${t.slug}`} className="hover:text-lago-700 hover:underline">
+            <Link href={`/comercios/${t.slug}`} className="hover:text-lago-700 hover:underline">
               {t.nombre}
             </Link>
           </h3>
@@ -58,7 +58,7 @@ export function TarjetaMiTienda({ tienda: t }: { tienda: TiendaFavorita }) {
           etiqueta="Escribir"
           tamano="md"
         />
-        <Link href={`/tiendas/${t.slug}#catalogo`} className={clasesBoton("secundario", "md")}>
+        <Link href={`/comercios/${t.slug}#catalogo`} className={clasesBoton("secundario", "md")}>
           Ver catálogo
         </Link>
         <InterruptorAviso tiendaId={t.id} nombre={t.nombre} inicial={t.notificar} />

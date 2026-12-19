@@ -34,9 +34,9 @@ const coordenada = z
   .transform((v) => (v === "" || !Number.isFinite(Number(v)) ? null : Number(v)));
 
 const esquemaTienda = z.object({
-  nombre: z.string().trim().min(2, "Escribe el nombre de tu tienda").max(80, "Máximo 80 caracteres"),
+  nombre: z.string().trim().min(2, "Escribe el nombre de tu comercio").max(80, "Máximo 80 caracteres"),
   rubro_id: idOpcional.refine((v) => v !== null, "Elige el rubro principal"),
-  zona_id: idOpcional.refine((v) => v !== null, "Elige la zona donde está tu tienda"),
+  zona_id: idOpcional.refine((v) => v !== null, "Elige la zona donde está tu comercio"),
   direccion: textoOpcional(160),
   referencia: textoOpcional(160),
   whatsapp: z
@@ -48,6 +48,17 @@ const esquemaTienda = z.object({
   descripcion: textoOpcional(400),
   lat: coordenada,
   lng: coordenada,
+  aviso: z
+    .string()
+    .trim()
+    .max(120, "Máximo 120 caracteres")
+    .refine((v) => v === "" || v.length >= 3, "Escribe al menos 3 caracteres")
+    .transform((v) => v || null),
+  aviso_hasta: z
+    .string()
+    .trim()
+    .refine((v) => v === "" || /^\d{4}-\d{2}-\d{2}$/.test(v), "Fecha no válida")
+    .transform((v) => v || null),
 });
 
 const hora = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Hora no válida");
@@ -78,17 +89,26 @@ function leerHorarios(valor: FormDataEntryValue | null) {
 export async function guardarTiendaAccion(_prev: EstadoForm, form: FormData): Promise<EstadoForm> {
   const s = await comerciante();
   if (!s) return { error: "Necesitas una cuenta de comerciante." };
-  const campos = camposDe(form, ["nombre", "rubro_id", "zona_id", "direccion", "referencia", "whatsapp", "horario", "descripcion", "lat", "lng", "horarios"]);
+  const campos = camposDe(form, ["nombre", "rubro_id", "zona_id", "direccion", "referencia", "whatsapp", "horario", "descripcion", "lat", "lng", "horarios", "aviso", "aviso_hasta"]);
   const datos = esquemaTienda.safeParse(campos);
   const horarios = leerHorarios(form.get("horarios"));
   if (!datos.success || !horarios.ok) {
     return { campos, errores: { ...(datos.success ? {} : erroresDe(datos.error)), ...(horarios.ok ? {} : { horarios: horarios.error }) } };
   }
+  let portada_url: string | null | undefined;
+  let logo_url: string | null | undefined;
+  try {
+    portada_url = (await guardarImagen(form.get("portada"), "comercios")) ?? (form.get("quitar_portada") === "1" ? null : undefined);
+    logo_url = (await guardarImagen(form.get("logo"), "comercios")) ?? (form.get("quitar_logo") === "1" ? null : undefined);
+  } catch (e) {
+    if (e instanceof ErrorImagen) return { campos, errores: { portada: e.message } };
+    throw e;
+  }
   const nueva = !(await miTienda(s.id));
-  await guardarTienda(s.id, datos.data, horarios.datos);
+  await guardarTienda(s.id, { ...datos.data, portada_url, logo_url }, horarios.datos);
   updateTag(ETIQUETA_CATALOGO);
   revalidatePath("/negocios", "layout");
-  revalidatePath("/tiendas");
+  revalidatePath("/comercios");
   if (nueva) redirect("/negocios/productos/nuevo?aviso=tienda-creada");
   return { ok: true, campos };
 }
@@ -108,7 +128,7 @@ export async function guardarProductoAccion(_prev: EstadoForm, form: FormData): 
   const s = await comerciante();
   if (!s) return { error: "Necesitas una cuenta de comerciante." };
   const tienda = await miTienda(s.id);
-  if (!tienda) return { error: "Primero registra tu tienda." };
+  if (!tienda) return { error: "Primero registra tu comercio." };
 
   const campos = camposDe(form, ["nombre", "categoria_id", "precio", "descripcion", "disponibilidad", "etiquetas"]);
   const datos = esquemaProducto.safeParse(campos);

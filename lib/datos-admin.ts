@@ -159,12 +159,12 @@ export async function obtenerObjetivo(adminId: string, tipo: TipoObjetivo, id: s
       [objetivo] = await tx<ObjetivoModerable[]>`
         select 'producto' as tipo, p.id, p.nombre, p.descripcion, '/producto/' || p.id as enlace_publico,
                p.oculto_en, p.oculto_motivo, t.propietario as dueno_id, pf.nombre as dueno, t.nombre as tienda,
-               public.f_precio_texto(p.precio) || case when p.activo then '' else ' · Oculto por la tienda' end as extra
+               public.f_precio_texto(p.precio) || case when p.activo then '' else ' · Oculto por el comercio' end as extra
         from productos p join tiendas t on t.id = p.tienda_id join perfiles pf on pf.id = t.propietario
         where p.id = ${id}::uuid`;
     } else if (tipo === "tienda") {
       [objetivo] = await tx<ObjetivoModerable[]>`
-        select 'tienda' as tipo, t.id, t.nombre, t.descripcion, '/tiendas/' || t.slug as enlace_publico,
+        select 'tienda' as tipo, t.id, t.nombre, t.descripcion, '/comercios/' || t.slug as enlace_publico,
                t.suspendida_en as oculto_en, t.suspendida_motivo as oculto_motivo, t.propietario as dueno_id, pf.nombre as dueno,
                null as tienda, coalesce(t.direccion, '') as extra
         from tiendas t join perfiles pf on pf.id = t.propietario where t.id = ${id}::uuid`;
@@ -384,7 +384,7 @@ export async function listarRespuestasAdmin(adminId: string, f: FiltroContenido)
   return paginar(filas);
 }
 
-/** Productos de una tienda, para su ficha en el panel. */
+/** Productos de un comercio, para su ficha en el panel. */
 export async function productosDeTiendaAdmin(adminId: string, tiendaId: string) {
   return comoUsuario(
     adminId,

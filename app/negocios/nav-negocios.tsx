@@ -13,7 +13,7 @@ const ITEMS: { href: string; etiqueta: string; Icono: typeof Store; exacto?: boo
   { href: "/negocios/productos", etiqueta: "Mis productos", Icono: Package },
   { href: "/negocios/solicitudes", etiqueta: "Solicitudes", Icono: Megaphone, conteo: "negocio_solicitudes", aviso: "solicitudes nuevas" },
   { href: "/negocios/respuestas", etiqueta: "Mis respuestas", Icono: MessageSquareReply, conteo: "negocio_respuestas", aviso: "novedades" },
-  { href: "/negocios/tienda", etiqueta: "Mi tienda", Icono: Store },
+  { href: "/negocios/tienda", etiqueta: "Mi comercio", Icono: Store },
 ];
 
 function Base({ ruta, conteo }: { ruta: string; conteo?: ConteoNotificaciones }) {

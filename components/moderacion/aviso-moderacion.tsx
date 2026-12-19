@@ -3,7 +3,7 @@ import { ShieldAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * Aviso al dueño de un contenido oculto o una tienda suspendida.
+ * Aviso al dueño de un contenido oculto o un comercio suspendido.
  * Explica qué pasó, por qué y qué puede hacer (recuperarse del error).
  */
 export function AvisoModeracion({

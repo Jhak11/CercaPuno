@@ -95,7 +95,7 @@ export async function obtenerSolicitud(id: string, usuarioId?: string | null) {
       left join zonas z on z.id = s.zona_id
       where s.id = ${id}::uuid`;
     if (!s) return null;
-    // RLS decide qué respuestas ve cada quien: el autor ve todas, una tienda solo la suya.
+    // RLS decide qué respuestas ve cada quien: el autor ve todas, un comercio solo la suya.
     const respuestas = await tx<Respuesta[]>`
       select r.id, r.solicitud_id, r.mensaje, r.precio::float8 as precio, r.disponibilidad, r.creado_en,
              t.id as tienda_id, t.nombre as tienda, t.slug as tienda_slug, t.whatsapp as tienda_whatsapp, z.nombre as zona,
@@ -168,7 +168,7 @@ export type DatosRespuesta = {
   producto_id: string | null;
 };
 
-/** Crea o actualiza la respuesta de mi tienda (una por solicitud). */
+/** Crea o actualiza la respuesta de mi comercio (una por solicitud). */
 export async function guardarRespuesta(usuarioId: string, tiendaId: string, solicitudId: string, d: DatosRespuesta) {
   await comoUsuario(
     usuarioId,

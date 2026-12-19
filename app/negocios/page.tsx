@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRight, CircleX, Clock, HelpCircle, MessageSquareReply, Package, Plus, Heart } from "lucide-react";
 import { SinTienda } from "@/components/negocios/sin-tienda";
+import { PerfilCompleto } from "@/components/negocios/perfil-completo";
 import { AvisoModeracion } from "@/components/moderacion/aviso-moderacion";
 import { TarjetaSolicitud } from "@/components/solicitud/tarjeta-solicitud";
 import { clasesBoton } from "@/components/ui/boton";
@@ -54,7 +55,7 @@ async function Resumen() {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-semibold">{tienda.nombre}</h1>
-          <Link href={`/tiendas/${tienda.slug}`} className="text-sm font-medium text-lago-700 hover:underline">Ver mi tienda como la ven los compradores</Link>
+          <Link href={`/comercios/${tienda.slug}`} className="text-sm font-medium text-lago-700 hover:underline">Ver mi perfil público</Link>
         </div>
         <Link href="/negocios/productos/nuevo" className={clasesBoton("primario")}>
           <Plus /> Publicar producto
@@ -64,10 +65,12 @@ async function Resumen() {
       {tienda.suspendida_en && (
         <AvisoModeracion
           className="mb-6"
-          titulo="Tu tienda está suspendida: ni ella ni sus productos se ven en CercaPuno."
+          titulo="Tu comercio está suspendido: ni él ni sus productos se ven en CercaPuno."
           motivo={tienda.suspendida_motivo ?? null}
         />
       )}
+
+      <PerfilCompleto tienda={tienda} className="mb-6" />
 
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         {tarjetas.map(({ etiqueta, valor, Icono, href, tono }) => (
@@ -86,8 +89,8 @@ async function Resumen() {
       <p className="mt-4 flex items-start gap-2 rounded-xl border border-adobe-100 bg-adobe-50 p-3.5 text-sm text-adobe-800">
         <Heart aria-hidden className="mt-0.5 size-4 shrink-0 fill-adobe-600 text-adobe-600" />
         {seguidores > 0
-          ? `${seguidores === 1 ? "1 persona tiene" : `${seguidores} personas tienen`} tu tienda en «Mis tiendas». Reciben un aviso cuando publicas un producto o uno vuelve a tener stock.`
-          : "Aún nadie guardó tu tienda en «Mis tiendas». Un catálogo al día y un buen trato hacen que los compradores vuelvan."}
+          ? `${seguidores === 1 ? "1 persona tiene" : `${seguidores} personas tienen`} tu comercio en «Mis comercios». Reciben un aviso cuando publicas un producto o uno vuelve a tener stock.`
+          : "Aún nadie guardó tu comercio en «Mis comercios». Un catálogo al día y un buen trato hacen que los compradores vuelvan."}
       </p>
 
       {r.desactualizados > 0 && (

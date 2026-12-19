@@ -6,14 +6,14 @@ const GRUPOS = [
     titulo: "Explorar",
     enlaces: [
       { href: "/buscar", etiqueta: "Buscar productos" },
-      { href: "/tiendas", etiqueta: "Directorio de tiendas" },
+      { href: "/comercios", etiqueta: "Directorio de comercios" },
       { href: "/solicitudes", etiqueta: "Pedir un producto" },
     ],
   },
   {
-    titulo: "Para tiendas",
+    titulo: "Para comercios",
     enlaces: [
-      { href: "/registro?rol=comerciante", etiqueta: "¿Tienes una tienda? Únete" },
+      { href: "/registro?rol=comerciante", etiqueta: "¿Tienes un comercio? Únete" },
       { href: "/negocios", etiqueta: "CercaPuno Negocios" },
     ],
   },
@@ -36,7 +36,7 @@ export function PiePagina() {
         <div>
           <Logo />
           <p className="mt-3 max-w-xs text-sm text-piedra-700">
-            Encuentra en las tiendas de Puno lo que necesitas antes de salir de casa. Y si no está, pídelo.
+            Encuentra en los comercios de Puno lo que necesitas antes de salir de casa. Y si no está, pídelo.
           </p>
         </div>
         {GRUPOS.map((g) => (

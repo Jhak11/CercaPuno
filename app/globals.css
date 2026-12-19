@@ -234,3 +234,37 @@
   .animar-entrada,
   .animar-revelar { animation: none; }
 }
+
+/* Portada de comercio sin foto: rombos andinos suaves sobre el tono adobe */
+.fondo-comercio {
+  background-color: var(--color-adobe-50);
+  background-image:
+    linear-gradient(135deg, color-mix(in oklab, var(--color-adobe-200) 45%, transparent) 25%, transparent 25%),
+    linear-gradient(225deg, color-mix(in oklab, var(--color-adobe-200) 45%, transparent) 25%, transparent 25%),
+    linear-gradient(315deg, color-mix(in oklab, var(--color-adobe-200) 45%, transparent) 25%, transparent 25%),
+    linear-gradient(45deg, color-mix(in oklab, var(--color-adobe-200) 45%, transparent) 25%, transparent 25%);
+  background-size: 28px 28px;
+  background-position: 0 0, 14px 0, 14px -14px, 0 14px;
+}
+
+/* Mapa del directorio de comercios */
+.marcador-numero { min-width: 30px; justify-content: center; font-size: 14px; }
+.popup-foto { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; margin-bottom: 8px; }
+.popup-tienda .popup-mas { margin-right: 12px; font-weight: 600; }
+
+/* Cabecera del directorio: rombos andinos tenues sobre el azul lago */
+.fondo-directorio::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.09;
+  background-image:
+    linear-gradient(135deg, #fff 25%, transparent 25%),
+    linear-gradient(225deg, #fff 25%, transparent 25%),
+    linear-gradient(315deg, #fff 25%, transparent 25%),
+    linear-gradient(45deg, #fff 25%, transparent 25%);
+  background-size: 34px 34px;
+  background-position: 0 0, 17px 0, 17px -17px, 0 17px;
+  mask-image: linear-gradient(to left, #000, transparent 70%);
+  pointer-events: none;
+}

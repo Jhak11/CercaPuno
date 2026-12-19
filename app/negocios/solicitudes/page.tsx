@@ -34,7 +34,7 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/negocios/soli
   const tienda = await miTienda(sesion.id);
   if (!tienda) return <SinTienda />;
 
-  // Por defecto se filtra por el rubro de la tienda; "cat=todas" muestra todo.
+  // Por defecto se filtra por el rubro del comercio; "cat=todas" muestra todo.
   const cat = sp.cat === "todas" ? null : (num(sp.cat) ?? tienda.rubro_id);
   const zona = num(sp.zona);
   const pendientes = sp.pendientes === "1";

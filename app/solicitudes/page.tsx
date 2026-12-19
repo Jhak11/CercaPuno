@@ -23,7 +23,7 @@ export default function PaginaSolicitudes({ searchParams }: PageProps<"/solicitu
         <div>
           <h1 className="text-3xl font-semibold">Pedir un producto</h1>
           <p className="mt-1 max-w-2xl text-piedra-700">
-            ¿No lo encontraste en las tiendas? Publícalo y las tiendas de Puno que lo tengan te responderán con su precio.
+            ¿No lo encontraste en los comercios? Publícalo y los comercios de Puno que lo tengan te responderán con su precio.
           </p>
         </div>
         <Link href="/solicitudes/nueva" className={clasesBoton("acento", "lg")}>

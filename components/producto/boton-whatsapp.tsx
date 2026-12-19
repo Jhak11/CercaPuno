@@ -33,7 +33,7 @@ export function BotonWhatsApp({
   numero: string;
   mensaje: string;
   destinatario?: string;
-  /** Si se indica, tras contactar se sugiere calificar la tienda. */
+  /** Si se indica, tras contactar se sugiere calificar el comercio. */
   tienda?: { id: string; slug: string };
   etiqueta?: string;
   tamano?: TamanoBoton;
@@ -76,7 +76,7 @@ export function BotonWhatsApp({
               <div>
                 <Dialog.Title className="font-display text-xl font-semibold">Revisa tu mensaje</Dialog.Title>
                 <Dialog.Description className="text-sm text-piedra-600">
-                  Para {destinatario ? <strong className="font-semibold text-piedra-800">{destinatario}</strong> : "la tienda"} · {formatearTelefono(numero)}
+                  Para {destinatario ? <strong className="font-semibold text-piedra-800">{destinatario}</strong> : "el comercio"} · {formatearTelefono(numero)}
                 </Dialog.Description>
               </div>
             </div>
@@ -116,7 +116,7 @@ export function BotonWhatsApp({
                 aria-disabled={vacio || undefined}
                 onClick={(e) => {
                   if (vacio) return void e.preventDefault();
-                  if (tienda) registrarContacto({ tiendaId: tienda.id, slug: tienda.slug, nombre: destinatario ?? "la tienda" });
+                  if (tienda) registrarContacto({ tiendaId: tienda.id, slug: tienda.slug, nombre: destinatario ?? "el comercio" });
                 }}
                 className={clasesBoton("whatsapp", "md", vacio ? "pointer-events-none opacity-50" : undefined)}
               >

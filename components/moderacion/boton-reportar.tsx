@@ -118,7 +118,7 @@ export function BotonReportar({
           <AreaTexto
             className="mt-4"
             etiqueta="Detalle (opcional)"
-            ayuda="Ej.: «En la tienda me cobraron S/ 45»."
+            ayuda="Ej.: «En el comercio me cobraron S/ 45»."
             rows={3}
             maxLength={500}
             onInput={(e) => setDetalle((e.target as HTMLTextAreaElement).value)}

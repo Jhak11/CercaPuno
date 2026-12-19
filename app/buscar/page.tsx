@@ -95,11 +95,11 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/buscar">
             // Estado vacío = puente hacia la búsqueda inversa
             <EstadoVacio
               icono={<SearchX />}
-              titulo={f.q ? `No encontramos “${f.q}” en las tiendas` : "No hay productos con estos filtros"}
+              titulo={f.q ? `No encontramos “${f.q}” en los comercios` : "No hay productos con estos filtros"}
               acciones={
                 <>
                   <Link href={urlSolicitud} className={clasesBoton("acento", "lg", "h-auto min-h-12 whitespace-normal py-2 text-center")}>
-                    <Megaphone /> Pedir este producto a las tiendas
+                    <Megaphone /> Pedir este producto a los comercios
                   </Link>
                   {chips.length > 0 && (
                     <Link href={urlBusqueda({ q: f.q, vista: f.vista })} className={clasesBoton("secundario", "lg")}>
@@ -110,7 +110,7 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/buscar">
               }
             >
               <p>
-                Publica una solicitud y las tiendas de Puno que lo tengan te responderán con su precio.
+                Publica una solicitud y los comercios de Puno que lo tengan te responderán con su precio.
                 {chips.length > 0 && " También puedes probar quitando algunos filtros."}
               </p>
               {f.q && <p className="mt-2 text-sm text-piedra-600">Consejo: prueba con una palabra más general, por ejemplo “cargador” en vez de “cargador Lenovo 65W”.</p>}
@@ -139,7 +139,7 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/buscar">
 
               <aside className="mt-10 flex flex-col items-start gap-4 rounded-tarjeta border border-adobe-100 bg-adobe-50 p-5 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-piedra-800">
-                  <strong className="font-semibold">¿No es lo que buscas?</strong> Pídelo y deja que las tiendas te encuentren.
+                  <strong className="font-semibold">¿No es lo que buscas?</strong> Pídelo y deja que los comercios te encuentren.
                 </p>
                 <Link href={urlSolicitud} className={clasesBoton("acento", "md")}>
                   <Megaphone /> Pedir un producto

@@ -95,7 +95,7 @@ async function Detalle({ params }: { params: PageProps<"/admin/usuarios/[id]">["
               <InsigniaEstado estado={u.tienda_suspendida ? "suspendida" : "activa"} />
             </div>
           </div>
-          <Link href={`/admin/tiendas/${u.tienda_id}`} className="font-medium text-lago-700 hover:underline">Gestionar tienda</Link>
+          <Link href={`/admin/tiendas/${u.tienda_id}`} className="font-medium text-lago-700 hover:underline">Gestionar comercio</Link>
         </section>
       )}
 

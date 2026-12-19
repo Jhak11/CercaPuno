@@ -4,7 +4,7 @@ import { obtenerSesion } from "@/lib/sesion";
 import type { TamanoBoton } from "@/components/ui/boton";
 import { BotonMisTiendas } from "./boton-mis-tiendas";
 
-/** Lee la sesión y el estado inicial (va dentro de <Suspense>). No se muestra en la tienda propia. */
+/** Lee la sesión y el estado inicial (va dentro de <Suspense>). No se muestra en el comercio propio. */
 export async function AccionMisTiendas({ tienda, tamano, soloIcono, className }: { tienda: { id: string; nombre: string }; tamano?: TamanoBoton; soloIcono?: boolean; className?: string }) {
   const sesion = await obtenerSesion();
   const [favorita, propia] = await Promise.all([

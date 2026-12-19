@@ -249,7 +249,7 @@ export function EliminarCategoria({ categoria, todas }: { categoria: CategoriaAd
   const partes = [
     categoria.productos && `${categoria.productos} productos`,
     categoria.solicitudes && `${categoria.solicitudes} solicitudes`,
-    categoria.tiendas && `${categoria.tiendas} tiendas`,
+    categoria.tiendas && `${categoria.tiendas} comercios`,
   ].filter(Boolean);
   return (
     <EliminarOFusionar
@@ -285,7 +285,7 @@ export function EditorZona({ zona }: { zona?: ZonaAdmin }) {
       abierto={abierto}
       setAbierto={setAbierto}
       titulo={zona ? `Editar «${zona.nombre}»` : "Nueva zona"}
-      descripcion="Usa el nombre con que la gente de Puno conoce el barrio. Las coordenadas centran el mapa cuando una tienda no marca su ubicación."
+      descripcion="Usa el nombre con que la gente de Puno conoce el barrio. Las coordenadas centran el mapa cuando un comercio no marca su ubicación."
       disparador={
         zona ? (
           <Boton variante="fantasma" tamano="icono" aria-label={`Editar ${zona.nombre}`}>
@@ -340,7 +340,7 @@ export function EditorZona({ zona }: { zona?: ZonaAdmin }) {
 }
 
 export function EliminarZona({ zona, todas }: { zona: ZonaAdmin; todas: ZonaAdmin[] }) {
-  const partes = [zona.tiendas && `${zona.tiendas} tiendas`, zona.solicitudes && `${zona.solicitudes} solicitudes`].filter(Boolean);
+  const partes = [zona.tiendas && `${zona.tiendas} comercios`, zona.solicitudes && `${zona.solicitudes} solicitudes`].filter(Boolean);
   return (
     <EliminarOFusionar
       nombre={zona.nombre}

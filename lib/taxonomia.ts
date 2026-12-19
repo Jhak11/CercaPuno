@@ -10,17 +10,17 @@ export const DISPONIBILIDAD: Record<Disponibilidad, { etiqueta: string; corta: s
   disponible: {
     etiqueta: "Disponible según comercio",
     corta: "Disponible",
-    descripcion: "La tienda declaró que tiene este producto. Confirma antes de ir.",
+    descripcion: "El comercio declaró que tiene este producto. Confirma antes de ir.",
   },
   por_confirmar: {
     etiqueta: "Por confirmar",
     corta: "Por confirmar",
-    descripcion: "La tienda no ha confirmado la existencia. Consulta por WhatsApp.",
+    descripcion: "El comercio no ha confirmado la existencia. Consulta por WhatsApp.",
   },
   agotado: {
     etiqueta: "Agotado",
     corta: "Agotado",
-    descripcion: "La tienda indicó que por ahora no tiene este producto.",
+    descripcion: "El comercio indicó que por ahora no tiene este producto.",
   },
 };
 
@@ -47,7 +47,7 @@ export const TERMINOS = {
   solicitud: "Solicitud",
   pedirProducto: "Pedir un producto",
   respuesta: "Respuesta",
-  tienda: "Tienda",
+  tienda: "Comercio",
   guardado: "Guardado",
   negocios: "CercaPuno Negocios",
   admin: "CercaPuno Admin",
@@ -69,7 +69,7 @@ export type TipoObjetivo = "producto" | "tienda" | "solicitud" | "respuesta";
 
 export const TIPOS_OBJETIVO: Record<TipoObjetivo, { etiqueta: string; plural: string }> = {
   producto: { etiqueta: "Producto", plural: "Productos" },
-  tienda: { etiqueta: "Tienda", plural: "Tiendas" },
+  tienda: { etiqueta: "Comercio", plural: "Comercios" },
   solicitud: { etiqueta: "Solicitud", plural: "Solicitudes" },
   respuesta: { etiqueta: "Respuesta", plural: "Respuestas" },
 };
@@ -77,7 +77,7 @@ export const TIPOS_OBJETIVO: Record<TipoObjetivo, { etiqueta: string; plural: st
 export type MotivoReporte = "informacion_falsa" | "precio_enganoso" | "contenido_inapropiado" | "spam" | "posible_estafa" | "otro";
 
 export const MOTIVOS_REPORTE: Record<MotivoReporte, { etiqueta: string; descripcion: string }> = {
-  informacion_falsa: { etiqueta: "Información falsa o desactualizada", descripcion: "No coincide con lo que hay en la tienda." },
+  informacion_falsa: { etiqueta: "Información falsa o desactualizada", descripcion: "No coincide con lo que hay en el comercio." },
   precio_enganoso: { etiqueta: "Precio engañoso", descripcion: "El precio publicado no es el que cobran." },
   contenido_inapropiado: { etiqueta: "Contenido inapropiado", descripcion: "Ofensivo, ilegal o que no corresponde." },
   spam: { etiqueta: "Spam o repetido", descripcion: "Publicado varias veces o sin relación con Puno." },
@@ -97,8 +97,8 @@ export const ESTADOS_REPORTE: Record<EstadoReporte, string> = {
 export const ACCIONES_BITACORA: Record<string, string> = {
   ocultar: "Ocultó contenido",
   restaurar: "Restauró contenido",
-  suspender_tienda: "Suspendió una tienda",
-  reactivar_tienda: "Reactivó una tienda",
+  suspender_tienda: "Suspendió un comercio",
+  reactivar_tienda: "Reactivó un comercio",
   suspender_usuario: "Suspendió una cuenta",
   reactivar_usuario: "Reactivó una cuenta",
   cambiar_rol: "Cambió un rol",

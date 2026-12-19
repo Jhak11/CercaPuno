@@ -12,7 +12,7 @@ const SUPABASE_URL = process.env.SUPABASE_URL?.replace(/\/$/, "");
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 export const BUCKET = "imagenes";
 export const DIR_SUBIDAS = join(process.cwd(), "storage", "uploads");
-export const CARPETAS = ["productos", "solicitudes"] as const;
+export const CARPETAS = ["productos", "solicitudes", "comercios"] as const;
 export type Carpeta = (typeof CARPETAS)[number];
 
 const TIPOS: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };

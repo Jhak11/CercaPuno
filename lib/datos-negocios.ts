@@ -5,10 +5,12 @@ import type { Disponibilidad } from "./taxonomia";
 
 /** Todas las operaciones corren como el comerciante: RLS impide tocar lo ajeno. */
 
-export async function miTienda(usuarioId: string): Promise<TiendaDetalle | null> {
+export type MiTienda = TiendaDetalle & { turnos: number; productos_con_foto: number };
+
+export async function miTienda(usuarioId: string): Promise<MiTienda | null> {
   const [t] = await comoUsuario(
     usuarioId,
-    (tx) => tx<TiendaDetalle[]>`
+    (tx) => tx<MiTienda[]>`
       select t.id, t.nombre, t.slug, t.descripcion, t.horario, t.whatsapp, t.direccion, t.referencia,
              t.lat::float8 as lat, t.lng::float8 as lng, t.zona_id, t.rubro_id,
              c.nombre as rubro, c.icono as rubro_icono, z.nombre as zona,
@@ -16,6 +18,12 @@ export async function miTienda(usuarioId: string): Promise<TiendaDetalle | null>
              (select max(actualizado_en) from productos p where p.tienda_id = t.id) as actualizado_en,
              t.valoracion_promedio::float8 as valoracion_promedio, t.valoraciones_total,
              (select to_jsonb(ea) from estado_apertura(t.id) ea) as apertura,
+             (select count(*)::int from productos p where p.tienda_id = t.id and p.activo and p.disponibilidad = 'disponible') as productos_disponibles,
+             t.portada_url, t.logo_url,
+             case when t.aviso_hasta is null or t.aviso_hasta >= (now() at time zone 'America/Lima')::date then t.aviso end as aviso,
+             t.aviso as aviso_texto, to_char(t.aviso_hasta, 'YYYY-MM-DD') as aviso_hasta,
+             (select count(*)::int from horarios_tienda h where h.tienda_id = t.id) as turnos,
+             (select count(*)::int from productos p where p.tienda_id = t.id and p.activo and p.foto_url is not null) as productos_con_foto,
              t.suspendida_en, t.suspendida_motivo
       from tiendas t
       left join categorias c on c.id = t.rubro_id
@@ -36,6 +44,11 @@ export type DatosTienda = {
   descripcion: string | null;
   lat: number | null;
   lng: number | null;
+  aviso: string | null;
+  aviso_hasta: string | null;
+  /** undefined = conservar; null = quitar. */
+  portada_url?: string | null;
+  logo_url?: string | null;
 };
 
 function slugificar(texto: string) {
@@ -50,7 +63,7 @@ function slugificar(texto: string) {
   );
 }
 
-/** Guarda la tienda y, si se envían, reemplaza sus turnos de horario en la misma transacción. */
+/** Guardal comercio y, si se envían, reemplaza sus turnos de horario en la misma transacción. */
 export async function guardarTienda(usuarioId: string, d: DatosTienda, horarios?: Turno[]) {
   return comoUsuario(usuarioId, async (tx) => {
     const id = await guardarDatosTienda(tx, usuarioId, d);
@@ -76,7 +89,9 @@ async function guardarDatosTienda(tx: Tx, usuarioId: string, d: DatosTienda) {
       await tx`
         update tiendas set nombre = ${d.nombre}, rubro_id = ${d.rubro_id}, zona_id = ${d.zona_id}, direccion = ${d.direccion},
           referencia = ${d.referencia}, whatsapp = ${d.whatsapp}, horario = ${d.horario}, descripcion = ${d.descripcion},
-          lat = ${lat}, lng = ${lng}
+          lat = ${lat}, lng = ${lng}, aviso = ${d.aviso}, aviso_hasta = ${d.aviso_hasta}::date,
+          portada_url = case when ${d.portada_url === undefined} then portada_url else ${d.portada_url ?? null} end,
+          logo_url = case when ${d.logo_url === undefined} then logo_url else ${d.logo_url ?? null} end
         where id = ${existente.id}::uuid`;
       return existente.id;
     }
@@ -84,9 +99,11 @@ async function guardarDatosTienda(tx: Tx, usuarioId: string, d: DatosTienda) {
     const [{ n }] = await tx<{ n: number }[]>`select count(*)::int n from tiendas where slug = ${base} or slug like ${base + "-%"}`;
     const slug = n === 0 ? base : `${base}-${n + 1}`;
     const [nueva] = await tx<{ id: string }[]>`
-      insert into tiendas (propietario, nombre, slug, rubro_id, zona_id, direccion, referencia, whatsapp, horario, descripcion, lat, lng)
+      insert into tiendas (propietario, nombre, slug, rubro_id, zona_id, direccion, referencia, whatsapp, horario, descripcion, lat, lng,
+                           aviso, aviso_hasta, portada_url, logo_url)
       values (${usuarioId}::uuid, ${d.nombre}, ${slug}, ${d.rubro_id}, ${d.zona_id}, ${d.direccion}, ${d.referencia},
-              ${d.whatsapp}, ${d.horario}, ${d.descripcion}, ${lat}, ${lng})
+              ${d.whatsapp}, ${d.horario}, ${d.descripcion}, ${lat}, ${lng},
+              ${d.aviso}, ${d.aviso_hasta}::date, ${d.portada_url ?? null}, ${d.logo_url ?? null})
       returning id`;
     return nueva.id;
   }

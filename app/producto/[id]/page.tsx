@@ -66,7 +66,7 @@ async function Ficha({ params }: { params: PageProps<"/producto/[id]">["params"]
           <InsigniaDisponibilidad estado={p.disponibilidad} completa className="text-sm" />
           <h1 className="mt-3 text-3xl font-semibold leading-tight sm:text-4xl">{p.nombre}</h1>
           <p className="mt-3 text-3xl font-bold text-piedra-900">{formatearPrecio(p.precio)}</p>
-          <p className="mt-1 text-sm text-piedra-600">Precio declarado por la tienda. Puede variar: confírmalo al consultar.</p>
+          <p className="mt-1 text-sm text-piedra-600">Precio declarado por el comercio. Puede variar: confírmalo al consultar.</p>
 
           <MarcaFrescura fecha={p.actualizado_en} variante="detallada" className="mt-4" />
 
@@ -88,7 +88,7 @@ async function Ficha({ params }: { params: PageProps<"/producto/[id]">["params"]
 
           <section aria-labelledby="t-ubicacion" className="mt-8">
             <h2 id="t-ubicacion" className="mb-3 text-2xl font-semibold">
-              Ubicación de la tienda
+              Ubicación del comercio
             </h2>
             <MapaTienda
               lat={p.tienda_lat}
@@ -105,7 +105,7 @@ async function Ficha({ params }: { params: PageProps<"/producto/[id]">["params"]
           <h2 id="t-caracteristicas" className="text-2xl font-semibold">
             Características
           </h2>
-          <p className="mt-3 whitespace-pre-line text-piedra-800">{p.descripcion || "La tienda no agregó una descripción. Consulta los detalles por WhatsApp."}</p>
+          <p className="mt-3 whitespace-pre-line text-piedra-800">{p.descripcion || "El comercio no agregó una descripción. Consulta los detalles por WhatsApp."}</p>
           {p.etiquetas.length > 0 && (
             <ul className="mt-4 flex flex-wrap gap-2" aria-label="Etiquetas">
               {p.etiquetas.map((e) => (
@@ -131,7 +131,7 @@ async function Ficha({ params }: { params: PageProps<"/producto/[id]">["params"]
 
       <aside className="mt-12 flex flex-col items-start gap-4 rounded-tarjeta border border-adobe-100 bg-adobe-50 p-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-piedra-800">
-          <strong className="font-semibold">¿No es exactamente lo que buscas?</strong> Pide el producto y las tiendas te responden.
+          <strong className="font-semibold">¿No es exactamente lo que buscas?</strong> Pide el producto y los comercios te responden.
         </p>
         <Link href={`/solicitudes/nueva?nombre=${encodeURIComponent(p.nombre)}`} className={clasesBoton("acento", "md")}>
           <Megaphone /> Pedir un producto
@@ -162,13 +162,13 @@ function TarjetaTiendaFicha({ p }: { p: ProductoDetalle }) {
     <div className="mt-6 rounded-tarjeta border border-piedra-200 bg-white p-4">
       <p className="text-xs font-medium uppercase tracking-wide text-piedra-600">Lo vende</p>
       <div className="mt-1 flex items-center justify-between gap-3">
-        <Link href={`/tiendas/${p.tienda_slug}`} className="flex items-center gap-2 text-lg font-semibold hover:text-lago-700 hover:underline">
+        <Link href={`/comercios/${p.tienda_slug}`} className="flex items-center gap-2 text-lg font-semibold hover:text-lago-700 hover:underline">
           <Store aria-hidden className="size-5 text-adobe-600" />
           {p.tienda}
         </Link>
         <span className="flex shrink-0 items-center gap-2">
-          <Link href={`/tiendas/${p.tienda_slug}`} className="text-sm font-medium text-lago-700 hover:underline">
-            Ver tienda
+          <Link href={`/comercios/${p.tienda_slug}`} className="text-sm font-medium text-lago-700 hover:underline">
+            Ver comercio
           </Link>
           <Suspense fallback={<Esqueleto className="size-11 rounded-xl" />}>
             <AccionMisTiendas tienda={{ id: p.tienda_id, nombre: p.tienda }} soloIcono />
@@ -198,7 +198,7 @@ async function Relacionados({ p }: { p: ProductoDetalle }) {
     <>
       {deLaTienda.length > 0 && (
         <section aria-labelledby="t-tienda" className="mt-12">
-          <TituloSeccion id="t-tienda" titulo={`Más de ${p.tienda}`} enlace={{ href: `/tiendas/${p.tienda_slug}`, etiqueta: "Ver catálogo" }} />
+          <TituloSeccion id="t-tienda" titulo={`Más de ${p.tienda}`} enlace={{ href: `/comercios/${p.tienda_slug}`, etiqueta: "Ver catálogo" }} />
           <RejillaProductos>
             {deLaTienda.slice(0, 4).map((x) => (
               <TarjetaProducto key={x.id} producto={x} ocultarTienda />
@@ -208,7 +208,7 @@ async function Relacionados({ p }: { p: ProductoDetalle }) {
       )}
       {similares.length > 0 && (
         <section aria-labelledby="t-similares" className="mt-12">
-          <TituloSeccion id="t-similares" titulo="En otras tiendas" enlace={{ href: `/buscar?cat=${p.categoria_id}`, etiqueta: `Más en ${p.categoria}` }} />
+          <TituloSeccion id="t-similares" titulo="En otros comercios" enlace={{ href: `/buscar?cat=${p.categoria_id}`, etiqueta: `Más en ${p.categoria}` }} />
           <RejillaProductos>
             {similares.map((x) => (
               <TarjetaProducto key={x.id} producto={x} />

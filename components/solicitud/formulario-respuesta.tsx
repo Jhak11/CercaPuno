@@ -12,7 +12,7 @@ import type { EstadoForm } from "@/lib/formularios";
 import type { Disponibilidad } from "@/lib/taxonomia";
 import { cn } from "@/lib/utils";
 
-/** HU-08: la tienda responde (o actualiza su respuesta) a una solicitud. */
+/** HU-08: el comercio responde (o actualiza su respuesta) a una solicitud. */
 export function FormularioRespuesta({
   solicitudId,
   existente,

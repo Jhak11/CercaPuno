@@ -29,14 +29,14 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/cuenta/solici
     <>
       <AvisoUrl aviso={sp.aviso} mensajes={{ eliminada: "Solicitud eliminada." }} />
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-piedra-700">Revisa las respuestas de las tiendas y cierra la solicitud cuando encuentres el producto.</p>
+        <p className="text-piedra-700">Revisa las respuestas de los comercios y cierra la solicitud cuando encuentres el producto.</p>
         <Link href="/solicitudes/nueva" className={clasesBoton("acento")}>
           <Megaphone /> Nueva solicitud
         </Link>
       </div>
       {solicitudes.length === 0 ? (
         <EstadoVacio icono={<Megaphone />} titulo="Aún no publicaste solicitudes">
-          Cuando no encuentres un producto en la búsqueda, pídelo y las tiendas te responderán aquí.
+          Cuando no encuentres un producto en la búsqueda, pídelo y los comercios te responderán aquí.
         </EstadoVacio>
       ) : (
         <div className="space-y-8">

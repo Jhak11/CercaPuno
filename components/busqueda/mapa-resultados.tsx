@@ -28,7 +28,7 @@ type Props = {
 };
 
 /**
- * Vista de mapa (wayfinding): cada tienda es un marcador con su precio más bajo.
+ * Vista de mapa (wayfinding): cada comercio es un marcador con su precio más bajo.
  * La lista es la alternativa textual equivalente y está sincronizada con el mapa.
  */
 export function MapaResultados({ filtros: f, conUbicacion, sinUbicacion, total, mostrados }: Props) {
@@ -68,7 +68,7 @@ export function MapaResultados({ filtros: f, conUbicacion, sinUbicacion, total, 
     setSeleccionada(id);
     if (!id) return;
     if (origen === "mapa") {
-      // En escritorio la lista tiene su propio scroll: llevar la tienda a la vista
+      // En escritorio la lista tiene su propio scroll: llevar el comercio a la vista
       if (window.matchMedia("(min-width: 1024px)").matches) {
         lista.current?.querySelector(`[data-tienda="${id}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
       }
@@ -90,10 +90,10 @@ export function MapaResultados({ filtros: f, conUbicacion, sinUbicacion, total, 
       )}
 
       {sinMapa ? (
-        // Caso límite: ninguna tienda del resultado registró coordenadas
+        // Caso límite: ningun comercio del resultado registró coordenadas
         <div className="flex flex-col items-center gap-3 rounded-tarjeta border border-dashed border-piedra-300 bg-white px-6 py-10 text-center">
           <MapPinOff aria-hidden className="size-10 text-piedra-400" />
-          <h2 className="text-lg font-semibold">Estas tiendas no registraron su ubicación</h2>
+          <h2 className="text-lg font-semibold">Estos comercios no registraron su ubicación</h2>
           <p className="max-w-md text-piedra-700">No podemos ubicarlas en el mapa, pero sus productos están en la lista con su zona y dirección.</p>
           <Link href={urlBusqueda(f, { vista: "lista" })} className={clasesBoton("primario", "md")}>
             <LayoutGrid /> Ver en lista
@@ -149,12 +149,12 @@ export function MapaResultados({ filtros: f, conUbicacion, sinUbicacion, total, 
         <section aria-labelledby="t-sin-ubicacion" className="mt-6">
           <h2 id="t-sin-ubicacion" className="flex items-center gap-2 text-base font-semibold">
             <MapPinOff aria-hidden className="size-4 text-piedra-500" />
-            {plural(sinUbicacion.length, "tienda sin ubicación", "tiendas sin ubicación")} en el mapa
+            {plural(sinUbicacion.length, "comercio sin ubicación", "comercios sin ubicación")} en el mapa
           </h2>
           <ul className="mt-2 grid gap-3 sm:grid-cols-2">
             {sinUbicacion.map((t) => (
               <li key={t.id} className="rounded-tarjeta border border-piedra-200 bg-white p-3">
-                <Link href={`/tiendas/${t.slug}`} className="font-semibold text-lago-700 hover:underline">
+                <Link href={`/comercios/${t.slug}`} className="font-semibold text-lago-700 hover:underline">
                   {t.nombre}
                 </Link>
                 <p className="text-sm text-piedra-700">
@@ -186,7 +186,7 @@ function Leyenda({ conUsuario }: { conUsuario: boolean }) {
           <span aria-hidden className="inline-block size-3 rounded-full bg-[#2563eb] ring-2 ring-white" /> Tú
         </li>
       )}
-      <li>El precio es el más bajo de cada tienda.</li>
+      <li>El precio es el más bajo de cada comercio.</li>
     </ul>
   );
 }
@@ -207,7 +207,7 @@ function ListaTiendas({
   return (
     <section aria-labelledby="t-lista-mapa" className="min-w-0">
       <h2 id="t-lista-mapa" className="sr-only">
-        Tiendas en el mapa
+        Comercios en el mapa
       </h2>
       <ol ref={refLista} className="flex flex-col gap-3 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-1" onMouseLeave={() => alResaltar(null)}>
         {tiendas.map((t) => {
@@ -269,8 +269,8 @@ function ListaTiendas({
                 ))}
               </ul>
               {t.productos.length > 3 && (
-                <Link href={`/tiendas/${t.slug}#catalogo`} className="mt-1 inline-block text-sm font-medium text-lago-700 hover:underline">
-                  y {t.productos.length - 3} más en la tienda
+                <Link href={`/comercios/${t.slug}#catalogo`} className="mt-1 inline-block text-sm font-medium text-lago-700 hover:underline">
+                  y {t.productos.length - 3} más en el comercio
                 </Link>
               )}
             </li>

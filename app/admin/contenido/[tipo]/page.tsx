@@ -14,9 +14,9 @@ import { exigirAdmin } from "@/lib/sesion";
 export const metadata: Metadata = { title: "Contenido · CercaPuno Admin" };
 
 const APARTADOS = {
-  productos: { etiqueta: "Productos", tipo: "producto", listar: listarProductosAdmin, buscar: "Producto o tienda" },
+  productos: { etiqueta: "Productos", tipo: "producto", listar: listarProductosAdmin, buscar: "Producto o comercio" },
   solicitudes: { etiqueta: "Solicitudes", tipo: "solicitud", listar: listarSolicitudesAdmin, buscar: "Solicitud o autor" },
-  respuestas: { etiqueta: "Respuestas", tipo: "respuesta", listar: listarRespuestasAdmin, buscar: "Solicitud, tienda o mensaje" },
+  respuestas: { etiqueta: "Respuestas", tipo: "respuesta", listar: listarRespuestasAdmin, buscar: "Solicitud, comercio o mensaje" },
 } as const;
 
 export default function PaginaContenido(props: PageProps<"/admin/contenido/[tipo]">) {

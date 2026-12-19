@@ -1,4 +1,4 @@
-/** Contactos por WhatsApp registrados en el navegador, para sugerir calificar a la tienda. */
+/** Contactos por WhatsApp registrados en el navegador, para sugerir calificar al comercio. */
 const CLAVE = "cp_contactos";
 const DIA = 24 * 60 * 60 * 1000;
 export const ESPERA_MS = 10_000; // tiempo mínimo fuera de la pestaña

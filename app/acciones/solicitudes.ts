@@ -86,9 +86,9 @@ const esquemaRespuesta = z.object({
 
 export async function responderSolicitudAccion(_prev: EstadoForm, form: FormData): Promise<EstadoForm> {
   const sesion = await obtenerSesionVigente();
-  if (!sesion || sesion.rol !== "comerciante") return { error: "Solo las tiendas pueden responder solicitudes." };
+  if (!sesion || sesion.rol !== "comerciante") return { error: "Solo los comercios pueden responder solicitudes." };
   const tienda = await miTienda(sesion.id);
-  if (!tienda) return { error: "Primero registra tu tienda en CercaPuno Negocios." };
+  if (!tienda) return { error: "Primero registra tu comercio en CercaPuno Negocios." };
 
   const solicitudId = String(form.get("solicitud_id") ?? "");
   const campos = camposDe(form, ["mensaje", "precio", "disponibilidad", "producto_id"]);

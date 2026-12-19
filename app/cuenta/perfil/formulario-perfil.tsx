@@ -20,7 +20,7 @@ export function FormularioPerfil({ nombre, telefono }: { nombre: string; telefon
         placeholder="9XX XXX XXX"
         defaultValue={estado.campos?.telefono ?? telefono}
         error={estado.errores?.telefono}
-        ayuda="Solo lo ves tú. No se muestra a las tiendas."
+        ayuda="Solo lo ves tú. No se muestra a los comercios."
       />
       <div className="flex items-center gap-3 sm:col-span-2">
         <Boton type="submit" disabled={pendiente}>

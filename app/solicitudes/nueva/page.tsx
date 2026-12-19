@@ -15,7 +15,7 @@ export default function PaginaNuevaSolicitud({ searchParams }: PageProps<"/solic
         className="mb-4"
       />
       <h1 className="text-3xl font-semibold">Pide lo que no encuentras</h1>
-      <p className="mb-6 mt-1 text-piedra-700">Las tiendas registradas verán tu solicitud y te responderán con precio y disponibilidad.</p>
+      <p className="mb-6 mt-1 text-piedra-700">Los comercios registrados verán tu solicitud y te responderán con precio y disponibilidad.</p>
       <div className="rounded-3xl border border-piedra-200 bg-white p-5 sm:p-7">
         <Suspense fallback={<Esqueleto className="h-96" />}>
           <Contenido searchParams={searchParams} />

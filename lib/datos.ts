@@ -74,17 +74,25 @@ export type TiendaResumen = {
   valoracion_promedio: number | null;
   valoraciones_total: number;
   apertura: EstadoApertura;
+  portada_url: string | null;
+  logo_url: string | null;
+  /** Aviso vigente del comercio (null si no hay o ya venció). */
+  aviso: string | null;
+  lat: number | null;
+  lng: number | null;
+  productos_disponibles: number;
 };
 
 export type TiendaDetalle = TiendaResumen & {
   whatsapp: string;
   direccion: string | null;
   referencia: string | null;
-  lat: number | null;
-  lng: number | null;
   zona_id: number | null;
   rubro_id: number | null;
-  /** Solo en la tienda propia (miTienda): suspensión por moderación. */
+  /** Aviso tal como lo guardó el comercio (para el formulario), con su vencimiento. */
+  aviso_texto?: string | null;
+  aviso_hasta?: string | null;
+  /** Solo en el comercio propio (miTienda): suspensión por moderación. */
   suspendida_en?: Date | null;
   suspendida_motivo?: string | null;
 };
@@ -151,7 +159,7 @@ export async function buscarProductos(f: FiltrosBusqueda) {
 
 export type ProductoEnMapa = Pick<ProductoResumen, "id" | "nombre" | "precio" | "disponibilidad">;
 
-/** Una tienda con sus productos que coinciden con la búsqueda (un marcador). */
+/** Un comercio con sus productos que coinciden con la búsqueda (un marcador). */
 export type TiendaEnMapa = {
   id: string;
   nombre: string;
@@ -208,7 +216,7 @@ export async function resultadosEnMapa(f: FiltrosBusqueda) {
       join tiendas t on t.id = b.tienda_id
       cross join lateral estado_apertura(t.id) ea`,
   );
-  // Agrupa respetando el orden de la búsqueda: la primera aparición decide la posición de la tienda
+  // Agrupa respetando el orden de la búsqueda: la primera aparición decide la posición del comercio
   const tiendas = new Map<string, TiendaEnMapa>();
   for (const r of filas) {
     let t = tiendas.get(r.tienda_id);
@@ -264,7 +272,7 @@ export async function productosDeTienda(tiendaId: string, opciones: { excluir?: 
   return filas.filter((p) => p.id !== opciones.excluir);
 }
 
-/** Catálogo público de una tienda con búsqueda y paginación. */
+/** Catálogo público de un comercio con búsqueda y paginación. */
 export async function catalogoDeTienda(tiendaId: string, f: { q?: string; disp?: Disponibilidad | null; pagina: number; porPagina: number }) {
   "use cache";
   cacheLife("minutes");
@@ -342,9 +350,12 @@ export async function listarTiendas(f: { q?: string; rubro?: number | null; zona
       select t.id, t.nombre, t.slug, t.descripcion, t.horario,
              c.nombre as rubro, c.icono as rubro_icono, z.nombre as zona,
              count(p.id) filter (where p.activo)::int as productos_activos,
+             count(p.id) filter (where p.activo and p.disponibilidad = 'disponible')::int as productos_disponibles,
              max(p.actualizado_en) as actualizado_en,
              t.valoracion_promedio::float8 as valoracion_promedio, t.valoraciones_total,
-             (select to_jsonb(ea) from estado_apertura(t.id) ea) as apertura
+             (select to_jsonb(ea) from estado_apertura(t.id) ea) as apertura,
+             t.portada_url, t.logo_url, t.lat::float8 as lat, t.lng::float8 as lng,
+             case when t.aviso_hasta is null or t.aviso_hasta >= (now() at time zone 'America/Lima')::date then t.aviso end as aviso
       from tiendas t
       left join categorias c on c.id = t.rubro_id
       left join zonas z on z.id = t.zona_id
@@ -372,9 +383,11 @@ export async function obtenerTienda(slug: string): Promise<TiendaDetalle | null>
              t.lat::float8 as lat, t.lng::float8 as lng, t.zona_id, t.rubro_id,
              c.nombre as rubro, c.icono as rubro_icono, z.nombre as zona,
              (select count(*)::int from productos p where p.tienda_id = t.id and p.activo) as productos_activos,
+             (select count(*)::int from productos p where p.tienda_id = t.id and p.activo and p.disponibilidad = 'disponible') as productos_disponibles,
              (select max(actualizado_en) from productos p where p.tienda_id = t.id) as actualizado_en,
              t.valoracion_promedio::float8 as valoracion_promedio, t.valoraciones_total,
-             (select to_jsonb(ea) from estado_apertura(t.id) ea) as apertura
+             (select to_jsonb(ea) from estado_apertura(t.id) ea) as apertura,
+             t.portada_url, t.logo_url, case when t.aviso_hasta is null or t.aviso_hasta >= (now() at time zone 'America/Lima')::date then t.aviso end as aviso
       from tiendas t
       left join categorias c on c.id = t.rubro_id
       left join zonas z on z.id = t.zona_id
@@ -389,7 +402,7 @@ export async function otrasTiendasDeZona(zonaId: number | null, excluir: string,
   return todas.filter((t) => t.id !== excluir).slice(0, limite);
 }
 
-/** Turnos de la semana de una tienda (públicos). */
+/** Turnos de la semana de un comercio (públicos). */
 export async function horariosDeTienda(tiendaId: string): Promise<Turno[]> {
   "use cache";
   cacheLife("minutes");

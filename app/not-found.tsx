@@ -16,7 +16,7 @@ export default function NoEncontrado() {
           </>
         }
       >
-        Puede que el producto o la tienda ya no esté publicado, o que el enlace tenga un error.
+        Puede que el producto o el comercio ya no esté publicado, o que el enlace tenga un error.
       </EstadoVacio>
     </div>
   );

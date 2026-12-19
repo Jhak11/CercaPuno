@@ -59,13 +59,13 @@ export function FormularioSolicitud({ categorias, zonas, inicial = {} }: { categ
       </div>
       <SubirImagen
         etiqueta="Foto de referencia"
-        ayuda="Opcional. Una foto ayuda a las tiendas a saber exactamente qué buscas."
+        ayuda="Opcional. Una foto ayuda a los comercios a saber exactamente qué buscas."
         actual={inicial.foto_url}
         error={estado.errores?.foto}
       />
 
       <p className="rounded-xl bg-piedra-100 p-3.5 text-sm text-piedra-700">
-        Tu nombre y tu número no se muestran. Las tiendas te responden aquí y tú decides a cuál escribir.
+        Tu nombre y tu número no se muestran. Los comercios te responden aquí y tú decides a cuál escribir.
       </p>
 
       <div>

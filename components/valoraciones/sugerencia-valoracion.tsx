@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { SelectorEstrellas } from "./calificar-tienda";
 
 /**
- * Tras contactar a una tienda por WhatsApp y volver a CercaPuno, sugiere calificarla.
+ * Tras contactar a un comercio por WhatsApp y volver a CercaPuno, sugiere calificarla.
  * No bloquea: se puede ignorar ("Ahora no") y no se repite en 30 días.
  */
 export function SugerenciaValoracion() {
@@ -80,7 +80,7 @@ export function SugerenciaValoracion() {
       ) : (
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <Link
-            href={`/ingresar?siguiente=${encodeURIComponent(`/tiendas/${contacto.slug}#valoraciones`)}`}
+            href={`/ingresar?siguiente=${encodeURIComponent(`/comercios/${contacto.slug}#valoraciones`)}`}
             onClick={() => setContacto(null)}
             className="text-sm font-semibold text-lago-700 hover:underline"
           >

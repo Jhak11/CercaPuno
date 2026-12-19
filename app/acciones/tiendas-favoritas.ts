@@ -16,7 +16,7 @@ export async function alternarTiendaFavoritaAccion(tiendaId: string): Promise<Re
     refresh();
     return { ok: true, favorita };
   } catch {
-    // La política RLS impide guardar la tienda propia
+    // La política RLS impide guardar el comercio propio
     return { ok: false, motivo: "propia" };
   }
 }

@@ -65,7 +65,7 @@ export function SelectorEstrellas({
   );
 }
 
-/** Calificar una tienda: cambia o quita la nota con actualización optimista. */
+/** Calificar un comercio: cambia o quita la nota con actualización optimista. */
 export function CalificarTienda({
   tiendaId,
   tiendaNombre,
@@ -88,7 +88,7 @@ export function CalificarTienda({
         <Link href={`/ingresar?siguiente=${encodeURIComponent(volverA)}`} className="font-semibold text-lago-700 hover:underline">
           Ingresa
         </Link>{" "}
-        para calificar esta tienda.
+        para calificar este comercio.
       </p>
     );
   }

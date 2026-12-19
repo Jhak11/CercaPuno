@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 const PESTANAS: { href: string; etiqueta: string; Icono: typeof Bell; conteo?: keyof ConteoNotificaciones; aviso?: string }[] = [
   { href: "/cuenta/guardados", etiqueta: "Guardados", Icono: Bookmark },
-  { href: "/cuenta/tiendas", etiqueta: "Mis tiendas", Icono: Heart },
+  { href: "/cuenta/comercios", etiqueta: "Mis comercios", Icono: Heart },
   { href: "/cuenta/solicitudes", etiqueta: "Mis solicitudes", Icono: Megaphone, conteo: "solicitudes", aviso: "respuestas nuevas" },
   { href: "/cuenta/notificaciones", etiqueta: "Notificaciones", Icono: Bell, conteo: "total", aviso: "sin leer" },
   { href: "/cuenta/perfil", etiqueta: "Perfil", Icono: UserRound },

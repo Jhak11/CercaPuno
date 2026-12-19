@@ -9,9 +9,17 @@ const nextConfig: NextConfig = {
     remotePatterns: supabase ? [{ protocol: "https", hostname: supabase.hostname, pathname: "/storage/v1/object/public/**" }] : [],
   },
   partialPrefetching: true,
+  // "Tiendas" ahora se llaman "Comercios": los enlaces antiguos siguen funcionando
+  async redirects() {
+    return [
+      { source: "/tiendas", destination: "/comercios", permanent: true },
+      { source: "/tiendas/:slug", destination: "/comercios/:slug", permanent: true },
+      { source: "/cuenta/tiendas", destination: "/cuenta/comercios", permanent: true },
+    ];
+  },
   experimental: {
     // Fotos de productos y solicitudes (se comprimen en el navegador antes de enviar)
-    serverActions: { bodySizeLimit: "5mb" },
+    serverActions: { bodySizeLimit: "9mb" },
   },
   turbopack: {
     root: __dirname,

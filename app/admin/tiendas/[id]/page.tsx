@@ -11,7 +11,7 @@ import { obtenerTiendaAdmin, productosDeTiendaAdmin } from "@/lib/datos-admin";
 import { exigirAdmin } from "@/lib/sesion";
 import { estaDesactualizado } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Tienda · CercaPuno Admin" };
+export const metadata: Metadata = { title: "Comercio · CercaPuno Admin" };
 
 export default function PaginaTienda({ params }: PageProps<"/admin/tiendas/[id]">) {
   return (
@@ -30,7 +30,7 @@ async function Detalle({ params }: { params: PageProps<"/admin/tiendas/[id]">["p
 
   return (
     <>
-      <MigasDePan className="mb-4" migas={[{ etiqueta: "Admin", href: "/admin" }, { etiqueta: "Tiendas", href: "/admin/tiendas" }, { etiqueta: t.nombre }]} />
+      <MigasDePan className="mb-4" migas={[{ etiqueta: "Admin", href: "/admin" }, { etiqueta: "Comercios", href: "/admin/tiendas" }, { etiqueta: t.nombre }]} />
 
       <section className="rounded-tarjeta border border-piedra-200 bg-white p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -44,7 +44,7 @@ async function Detalle({ params }: { params: PageProps<"/admin/tiendas/[id]">["p
               <Link href={`/admin/usuarios/${t.propietario}`} className="text-lago-700 hover:underline">{t.dueno}</Link>
             </p>
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-              <Link href={`/tiendas/${t.slug}`} className="inline-flex items-center gap-1 font-medium text-lago-700 hover:underline">
+              <Link href={`/comercios/${t.slug}`} className="inline-flex items-center gap-1 font-medium text-lago-700 hover:underline">
                 <ExternalLink aria-hidden className="size-4" /> Ver en el sitio
               </Link>
               {t.reportes_pendientes > 0 && (
@@ -63,7 +63,7 @@ async function Detalle({ params }: { params: PageProps<"/admin/tiendas/[id]">["p
           <p className="mt-4 flex gap-2 rounded-xl bg-error-50 p-3 text-sm text-error-700">
             <ShieldAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
             <span>
-              Suspendida <Tiempo fecha={t.suspendida_en} />. Motivo: {t.suspendida_motivo}. Ni la tienda ni su catálogo se ven en CercaPuno.
+              Suspendida <Tiempo fecha={t.suspendida_en} />. Motivo: {t.suspendida_motivo}. Ni el comercio ni su catálogo se ven en CercaPuno.
             </span>
           </p>
         )}
@@ -90,7 +90,7 @@ async function Detalle({ params }: { params: PageProps<"/admin/tiendas/[id]">["p
               <div className="min-w-0">
                 <Link href={`/producto/${p.id}`} className="font-medium hover:underline">{p.nombre}</Link>
                 <p className="flex flex-wrap items-center gap-2 text-sm text-piedra-600">
-                  {p.oculto_en ? <InsigniaEstado estado="oculto" /> : !p.activo ? <span>Oculto por la tienda</span> : null}
+                  {p.oculto_en ? <InsigniaEstado estado="oculto" /> : !p.activo ? <span>Oculto por el comercio</span> : null}
                   <span className={estaDesactualizado(p.actualizado_en) ? "font-medium text-aviso-700" : undefined}>
                     Actualizado <Tiempo fecha={p.actualizado_en} />
                   </span>

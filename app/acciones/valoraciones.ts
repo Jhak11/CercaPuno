@@ -12,7 +12,7 @@ export type ResultadoValoracion = { ok: true } | { ok: false; error: string; ing
 export async function valorarTiendaAccion(tiendaId: string, puntuacion: number | null): Promise<ResultadoValoracion> {
   const s = await obtenerSesionVigente();
   if (!s) return { ok: false, error: "Ingresa para calificar.", ingresar: true };
-  if (!esUuid(tiendaId)) return { ok: false, error: "Tienda no válida." };
+  if (!esUuid(tiendaId)) return { ok: false, error: "Comercio no válido." };
   try {
     if (puntuacion === null) await quitarValoracion(s.id, tiendaId);
     else if (Number.isInteger(puntuacion) && puntuacion >= 1 && puntuacion <= 5) await valorarTienda(s.id, tiendaId, puntuacion);
@@ -21,7 +21,7 @@ export async function valorarTiendaAccion(tiendaId: string, puntuacion: number |
     // RLS rechaza calificar la propia tienda.
     return { ok: false, error: "No puedes calificar tu propia tienda." };
   }
-  updateTag(ETIQUETA_CATALOGO); // el promedio de la tienda está en caché
+  updateTag(ETIQUETA_CATALOGO); // el promedio del comercio está en caché
   return { ok: true };
 }
 

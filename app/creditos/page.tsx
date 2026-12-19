@@ -13,7 +13,7 @@ export default function Creditos() {
   return (
     <PaginaInfo
       titulo="Créditos de imágenes"
-      intro="Las fotos de los productos de ejemplo son referenciales: provienen de Wikimedia Commons y Openverse bajo licencias libres. Cada tienda real sube sus propias fotos."
+      intro="Las fotos de los productos de ejemplo son referenciales: provienen de Wikimedia Commons y Openverse bajo licencias libres. Cada comercio real sube sus propias fotos."
     >
       <ul>
         {creditos.map((c) => (

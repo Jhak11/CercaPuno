@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Ingresar" };
 
 export default function PaginaIngresar({ searchParams }: PageProps<"/ingresar">) {
   return (
-    <MarcoAuth titulo="Ingresa a CercaPuno" subtitulo="Para guardar productos, pedir lo que no encuentras o administrar tu tienda.">
+    <MarcoAuth titulo="Ingresa a CercaPuno" subtitulo="Para guardar productos, pedir lo que no encuentras o administrar tu comercio.">
       <Suspense fallback={<Esqueleto className="h-72" />}>
         <Contenido searchParams={searchParams} />
       </Suspense>

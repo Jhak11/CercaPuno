@@ -37,7 +37,7 @@ export function MarcaFrescura({
           </time>
           {vieja && (
             <span className="block">
-              Han pasado más de {DIAS_FRESCURA} días: la información podría estar desactualizada. Confirma con la tienda.
+              Han pasado más de {DIAS_FRESCURA} días: la información podría estar desactualizada. Confirma con el comercio.
             </span>
           )}
         </p>

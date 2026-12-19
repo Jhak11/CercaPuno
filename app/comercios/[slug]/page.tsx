@@ -2,7 +2,7 @@ import Form from "next/form";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Clock, Package, PackageOpen, Search, X } from "lucide-react";
+import { Clock, Megaphone, Navigation, Package, PackageOpen, Search, X } from "lucide-react";
 import { clasesBoton } from "@/components/ui/boton";
 import { clasesInput } from "@/components/ui/campo";
 import { Paginacion } from "@/components/ui/paginacion";
@@ -19,16 +19,18 @@ import { miTienda } from "@/lib/datos-negocios";
 import { miValoracion } from "@/lib/datos-valoraciones";
 import { obtenerSesion } from "@/lib/sesion";
 import { TarjetaTienda } from "@/components/tienda/tarjeta-tienda";
-import { IconoCategoria } from "@/components/ui/icono-categoria";
+import { CompartirComercio } from "@/components/tienda/compartir-comercio";
+import { NavSecciones } from "@/components/tienda/nav-secciones";
+import { LogoComercio, PortadaComercio } from "@/components/tienda/portada-comercio";
 import { Esqueleto, EstadoVacio, MigasDePan, TituloSeccion } from "@/components/ui/varios";
 import { RejillaEsqueleto } from "@/components/ui/esqueletos";
 import { catalogoDeTienda, distribucionValoraciones, horariosDeTienda, obtenerTienda, otrasTiendasDeZona, type TiendaDetalle } from "@/lib/datos";
 import { DISPONIBILIDAD, POR_PAGINA_TIENDA, type Disponibilidad } from "@/lib/taxonomia";
-import { cn, formatearTelefono, plural } from "@/lib/utils";
+import { cn, enlaceMapa, formatearTelefono, plural } from "@/lib/utils";
 
-export default function PaginaTienda({ params, searchParams }: PageProps<"/tiendas/[slug]">) {
+export default function PaginaTienda({ params, searchParams }: PageProps<"/comercios/[slug]">) {
   return (
-    <div className="contenedor py-6">
+    <div className="contenedor pb-24 pt-6 sm:pb-6">
       <Suspense fallback={<Cargando />}>
         <Perfil params={params} searchParams={searchParams} />
       </Suspense>
@@ -36,7 +38,7 @@ export default function PaginaTienda({ params, searchParams }: PageProps<"/tiend
   );
 }
 
-async function Perfil({ params, searchParams }: Pick<PageProps<"/tiendas/[slug]">, "params" | "searchParams">) {
+async function Perfil({ params, searchParams }: Pick<PageProps<"/comercios/[slug]">, "params" | "searchParams">) {
   const { slug } = await params;
   const sp = await searchParams;
   const t = await obtenerTienda(slug);
@@ -52,7 +54,7 @@ async function Perfil({ params, searchParams }: Pick<PageProps<"/tiendas/[slug]"
     if (f.q) p.set("q", f.q);
     if (f.disp) p.set("disp", f.disp);
     if (f.pag > 1) p.set("pag", String(f.pag));
-    return `/tiendas/${t.slug}${p.size ? `?${p}` : ""}#catalogo`;
+    return `/comercios/${t.slug}${p.size ? `?${p}` : ""}#catalogo`;
   };
 
   return (
@@ -60,27 +62,47 @@ async function Perfil({ params, searchParams }: Pick<PageProps<"/tiendas/[slug]"
       <title>{`${t.nombre} · CercaPuno`}</title>
       <MigasDePan
         className="mb-5"
-        migas={[{ etiqueta: "Inicio", href: "/" }, { etiqueta: "Tiendas", href: "/tiendas" }, { etiqueta: t.nombre }]}
+        migas={[{ etiqueta: "Inicio", href: "/" }, { etiqueta: "Comercios", href: "/comercios" }, { etiqueta: t.nombre }]}
       />
 
-      <header className="grid gap-6 rounded-3xl border border-piedra-200 bg-white p-5 sm:p-7 lg:grid-cols-[1fr_380px]">
-        <div className="flex gap-4">
-          <div className="grid size-16 shrink-0 place-items-center rounded-2xl bg-adobe-50 text-adobe-700 sm:size-20">
-            <IconoCategoria nombre={t.rubro_icono} className="size-8 sm:size-10" />
-          </div>
+      <header>
+        <div className="relative">
+          <PortadaComercio
+            src={t.portada_url}
+            nombre={t.nombre}
+            icono={t.rubro_icono}
+            prioridad
+            sizes="(min-width: 1280px) 1200px, 100vw"
+            className="aspect-[16/9] rounded-3xl sm:aspect-[3/1] lg:aspect-[4/1]"
+          />
+          <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 rounded-b-3xl bg-gradient-to-t from-piedra-950/35 to-transparent" />
+        </div>
+
+        <div className="grid gap-6 px-1 sm:px-6 lg:grid-cols-[1fr_380px]">
           <div className="min-w-0">
-            {t.rubro && (
-              <Link href={`/tiendas?rubro=${t.rubro_id}`} className="text-sm font-medium uppercase tracking-wide text-piedra-600 hover:text-lago-700">
-                {t.rubro}
-              </Link>
-            )}
+            <LogoComercio src={t.logo_url} icono={t.rubro_icono} className="relative -mt-12 size-24 sm:-mt-14 sm:size-28" />
+            <p className="mt-3 text-sm font-medium uppercase tracking-wide text-piedra-600">
+              {t.rubro && (
+                <Link href={`/comercios?rubro=${t.rubro_id}`} className="hover:text-lago-700">
+                  {t.rubro}
+                </Link>
+              )}
+              {t.zona && <span className="normal-case tracking-normal"> · {t.zona}</span>}
+            </p>
             <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">{t.nombre}</h1>
             {t.descripcion && <p className="mt-2 max-w-2xl text-piedra-700">{t.descripcion}</p>}
+            {t.aviso && (
+              <p className="mt-3 flex max-w-2xl items-start gap-2 rounded-xl border border-aviso-100 bg-aviso-50 px-3.5 py-2.5 text-aviso-700">
+                <Megaphone aria-hidden className="mt-0.5 size-4 shrink-0" />
+                <span><span className="sr-only">Aviso del comercio: </span>{t.aviso}</span>
+              </p>
+            )}
             <EstadoApertura estado={t.apertura} className="mt-3 text-base" />
             <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-piedra-700">
               <li className="flex items-center gap-1.5">
                 <Package aria-hidden className="size-4 text-piedra-500" />
                 {plural(t.productos_activos, "producto publicado", "productos publicados")}
+                {t.productos_disponibles > 0 && <span className="text-exito-700">· {t.productos_disponibles} disponibles</span>}
               </li>
               <li>
                 <a href="#valoraciones" className="hover:underline">
@@ -93,28 +115,56 @@ async function Perfil({ params, searchParams }: Pick<PageProps<"/tiendas/[slug]"
                 </li>
               )}
             </ul>
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <BotonWhatsApp numero={t.whatsapp} destinatario={t.nombre} tienda={{ id: t.id, slug: t.slug }} mensaje={`Hola ${t.nombre}, los encontré en CercaPuno. Quería consultar por un producto.`} etiqueta="Escribir a la tienda" />
-              <span className="text-sm text-piedra-600">{formatearTelefono(t.whatsapp)}</span>
+
+            {/* Barra de acciones, en orden de prioridad: contactar · llegar · compartir · guardar */}
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              <BotonWhatsApp numero={t.whatsapp} destinatario={t.nombre} tienda={{ id: t.id, slug: t.slug }} mensaje={`Hola ${t.nombre}, los encontré en CercaPuno. Quería consultar por un producto.`} etiqueta="Escribir al comercio" />
+              {t.lat !== null && t.lng !== null && (
+                <a href={enlaceMapa(t.lat, t.lng)} target="_blank" rel="noopener noreferrer" className={clasesBoton("secundario", "lg")}>
+                  <Navigation /> Cómo llegar<span className="sr-only"> (se abre en otra pestaña)</span>
+                </a>
+              )}
+              <CompartirComercio nombre={t.nombre} ruta={`/comercios/${t.slug}`} />
               <Suspense fallback={<Esqueleto className="h-12 w-52 rounded-xl" />}>
                 <AccionMisTiendas tienda={t} />
               </Suspense>
             </div>
-            <Reportar tipo="tienda" id={t.id} className="-ml-2 mt-2" />
+            <p className="mt-2 text-sm text-piedra-600">WhatsApp {formatearTelefono(t.whatsapp)}</p>
+            <Reportar tipo="tienda" id={t.id} className="-ml-2 mt-1" />
+          </div>
+          <div id="ubicacion" className="scroll-mt-32 lg:pt-6">
+            <h2 className="sr-only">Ubicación</h2>
+            <MapaTienda lat={t.lat} lng={t.lng} nombre={t.nombre} direccion={t.direccion} referencia={t.referencia} zona={t.zona} />
           </div>
         </div>
-        <MapaTienda lat={t.lat} lng={t.lng} nombre={t.nombre} direccion={t.direccion} referencia={t.referencia} zona={t.zona} />
       </header>
 
-      {/* Horario fuera de la cabecera: franja compacta que no altera sus dimensiones */}
-      <Suspense fallback={<Esqueleto className="mt-4 h-20 rounded-tarjeta" />}>
-        <BloqueHorario tiendaId={t.id} nota={t.horario} />
-      </Suspense>
+      <NavSecciones
+        secciones={[
+          { id: "catalogo", etiqueta: "Catálogo" },
+          { id: "horario", etiqueta: "Horario" },
+          { id: "valoraciones", etiqueta: "Valoraciones" },
+          { id: "ubicacion", etiqueta: "Ubicación" },
+        ]}
+      />
 
-      <section id="catalogo" aria-labelledby="t-catalogo" className="mt-10 scroll-mt-24">
+      {/* Barra de acción fija en móvil, encima de la barra de pestañas */}
+      <div className="fixed inset-x-0 bottom-16 z-30 border-t border-piedra-200 bg-white/95 p-3 backdrop-blur sm:hidden">
+        <div className="flex gap-2">
+          <BotonWhatsApp numero={t.whatsapp} destinatario={t.nombre} tienda={{ id: t.id, slug: t.slug }} mensaje={`Hola ${t.nombre}, los encontré en CercaPuno. Quería consultar por un producto.`} etiqueta="Escribir" tamano="md" className="flex-1" />
+          {t.lat !== null && t.lng !== null && (
+            <a href={enlaceMapa(t.lat, t.lng)} target="_blank" rel="noopener noreferrer" className={clasesBoton("secundario", "md", "flex-1")}>
+              <Navigation /> Cómo llegar<span className="sr-only"> (se abre en otra pestaña)</span>
+            </a>
+          )}
+          <CompartirComercio nombre={t.nombre} ruta={`/comercios/${t.slug}`} soloIcono />
+        </div>
+      </div>
+
+      <section id="catalogo" aria-labelledby="t-catalogo" className="mt-10 scroll-mt-32">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <h2 id="t-catalogo" className="text-2xl font-semibold">Catálogo</h2>
-          <Form action={`/tiendas/${t.slug}`} scroll={false} className="relative w-full sm:order-last sm:w-auto sm:min-w-80 lg:order-none" role="search">
+          <Form action={`/comercios/${t.slug}`} scroll={false} className="relative w-full sm:order-last sm:w-auto sm:min-w-80 lg:order-none" role="search">
             {disp && <input type="hidden" name="disp" value={disp} />}
             <label htmlFor="cat-q" className="sr-only">Buscar en el catálogo de {t.nombre}</label>
             <Search aria-hidden className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-piedra-500" />
@@ -155,6 +205,10 @@ async function Perfil({ params, searchParams }: Pick<PageProps<"/tiendas/[slug]"
         </Suspense>
       </section>
 
+      <Suspense fallback={<Esqueleto className="mt-12 h-20 rounded-tarjeta" />}>
+        <BloqueHorario tiendaId={t.id} nota={t.horario} />
+      </Suspense>
+
       <Suspense fallback={<Esqueleto className="mt-12 h-48" />}>
         <Valoraciones tienda={t} />
       </Suspense>
@@ -191,12 +245,12 @@ async function Catalogo({
     return (
       <EstadoVacio
         icono={<PackageOpen />}
-        titulo={q ? `No encontramos «${q}» en esta tienda` : "No hay productos en esta vista"}
+        titulo={q ? `No encontramos «${q}» en este comercio` : "No hay productos en esta vista"}
         acciones={
           q ? (
             <>
               <Link href={`/buscar?q=${encodeURIComponent(q)}`} className={clasesBoton("primario")}>
-                <Search /> Buscar en todas las tiendas
+                <Search /> Buscar en todos los comercios
               </Link>
               <Link href={url({ q: "" })} className={clasesBoton("secundario")}>
                 <X /> Limpiar búsqueda
@@ -205,7 +259,7 @@ async function Catalogo({
           ) : undefined
         }
       >
-        {q ? "Revisa la ortografía o prueba con otra palabra." : disp ? "Prueba con otro estado de disponibilidad." : "Esta tienda aún no publicó productos."}
+        {q ? "Revisa la ortografía o prueba con otra palabra." : disp ? "Prueba con otro estado de disponibilidad." : "Este comercio aún no publicó productos."}
       </EstadoVacio>
     );
   }
@@ -241,17 +295,18 @@ function diaEnPuno() {
 
 async function BloqueHorario({ tiendaId, nota }: { tiendaId: string; nota: string | null }) {
   const turnos = await horariosDeTienda(tiendaId);
-  if (turnos.length === 0 && !nota) return null;
   return (
-    <section aria-labelledby="t-horario" className="mt-4 rounded-tarjeta border border-piedra-200 bg-white p-4">
-      <h2 id="t-horario" className="mb-2.5 flex items-center gap-2 font-sans text-base font-semibold">
-        <Clock aria-hidden className="size-4 text-piedra-500" /> Horario de atención
+    <section id="horario" aria-labelledby="t-horario" className="mt-12 scroll-mt-32">
+      <h2 id="t-horario" className="mb-4 flex items-center gap-2 text-2xl font-semibold">
+        <Clock aria-hidden className="size-5 text-piedra-500" /> Horario de atención
       </h2>
-      {turnos.length ? (
-        <HorarioSemanal turnos={turnos} hoy={diaEnPuno()} nota={nota} />
-      ) : (
-        <p className="text-sm text-piedra-600">{nota}</p>
-      )}
+      <div className="rounded-tarjeta border border-piedra-200 bg-white p-4">
+        {turnos.length ? (
+          <HorarioSemanal turnos={turnos} hoy={diaEnPuno()} nota={nota} />
+        ) : (
+          <p className="text-sm text-piedra-600">{nota ?? "Este comercio aún no registró su horario. Consulta por WhatsApp antes de ir."}</p>
+        )}
+      </div>
     </section>
   );
 }
@@ -265,7 +320,7 @@ async function Valoraciones({ tienda: t }: { tienda: TiendaDetalle }) {
   ]);
   const max = Math.max(1, ...distribucion.map((d) => d.cantidad));
   return (
-    <section id="valoraciones" aria-labelledby="t-valoraciones" className="mt-12 scroll-mt-24">
+    <section id="valoraciones" aria-labelledby="t-valoraciones" className="mt-12 scroll-mt-32">
       <h2 id="t-valoraciones" className="mb-4 text-2xl font-semibold">Valoraciones</h2>
       <div className="grid gap-6 rounded-3xl border border-piedra-200 bg-white p-5 sm:p-7 md:grid-cols-[auto_1fr_auto] md:items-center">
         <div className="text-center md:pr-6">
@@ -286,9 +341,9 @@ async function Valoraciones({ tienda: t }: { tienda: TiendaDetalle }) {
         </ul>
         <div className="md:border-l md:border-piedra-200 md:pl-6">
           {propia ? (
-            <p className="max-w-56 text-sm text-piedra-700">Esta es tu tienda. Las valoraciones las dejan los compradores.</p>
+            <p className="max-w-56 text-sm text-piedra-700">Este es tu comercio. Las valoraciones las dejan los compradores.</p>
           ) : (
-            <CalificarTienda tiendaId={t.id} tiendaNombre={t.nombre} actual={mia} conSesion={!!sesion} volverA={`/tiendas/${t.slug}#valoraciones`} />
+            <CalificarTienda tiendaId={t.id} tiendaNombre={t.nombre} actual={mia} conSesion={!!sesion} volverA={`/comercios/${t.slug}#valoraciones`} />
           )}
         </div>
       </div>
@@ -301,7 +356,7 @@ async function OtrasTiendas({ zonaId, tiendaId, zona }: { zonaId: number | null;
   if (otras.length === 0) return null;
   return (
     <section aria-labelledby="t-otras" className="mt-12">
-      <TituloSeccion id="t-otras" titulo={`Otras tiendas en ${zona}`} enlace={{ href: `/tiendas?zona=${zonaId}`, etiqueta: "Ver todas" }} />
+      <TituloSeccion id="t-otras" titulo={`Otros comercios en ${zona}`} enlace={{ href: `/comercios?zona=${zonaId}`, etiqueta: "Ver todos" }} />
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {otras.map((o) => (
           <TarjetaTienda key={o.id} tienda={o} />
@@ -315,7 +370,9 @@ function Cargando() {
   return (
     <div aria-busy="true">
       <Esqueleto className="mb-5 h-4 w-56" />
-      <Esqueleto className="h-64 w-full rounded-3xl" />
+      <Esqueleto className="aspect-[16/9] w-full rounded-3xl sm:aspect-[3/1] lg:aspect-[4/1]" />
+      <Esqueleto className="-mt-12 ml-6 size-24 rounded-full border-4 border-white" />
+      <Esqueleto className="ml-6 mt-3 h-9 w-72" />
       <Esqueleto className="mt-10 h-8 w-40" />
       <div className="mt-4">
         <RejillaEsqueleto />

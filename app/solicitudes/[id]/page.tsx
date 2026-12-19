@@ -55,14 +55,14 @@ async function Detalle({ params, searchParams }: Pick<PageProps<"/solicitudes/[i
         <AvisoUrl
           aviso={sp.aviso}
           mensajes={{
-            publicada: "¡Solicitud publicada! Las tiendas ya pueden verla. Revisa esta página para ver sus respuestas.",
+            publicada: "¡Solicitud publicada! Los comercios ya pueden verla. Revisa esta página para ver sus respuestas.",
             editada: "Cambios guardados.",
           }}
         />
       )}
 
       {s.oculto_en && (
-        <AvisoModeracion className="mb-5" titulo="Ocultamos esta solicitud: las tiendas ya no la ven." motivo={s.oculto_motivo} />
+        <AvisoModeracion className="mb-5" titulo="Ocultamos esta solicitud: los comercios ya no la ven." motivo={s.oculto_motivo} />
       )}
 
       <article className="grid gap-6 rounded-3xl border border-piedra-200 bg-white p-5 sm:grid-cols-[200px_1fr] sm:p-7">
@@ -110,7 +110,7 @@ async function Detalle({ params, searchParams }: Pick<PageProps<"/solicitudes/[i
         <section className="mt-8 flex flex-col items-start gap-4 rounded-tarjeta border border-piedra-200 bg-piedra-100 p-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex gap-2 text-piedra-800">
             <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-piedra-600" />
-            Las respuestas de las tiendas solo las ve quien publicó la solicitud.
+            Las respuestas de los comercios solo las ve quien publicó la solicitud.
           </p>
           <Link href={`/solicitudes/nueva?nombre=${encodeURIComponent(s.nombre)}`} className={clasesBoton("acento")}>
             <Megaphone /> Yo también lo busco
@@ -124,11 +124,11 @@ async function Detalle({ params, searchParams }: Pick<PageProps<"/solicitudes/[i
 function RespuestasAutor({ respuestas, nombre }: { respuestas: Respuesta[]; nombre: string }) {
   return (
     <section aria-labelledby="t-respuestas" className="mt-10">
-      <h2 id="t-respuestas" className="text-2xl font-semibold">Respuestas de las tiendas</h2>
+      <h2 id="t-respuestas" className="text-2xl font-semibold">Respuestas de los comercios</h2>
       {respuestas.length > 1 && <p className="mt-1 text-piedra-700">Ordenadas de menor a mayor precio para que compares.</p>}
       {respuestas.length === 0 ? (
         <EstadoVacio className="mt-4" icono={<MessageSquareText />} titulo="Aún no hay respuestas">
-          Las tiendas de la categoría y zona que elegiste ya pueden ver tu solicitud. Vuelve más tarde.
+          Los comercios de la categoría y zona que elegiste ya pueden ver tu solicitud. Vuelve más tarde.
         </EstadoVacio>
       ) : (
         <ul className="mt-4 grid gap-3">
@@ -136,7 +136,7 @@ function RespuestasAutor({ respuestas, nombre }: { respuestas: Respuesta[]; nomb
             <li key={r.id} className="rounded-tarjeta border border-piedra-200 bg-white p-5 shadow-tarjeta">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <Link href={`/tiendas/${r.tienda_slug}`} className="flex items-center gap-2 text-lg font-semibold hover:text-lago-700 hover:underline">
+                  <Link href={`/comercios/${r.tienda_slug}`} className="flex items-center gap-2 text-lg font-semibold hover:text-lago-700 hover:underline">
                     <Store aria-hidden className="size-5 text-adobe-600" /> {r.tienda}
                   </Link>
                   <p className="text-sm text-piedra-600">{r.zona} · respondió <Tiempo fecha={r.creado_en} /></p>
@@ -160,7 +160,7 @@ function RespuestasAutor({ respuestas, nombre }: { respuestas: Respuesta[]; nomb
                 destinatario={r.tienda}
                 tienda={{ id: r.tienda_id, slug: r.tienda_slug }}
                 mensaje={`Hola ${r.tienda}, vi su respuesta a mi solicitud "${nombre}" en CercaPuno. ¿Sigue disponible?`}
-                etiqueta="Escribir a la tienda"
+                etiqueta="Escribir al comercio"
                 tamano="md"
                 className="mt-4"
               />
@@ -190,8 +190,8 @@ async function ZonaComerciante({
       <EstadoVacio
         className="mt-8"
         icono={<Store />}
-        titulo="Registra tu tienda para responder"
-        acciones={<Link href="/negocios/tienda" className={clasesBoton("primario")}>Registrar mi tienda</Link>}
+        titulo="Registra tu comercio para responder"
+        acciones={<Link href="/negocios/tienda" className={clasesBoton("primario")}>Registrar mi comercio</Link>}
       />
     );
   }

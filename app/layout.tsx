@@ -13,9 +13,9 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], axes: ["opsz"] });
 
 export const metadata: Metadata = {
-  title: { default: "CercaPuno · Encuentra productos en tiendas de Puno", template: "%s · CercaPuno" },
+  title: { default: "CercaPuno · Encuentra productos en comercios de Puno", template: "%s · CercaPuno" },
   description:
-    "Busca productos específicos en comercios locales de Puno, revisa su disponibilidad y contacta a la tienda por WhatsApp. Si no lo encuentras, pídelo.",
+    "Busca productos específicos en comercios locales de Puno, revisa su disponibilidad y contacta al comercio por WhatsApp. Si no lo encuentras, pídelo.",
   applicationName: "CercaPuno",
 };
 

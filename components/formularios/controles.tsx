@@ -161,6 +161,7 @@ export function SubirImagen({
   error,
   nombre = "foto",
   compacta = false,
+  ancha = false,
 }: {
   etiqueta?: string;
   ayuda?: string;
@@ -170,6 +171,8 @@ export function SubirImagen({
   nombre?: string;
   /** Casilla y acciones apiladas, para varias fotos en fila */
   compacta?: boolean;
+  /** Vista previa horizontal (16:9), para portadas */
+  ancha?: boolean;
 }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -204,8 +207,9 @@ export function SubirImagen({
         <label
           htmlFor={id}
           className={cn(
-            "relative grid size-28 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-xl border-2 border-dashed bg-piedra-50 text-piedra-600 transition hover:border-lago-400 hover:bg-lago-50",
+            "relative grid shrink-0 cursor-pointer place-items-center overflow-hidden rounded-xl border-2 border-dashed bg-piedra-50 text-piedra-600 transition hover:border-lago-400 hover:bg-lago-50",
             "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-lago-600",
+            ancha ? "aspect-video w-56 sm:w-64" : "size-28",
             error ? "border-error-600" : "border-piedra-300",
           )}
         >

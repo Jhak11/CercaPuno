@@ -46,7 +46,7 @@ async function Lista() {
               <span className="min-w-0 flex-1">
                 <span className={cn("block truncate", hija ? "font-medium" : "font-semibold")}>{c.nombre}</span>
                 <span className="block truncate text-xs text-piedra-600">
-                  {c.slug} · {c.productos} productos · {c.solicitudes} solicitudes{c.tiendas ? ` · rubro de ${c.tiendas} tiendas` : ""}
+                  {c.slug} · {c.productos} productos · {c.solicitudes} solicitudes{c.tiendas ? ` · rubro de ${c.tiendas} comercios` : ""}
                 </span>
               </span>
               <EditorCategoria categoria={c} padres={padres} />

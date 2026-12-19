@@ -34,7 +34,7 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/admin/usuario
   return (
     <>
       <TituloAdmin titulo="Usuarios" descripcion={`${r.total} cuenta${r.total === 1 ? "" : "s"}. Las suspendidas aparecen primero.`} />
-      <BarraFiltros accion="/admin/usuarios" q={q} placeholder="Nombre, correo o tienda" hayFiltros={!!(q || rol || estado)}>
+      <BarraFiltros accion="/admin/usuarios" q={q} placeholder="Nombre, correo o comercio" hayFiltros={!!(q || rol || estado)}>
         <SelectFiltro name="rol" etiqueta="Rol" valor={rol} opciones={Object.entries(ROLES)} />
         <SelectFiltro name="estado" etiqueta="Estado" valor={estado} opciones={[["activa", "Activa"], ["suspendida", "Suspendida"]]} todos="Todas" />
       </BarraFiltros>

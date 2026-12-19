@@ -64,3 +64,8 @@ export function plural(n: number, singular: string, pluralTxt = `${singular}s`) 
 export function enlaceMapa(lat: number, lng: number) {
   return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
 }
+
+/** Fecha de hoy en Puno (YYYY-MM-DD). */
+export function hoyEnPuno() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(new Date());
+}

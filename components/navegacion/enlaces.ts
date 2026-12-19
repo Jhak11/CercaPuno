@@ -4,7 +4,7 @@
  */
 export const NAV_GLOBAL = [
   { href: "/buscar", etiqueta: "Buscar", icono: "search", coincide: ["/buscar", "/producto"] },
-  { href: "/tiendas", etiqueta: "Tiendas", icono: "store", coincide: ["/tiendas"] },
+  { href: "/comercios", etiqueta: "Comercios", icono: "store", coincide: ["/comercios"] },
   { href: "/solicitudes", etiqueta: "Pedir un producto", corta: "Pedir", icono: "megaphone", coincide: ["/solicitudes"] },
 ] as const;
 

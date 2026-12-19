@@ -67,7 +67,7 @@ const esTipo = (t: string): t is TipoObjetivo => (TIPOS as readonly string[]).in
 export async function moderarAccion(tipo: string, id: string, ocultar: boolean, motivo: string): Promise<ResultadoAdmin> {
   if (!esTipo(tipo) || !esUuid(id)) return { ok: false, error: MENSAJES.NO_EXISTE };
   const mensaje =
-    tipo === "tienda" ? (ocultar ? "Tienda suspendida. Avisamos a su dueño." : "Tienda reactivada.")
+    tipo === "tienda" ? (ocultar ? "Comercio suspendido. Avisamos a su dueño." : "Comercio reactivado.")
     : ocultar ? "Contenido oculto. Avisamos a su autor." : "Contenido restaurado.";
   return ejecutar(
     (a) => comoUsuario(a, (tx) => tx`select admin_moderar(${tipo}::tipo_objetivo, ${id}::uuid, ${ocultar}, ${motivo})`),
@@ -99,7 +99,7 @@ export async function suspenderUsuarioAccion(usuario: string, suspender: boolean
   if (!esUuid(usuario)) return { ok: false, error: MENSAJES.NO_EXISTE };
   return ejecutar(
     (a) => comoUsuario(a, (tx) => tx`select admin_suspender_usuario(${usuario}::uuid, ${suspender}, ${motivo}, true)`),
-    suspender ? "Cuenta suspendida. Si tenía tienda, también quedó suspendida." : "Cuenta reactivada.",
+    suspender ? "Cuenta suspendida. Si tenía comercio, también quedó suspendido." : "Cuenta reactivada.",
   );
 }
 
@@ -210,5 +210,5 @@ export async function eliminarZonaAccion(id: number, destino: number | null): Pr
     return { ok: false, error: traducir(e) };
   }
   invalidarTaxonomia();
-  return { ok: true, mensaje: destino ? "Zona fusionada: sus tiendas y solicitudes pasaron al destino." : "Zona eliminada." };
+  return { ok: true, mensaje: destino ? "Zona fusionada: sus comercios y solicitudes pasaron al destino." : "Zona eliminada." };
 }

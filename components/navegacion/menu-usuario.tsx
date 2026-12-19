@@ -71,8 +71,8 @@ export function MenuUsuario({ sesion }: { sesion: Sesion | null }) {
             </Link>
           </Menu.Item>
           <Menu.Item asChild>
-            <Link href="/cuenta/tiendas" className={item}>
-              <Heart /> Mis tiendas
+            <Link href="/cuenta/comercios" className={item}>
+              <Heart /> Mis comercios
             </Link>
           </Menu.Item>
           <Menu.Item asChild>
