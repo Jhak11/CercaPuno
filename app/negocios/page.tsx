@@ -103,13 +103,13 @@ async function Resumen() {
         <TituloSeccion
           id="t-pend"
           titulo="Compradores buscando en tu rubro"
-          descripcion={pendientes.length ? "Solicitudes que aún no respondiste." : undefined}
-          enlace={{ href: "/negocios/solicitudes", etiqueta: "Ver todas" }}
+          descripcion={pendientes.length ? "Pedidos que aún no respondiste." : undefined}
+          enlace={{ href: "/negocios/pedidos", etiqueta: "Ver todas" }}
         />
         {pendientes.length === 0 ? (
           <p className="rounded-tarjeta border border-dashed border-piedra-300 p-5 text-piedra-700">
-            No hay solicitudes nuevas de {tienda.rubro ?? "tu rubro"}.{" "}
-            <Link href="/negocios/solicitudes" className="inline-flex items-center gap-1 font-medium text-lago-700 hover:underline">
+            No hay pedidos nuevos de {tienda.rubro ?? "tu rubro"}.{" "}
+            <Link href="/negocios/pedidos" className="inline-flex items-center gap-1 font-medium text-lago-700 hover:underline">
               Revisa otras categorías <ArrowRight className="size-4" />
             </Link>
           </p>

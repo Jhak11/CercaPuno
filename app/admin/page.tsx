@@ -36,7 +36,7 @@ async function Resumen() {
     { etiqueta: "Comercios", valor: m.tiendas, sub: `${m.tiendas_suspendidas} suspendidos · ${m.tiendas_sin_productos} sin productos`, Icono: Store, href: "/admin/tiendas", tono: "text-adobe-700 bg-adobe-50" },
     { etiqueta: "Productos publicados", valor: m.productos_publicados, sub: `${m.productos_ocultos} ocultos por moderación`, Icono: Package, href: "/admin/contenido/productos", tono: "text-lago-700 bg-lago-50" },
     { etiqueta: "Sin actualizar +15 días", valor: `${pct}%`, sub: `${m.productos_desactualizados} productos`, Icono: Clock, href: "/admin/tiendas", tono: pct > 30 ? "text-aviso-700 bg-aviso-50" : "text-exito-700 bg-exito-50" },
-    { etiqueta: "Solicitudes abiertas", valor: m.solicitudes_abiertas, sub: `${m.solicitudes_sin_respuesta} sin respuesta hace +3 días`, Icono: Megaphone, href: "/admin/contenido/solicitudes", tono: "text-adobe-700 bg-adobe-50" },
+    { etiqueta: "Pedidos abiertos", valor: m.solicitudes_abiertas, sub: `${m.solicitudes_sin_respuesta} sin respuesta hace +3 días`, Icono: Megaphone, href: "/admin/contenido/solicitudes", tono: "text-adobe-700 bg-adobe-50" },
     { etiqueta: "Cuentas suspendidas", valor: m.usuarios_suspendidos, sub: `${m.contenido_oculto} elementos ocultos`, Icono: Ban, href: "/admin/usuarios?estado=suspendida", tono: "text-error-700 bg-error-50" },
   ];
 
@@ -88,16 +88,16 @@ async function Resumen() {
         </section>
 
         <section aria-labelledby="t-sin">
-          <TituloSeccion id="t-sin" titulo="Compradores sin respuesta" descripcion="Solicitudes abiertas hace más de 3 días sin ninguna respuesta." />
+          <TituloSeccion id="t-sin" titulo="Compradores sin respuesta" descripcion="Pedidos abiertos hace más de 3 días sin ninguna respuesta." />
           {sinRespuesta.length === 0 ? (
             <p className="flex items-center gap-2 rounded-tarjeta border border-dashed border-piedra-300 p-5 text-piedra-700">
-              <CircleCheck aria-hidden className="size-5 text-exito-700" /> Todas las solicitudes recientes tienen respuesta.
+              <CircleCheck aria-hidden className="size-5 text-exito-700" /> Todos los pedidos recientes tienen respuesta.
             </p>
           ) : (
             <ul className="divide-y divide-piedra-200 rounded-tarjeta border border-piedra-200 bg-white">
               {sinRespuesta.map((x) => (
                 <li key={x.id}>
-                  <Link href={`/solicitudes/${x.id}`} className="flex items-center gap-3 p-4 hover:bg-piedra-50">
+                  <Link href={`/pedidos/${x.id}`} className="flex items-center gap-3 p-4 hover:bg-piedra-50">
                     <Megaphone aria-hidden className="size-4.5 shrink-0 text-adobe-600" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{x.nombre}</span>

@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Contenido · CercaPuno Admin" };
 
 const APARTADOS = {
   productos: { etiqueta: "Productos", tipo: "producto", listar: listarProductosAdmin, buscar: "Producto o comercio" },
-  solicitudes: { etiqueta: "Solicitudes", tipo: "solicitud", listar: listarSolicitudesAdmin, buscar: "Solicitud o autor" },
+  solicitudes: { etiqueta: "Pedidos", tipo: "solicitud", listar: listarSolicitudesAdmin, buscar: "Solicitud o autor" },
   respuestas: { etiqueta: "Respuestas", tipo: "respuesta", listar: listarRespuestasAdmin, buscar: "Solicitud, comercio o mensaje" },
 } as const;
 

@@ -210,5 +210,5 @@ export async function eliminarZonaAccion(id: number, destino: number | null): Pr
     return { ok: false, error: traducir(e) };
   }
   invalidarTaxonomia();
-  return { ok: true, mensaje: destino ? "Zona fusionada: sus comercios y solicitudes pasaron al destino." : "Zona eliminada." };
+  return { ok: true, mensaje: destino ? "Zona fusionada: sus comercios y pedidos pasaron al destino." : "Zona eliminada." };
 }

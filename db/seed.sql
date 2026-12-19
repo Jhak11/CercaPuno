@@ -205,6 +205,13 @@ from (values
 ) as v(sol, tienda, mensaje, precio, disp, horas)
 join public.tiendas t on t.slug = v.tienda;
 
+-- Precio público (opt-in del comercio) y una persona más que busca el cargador
+update public.respuestas r set precio_publico = true
+from public.tiendas t
+where t.id = r.tienda_id and t.slug = 'ferreteria-el-altiplano' and r.solicitud_id = '00000000-0000-4000-b000-000000000005';
+insert into public.interesados_solicitud (solicitud_id, usuario_id) values
+  ('00000000-0000-4000-b000-000000000001', '00000000-0000-4000-a000-000000000202');
+
 -- ---------- Guardados ----------
 insert into public.guardados (usuario, producto_id)
 select '00000000-0000-4000-a000-000000000201'::uuid, p.id from public.productos p

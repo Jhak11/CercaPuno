@@ -25,7 +25,7 @@ async function Lista() {
 
   return (
     <>
-      <TituloAdmin titulo="Taxonomía" descripcion="Zonas de Puno que usan los filtros, los comercios y las solicitudes.">
+      <TituloAdmin titulo="Taxonomía" descripcion="Zonas de Puno que usan los filtros, los comercios y los pedidos.">
         <EditorZona />
       </TituloAdmin>
       <PestanasTaxonomia activa="zonas" />

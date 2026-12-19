@@ -79,7 +79,7 @@ export function FormularioRegistro({ siguiente, rolInicial }: { siguiente: strin
   const [rol, setRol] = useState(estado.campos?.rol || rolInicial);
 
   const opciones = [
-    { valor: "consumidor", titulo: "Quiero comprar", texto: "Busco productos y publico solicitudes", Icono: ShoppingBag },
+    { valor: "consumidor", titulo: "Quiero comprar", texto: "Busco productos y publico pedidos", Icono: ShoppingBag },
     { valor: "comerciante", titulo: "Tengo un comercio", texto: "Publico productos y respondo pedidos", Icono: Store },
   ] as const;
 

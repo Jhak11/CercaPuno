@@ -7,7 +7,7 @@ const GRUPOS = [
     enlaces: [
       { href: "/buscar", etiqueta: "Buscar productos" },
       { href: "/comercios", etiqueta: "Directorio de comercios" },
-      { href: "/solicitudes", etiqueta: "Pedir un producto" },
+      { href: "/pedidos", etiqueta: "Pedidos de la comunidad" },
     ],
   },
   {

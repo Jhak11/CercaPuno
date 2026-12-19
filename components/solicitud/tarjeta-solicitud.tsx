@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { CircleCheck, EyeOff, MapPin, MessageSquareText } from "lucide-react";
+import { BellRing, CircleCheck, EyeOff, MapPin, MessageSquareText, UserRound, Users } from "lucide-react";
 import type { EstadoSolicitud, SolicitudResumen } from "@/lib/datos-solicitudes";
 import { IconoCategoria } from "@/components/ui/icono-categoria";
 import { Tiempo } from "@/components/ui/tiempo";
-import { cn, plural } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 const ESTADOS: Record<EstadoSolicitud, { etiqueta: string; clase: string }> = {
-  abierta: { etiqueta: "Abierta", clase: "bg-exito-50 text-exito-700 ring-exito-100" },
-  cerrada: { etiqueta: "Cerrada", clase: "bg-piedra-100 text-piedra-700 ring-piedra-200" },
-  expirada: { etiqueta: "Expirada", clase: "bg-aviso-50 text-aviso-700 ring-aviso-100" },
+  abierta: { etiqueta: "Abierto", clase: "bg-exito-50 text-exito-700 ring-exito-100" },
+  cerrada: { etiqueta: "Cerrado", clase: "bg-piedra-100 text-piedra-700 ring-piedra-200" },
+  expirada: { etiqueta: "Vencido", clase: "bg-aviso-50 text-aviso-700 ring-aviso-100" },
 };
 
 export function InsigniaEstadoSolicitud({ estado }: { estado: EstadoSolicitud }) {
@@ -38,6 +38,16 @@ export function TarjetaSolicitud({
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           {mostrarEstado && <InsigniaEstadoSolicitud estado={s.estado} />}
+          {s.mia && !mostrarEstado && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-adobe-50 px-2.5 py-1 text-xs font-semibold text-adobe-800 ring-1 ring-inset ring-adobe-100">
+              <UserRound aria-hidden className="size-3.5" /> Tuyo
+            </span>
+          )}
+          {s.sigo && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-lago-50 px-2.5 py-1 text-xs font-semibold text-lago-800 ring-1 ring-inset ring-lago-100">
+              <BellRing aria-hidden className="size-3.5" /> Lo sigues
+            </span>
+          )}
           {respondida && (
             <span className="inline-flex items-center gap-1 rounded-full bg-lago-50 px-2.5 py-1 text-xs font-semibold text-lago-800 ring-1 ring-inset ring-lago-100">
               <CircleCheck aria-hidden className="size-3.5" /> Ya respondiste
@@ -45,13 +55,13 @@ export function TarjetaSolicitud({
           )}
           {s.oculto_en && (
             <span className="inline-flex items-center gap-1 rounded-full bg-error-50 px-2.5 py-1 text-xs font-semibold text-error-700">
-              <EyeOff aria-hidden className="size-3.5" /> Oculta por moderación
+              <EyeOff aria-hidden className="size-3.5" /> Oculto por moderación
             </span>
           )}
           {s.categoria && <span className="text-xs font-medium uppercase tracking-wide text-piedra-600">{s.categoria}</span>}
         </div>
         <h3 className="mt-1 font-sans text-base font-semibold leading-snug">
-          <Link href={`/solicitudes/${s.id}`} className="outline-none after:absolute after:inset-0 group-hover:text-lago-700">
+          <Link href={`/pedidos/${s.id}`} className="outline-none after:absolute after:inset-0 group-hover:text-lago-700">
             {s.nombre}
           </Link>
         </h3>
@@ -61,10 +71,18 @@ export function TarjetaSolicitud({
             <MapPin aria-hidden className="size-3.5 text-piedra-500" /> {s.zona ?? "Cualquier zona"}
           </li>
           <li className="flex items-center gap-1">
-            <MessageSquareText aria-hidden className="size-3.5 text-piedra-500" /> {plural(s.num_respuestas, "respuesta")}
+            <MessageSquareText aria-hidden className="size-3.5 text-piedra-500" />
+            <span className={cn(s.num_respuestas > 0 && "font-semibold text-exito-700")}>
+              {s.num_respuestas === 0 ? "Sin respuestas aún" : s.num_respuestas === 1 ? "1 comercio respondió" : `${s.num_respuestas} comercios respondieron`}
+            </span>
           </li>
+          {s.interesados > 0 && (
+            <li className="flex items-center gap-1">
+              <Users aria-hidden className="size-3.5 text-piedra-500" /> {s.interesados === 1 ? "1 persona más lo busca" : `${s.interesados} personas más lo buscan`}
+            </li>
+          )}
           <li>
-            Publicada <Tiempo fecha={s.creado_en} />
+            Publicado <Tiempo fecha={s.creado_en} />
           </li>
         </ul>
       </div>

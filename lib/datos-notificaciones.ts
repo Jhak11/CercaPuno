@@ -24,8 +24,8 @@ export type Notificacion = {
 /** No leídas por apartado: alimenta la campana y las insignias de la navegación local. */
 export type ConteoNotificaciones = {
   total: number;
-  solicitudes: number; // respuestas a mis solicitudes (comprador)
-  negocio_solicitudes: number; // solicitudes nuevas de mi rubro (comerciante)
+  solicitudes: number; // respuestas a mis pedidos (comprador)
+  negocio_solicitudes: number; // pedidos nuevos de mi rubro (comerciante)
   negocio_respuestas: number; // solicitudes cerradas que respondí (comerciante)
 };
 
@@ -61,7 +61,7 @@ export async function marcarLeida(usuarioId: string, id: string) {
   await comoUsuario(usuarioId, (tx) => tx`update notificaciones set leida = true where id = ${id}::uuid and not leida`);
 }
 
-/** Marca como leídas las notificaciones que apuntan a una página (p. ej. al abrir la solicitud). */
+/** Marca como leídas las notificaciones que apuntan a una página (p. ej. al abrir el pedido). */
 export async function marcarLeidasPorEnlace(usuarioId: string, enlace: string) {
   const filas = await comoUsuario(
     usuarioId,

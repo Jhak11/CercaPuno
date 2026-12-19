@@ -76,8 +76,8 @@ export function MenuUsuario({ sesion }: { sesion: Sesion | null }) {
             </Link>
           </Menu.Item>
           <Menu.Item asChild>
-            <Link href="/cuenta/solicitudes" className={item}>
-              <Megaphone /> Mis solicitudes
+            <Link href="/cuenta/pedidos" className={item}>
+              <Megaphone /> Mis pedidos
             </Link>
           </Menu.Item>
           <Menu.Item asChild>

@@ -12,7 +12,7 @@ export default function Terminos() {
       <p>Cada comercio es responsable del precio, la descripción y la disponibilidad que publica. Recomendamos confirmar antes de desplazarse.</p>
       <h2>3. Uso de la cuenta</h2>
       <ul>
-        <li>Solo puedes modificar tus propios productos, comercios y solicitudes.</li>
+        <li>Solo puedes modificar tus propios productos, comercios y pedidos.</li>
         <li>No publiques contenido falso, ofensivo o que no esté relacionado con productos.</li>
       </ul>
     </PaginaInfo>

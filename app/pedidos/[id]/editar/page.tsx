@@ -7,9 +7,9 @@ import { obtenerCategorias, obtenerZonas } from "@/lib/datos";
 import { obtenerSolicitud } from "@/lib/datos-solicitudes";
 import { exigirSesion } from "@/lib/sesion";
 
-export const metadata: Metadata = { title: "Editar solicitud" };
+export const metadata: Metadata = { title: "Editar pedido" };
 
-export default function PaginaEditarSolicitud({ params }: PageProps<"/solicitudes/[id]/editar">) {
+export default function PaginaEditarSolicitud({ params }: PageProps<"/pedidos/[id]/editar">) {
   return (
     <div className="contenedor max-w-2xl py-6">
       <Suspense fallback={<Esqueleto className="h-[32rem]" />}>
@@ -19,20 +19,20 @@ export default function PaginaEditarSolicitud({ params }: PageProps<"/solicitude
   );
 }
 
-async function Contenido({ params }: { params: PageProps<"/solicitudes/[id]/editar">["params"] }) {
+async function Contenido({ params }: { params: PageProps<"/pedidos/[id]/editar">["params"] }) {
   const { id } = await params;
-  const sesion = await exigirSesion(`/solicitudes/${id}/editar`);
+  const sesion = await exigirSesion(`/pedidos/${id}/editar`);
   const [s, categorias, zonas] = await Promise.all([obtenerSolicitud(id, sesion.id), obtenerCategorias(), obtenerZonas()]);
-  if (!s || s.autor !== sesion.id) notFound();
+  if (!s || !s.mia) notFound();
   return (
     <>
       <MigasDePan
         className="mb-4"
-        migas={[{ etiqueta: "Mis solicitudes", href: "/cuenta/solicitudes" }, { etiqueta: s.nombre, href: `/solicitudes/${s.id}` }, { etiqueta: "Editar" }]}
+        migas={[{ etiqueta: "Mis pedidos", href: "/cuenta/pedidos" }, { etiqueta: s.nombre, href: `/pedidos/${s.id}` }, { etiqueta: "Editar" }]}
       />
-      <h1 className="mb-6 text-3xl font-semibold">Editar solicitud</h1>
+      <h1 className="mb-6 text-3xl font-semibold">Editar pedido</h1>
       <div className="rounded-3xl border border-piedra-200 bg-white p-5 sm:p-7">
-        <FormularioSolicitud categorias={categorias} zonas={zonas} inicial={s} />
+        <FormularioSolicitud categorias={categorias} zonas={zonas} inicial={{ ...s, contacto_whatsapp: s.contacto }} />
       </div>
     </>
   );

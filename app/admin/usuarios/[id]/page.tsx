@@ -75,7 +75,7 @@ async function Detalle({ params }: { params: PageProps<"/admin/usuarios/[id]">["
 
       <dl className="mt-4 grid grid-cols-3 gap-3">
         {[
-          ["Solicitudes", u.solicitudes],
+          ["Pedidos", u.solicitudes],
           ["Reportes hechos", u.reportes_hechos],
           ["Reportes recibidos", u.reportes_recibidos],
         ].map(([e, v]) => (
@@ -100,14 +100,14 @@ async function Detalle({ params }: { params: PageProps<"/admin/usuarios/[id]">["
       )}
 
       <section className="mt-6" aria-labelledby="t-sol">
-        <h2 id="t-sol" className="mb-3 text-xl font-semibold">Últimas solicitudes</h2>
+        <h2 id="t-sol" className="mb-3 text-xl font-semibold">Últimos pedidos</h2>
         {solicitudes.length === 0 ? (
-          <p className="text-piedra-700">No ha publicado solicitudes.</p>
+          <p className="text-piedra-700">No ha publicado pedidos.</p>
         ) : (
           <ul className="divide-y divide-piedra-200 rounded-tarjeta border border-piedra-200 bg-white">
             {solicitudes.map((x) => (
               <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 p-4">
-                <Link href={`/solicitudes/${x.id}`} className="inline-flex items-center gap-1 font-medium hover:underline">
+                <Link href={`/pedidos/${x.id}`} className="inline-flex items-center gap-1 font-medium hover:underline">
                   {x.nombre} <ExternalLink aria-hidden className="size-3.5 text-piedra-500" />
                 </Link>
                 <span className="flex items-center gap-2 text-sm text-piedra-600">

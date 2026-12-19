@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 const ICONOS: Record<TipoNotificacion, { Icono: typeof Megaphone; tono: string; etiqueta: string }> = {
   respuesta_nueva: { Icono: MessageSquareReply, tono: "bg-exito-50 text-exito-700", etiqueta: "Nueva respuesta" },
   respuesta_actualizada: { Icono: RefreshCw, tono: "bg-lago-50 text-lago-700", etiqueta: "Respuesta actualizada" },
-  solicitud_nueva: { Icono: Megaphone, tono: "bg-adobe-50 text-adobe-700", etiqueta: "Solicitud de tu rubro" },
-  solicitud_cerrada: { Icono: CircleCheck, tono: "bg-piedra-100 text-piedra-700", etiqueta: "Solicitud cerrada" },
+  solicitud_nueva: { Icono: Megaphone, tono: "bg-adobe-50 text-adobe-700", etiqueta: "Pedido de tu rubro" },
+  solicitud_cerrada: { Icono: CircleCheck, tono: "bg-piedra-100 text-piedra-700", etiqueta: "Pedido cerrado" },
   valoracion_nueva: { Icono: Star, tono: "bg-aviso-50 text-aviso-700", etiqueta: "Nueva valoración" },
   tienda_novedad: { Icono: Heart, tono: "bg-adobe-50 text-adobe-700", etiqueta: "Novedad de Mis comercios" },
   moderacion: { Icono: ShieldAlert, tono: "bg-aviso-50 text-aviso-700", etiqueta: "Aviso de moderación" },

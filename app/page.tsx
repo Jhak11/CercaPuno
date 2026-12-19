@@ -56,7 +56,7 @@ export default function Inicio() {
             </div>
             <p className="animar-entrada mt-4 text-sm text-piedra-700" style={{ "--retraso": "300ms" } as React.CSSProperties}>
               ¿No lo encuentras?{" "}
-              <Link href="/solicitudes/nueva" className="font-medium text-adobe-700 underline-offset-2 hover:underline">
+              <Link href="/pedidos/nuevo" className="font-medium text-adobe-700 underline-offset-2 hover:underline">
                 Pídelo y los comercios te responden
               </Link>
             </p>
@@ -100,11 +100,11 @@ export default function Inicio() {
           <div>
             <h2 className="text-3xl font-semibold text-white">¿No encuentras lo que necesitas?</h2>
             <p className="mt-2 max-w-xl text-adobe-50">
-              Publica una solicitud con lo que buscas. Los comercios de Puno que lo tengan te responderán con su precio.
+              Publica un pedido con lo que buscas. Los comercios de Puno que lo tengan te responderán con su precio.
             </p>
           </div>
-          <Link href="/solicitudes/nueva" className={clasesBoton("secundario", "lg", "border-transparent text-adobe-800")}>
-            <Megaphone /> Pedir un producto
+          <Link href="/pedidos/nuevo" className={clasesBoton("secundario", "lg", "border-transparent text-adobe-800")}>
+            <Megaphone /> Hacer un pedido
           </Link>
         </section>
 
@@ -135,7 +135,7 @@ export default function Inicio() {
             {[
               { Icono: Search, titulo: "1. Busca", texto: "Escribe el producto. Filtra por zona, precio y disponibilidad." },
               { Icono: MessageCircle, titulo: "2. Consulta", texto: "Revisa la ficha y escribe al comercio por WhatsApp para confirmar." },
-              { Icono: Megaphone, titulo: "3. Si no está, pídelo", texto: "Publica una solicitud y recibe respuestas de los comercios." },
+              { Icono: Megaphone, titulo: "3. Si no está, pídelo", texto: "Publica un pedido y recibe respuestas de los comercios." },
             ].map(({ Icono, titulo, texto }) => (
               <li key={titulo} className="rounded-tarjeta border border-piedra-200 bg-white p-5">
                 <span className="grid size-11 place-items-center rounded-xl bg-lago-50 text-lago-700">

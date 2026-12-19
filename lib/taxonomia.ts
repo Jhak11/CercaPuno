@@ -44,7 +44,7 @@ export const POR_PAGINA_TIENDA = 8;
 export const MENSAJE_LIMITE = `Llegaste al límite de ${LIMITE_PRODUCTOS} productos publicados. Oculta o elimina uno para publicar otro.`;
 
 export const TERMINOS = {
-  solicitud: "Solicitud",
+  solicitud: "Pedido",
   pedirProducto: "Pedir un producto",
   respuesta: "Respuesta",
   tienda: "Comercio",
@@ -70,7 +70,7 @@ export type TipoObjetivo = "producto" | "tienda" | "solicitud" | "respuesta";
 export const TIPOS_OBJETIVO: Record<TipoObjetivo, { etiqueta: string; plural: string }> = {
   producto: { etiqueta: "Producto", plural: "Productos" },
   tienda: { etiqueta: "Comercio", plural: "Comercios" },
-  solicitud: { etiqueta: "Solicitud", plural: "Solicitudes" },
+  solicitud: { etiqueta: "Pedido", plural: "Pedidos" },
   respuesta: { etiqueta: "Respuesta", plural: "Respuestas" },
 };
 

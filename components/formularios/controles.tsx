@@ -56,14 +56,17 @@ export function AreaTexto({
         rows={4}
         maxLength={maxLength}
         defaultValue={defaultValue}
-        onChange={(e) => setN(e.target.value.length)}
         className={cn(clasesInput(!!error), "h-auto py-2.5 leading-relaxed")}
         {...aria(id, ayuda, error)}
         {...props}
+        onChange={(e) => {
+          setN(e.target.value.length);
+          props.onChange?.(e);
+        }}
       />
       {maxLength && (
         <p className="mt-1 text-right text-xs text-piedra-600" aria-hidden>
-          {n}/{maxLength}
+          {props.value !== undefined ? String(props.value).length : n}/{maxLength}
         </p>
       )}
     </Envoltura>
@@ -142,6 +145,7 @@ export function SelectZona({
 /** Reduce la foto en el navegador (máx. 1280 px, JPEG) para ahorrar datos móviles. */
 async function comprimir(archivo: File): Promise<File> {
   if (!archivo.type.startsWith("image/") || archivo.type === "image/gif") return archivo;
+  // createImageBitmap aplica la orientación EXIF, así la foto no queda girada al perder los metadatos.
   const bitmap = await createImageBitmap(archivo).catch(() => null);
   if (!bitmap) return archivo;
   const escala = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
@@ -150,7 +154,9 @@ async function comprimir(archivo: File): Promise<File> {
   canvas.height = Math.round(bitmap.height * escala);
   canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/jpeg", 0.82));
-  if (!blob || blob.size >= archivo.size) return archivo;
+  // Siempre se usa la versión re-codificada, aunque pese algo más: el canvas descarta el EXIF (GPS, celular, fecha).
+  // El servidor vuelve a limpiar por si el navegador no pudo procesarla.
+  if (!blob) return archivo;
   return new File([blob], archivo.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
 }
 

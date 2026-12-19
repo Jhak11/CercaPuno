@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useTransition } from "react";
-import { LoaderCircle, Send, Trash2 } from "lucide-react";
+import { Eye, LoaderCircle, Lock, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { eliminarRespuestaAccion, responderSolicitudAccion } from "@/app/acciones/solicitudes";
 import { AreaTexto, Alerta } from "@/components/formularios/controles";
@@ -12,7 +12,7 @@ import type { EstadoForm } from "@/lib/formularios";
 import type { Disponibilidad } from "@/lib/taxonomia";
 import { cn } from "@/lib/utils";
 
-/** HU-08: el comercio responde (o actualiza su respuesta) a una solicitud. */
+/** HU-08: el comercio responde (o actualiza su respuesta) a un pedido. */
 export function FormularioRespuesta({
   solicitudId,
   existente,
@@ -68,6 +68,19 @@ export function FormularioRespuesta({
           </div>
         )}
       </div>
+      <label className="-mt-1 flex cursor-pointer gap-3 text-sm">
+        <input
+          type="checkbox"
+          name="precio_publico"
+          value="1"
+          defaultChecked={c ? c.precio_publico === "1" : (existente?.precio_publico ?? false)}
+          className="mt-0.5 size-5 shrink-0 accent-lago-700"
+        />
+        <span>
+          <span className="font-medium text-piedra-900">Mostrar mi precio a otras personas que buscan esto</span>
+          <span className="block text-piedra-600">Así te pueden escribir directamente quienes buscan lo mismo, sin otro pedido.</span>
+        </span>
+      </label>
       <fieldset>
         <legend className="mb-1.5 text-sm font-medium text-piedra-800">Disponibilidad</legend>
         <div className="flex flex-wrap gap-2">
@@ -82,6 +95,20 @@ export function FormularioRespuesta({
           ))}
         </div>
       </fieldset>
+      <div className="grid gap-2 rounded-xl bg-white p-3.5 text-sm text-piedra-700 ring-1 ring-piedra-200 sm:grid-cols-2">
+        <p className="flex gap-2">
+          <Eye aria-hidden className="mt-0.5 size-4 shrink-0 text-piedra-600" />
+          <span>
+            <strong className="font-semibold text-piedra-900">Lo ve cualquiera:</strong> tu comercio, la disponibilidad y el producto vinculado.
+          </span>
+        </p>
+        <p className="flex gap-2">
+          <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-piedra-600" />
+          <span>
+            <strong className="font-semibold text-piedra-900">Solo el comprador:</strong> tu mensaje y el precio (salvo que lo muestres).
+          </span>
+        </p>
+      </div>
       <div className={cn("flex flex-wrap items-center gap-3")}>
         <Boton type="submit" disabled={pendiente}>
           {pendiente ? <LoaderCircle className="animate-spin" /> : <Send />}

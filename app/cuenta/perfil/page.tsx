@@ -52,7 +52,7 @@ async function Perfil({ searchParams }: { searchParams: PageProps<"/cuenta/perfi
         <section className="flex flex-wrap items-center justify-between gap-4 rounded-tarjeta border border-piedra-200 bg-white p-6">
           <div>
             <h2 className="text-xl font-semibold">Tu comercio</h2>
-            <p className="text-piedra-700">Administra productos y responde solicitudes.</p>
+            <p className="text-piedra-700">Administra productos y responde pedidos.</p>
           </div>
           <Link href="/negocios" className={clasesBoton("primario")}>
             <Store /> Ir a CercaPuno Negocios

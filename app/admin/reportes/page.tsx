@@ -50,7 +50,7 @@ async function Bandeja({ searchParams }: { searchParams: PageProps<"/admin/repor
 
       {r.filas.length === 0 ? (
         <EstadoVacio icono={<CircleCheck />} titulo={estado === "pendiente" ? "No hay reportes pendientes" : "Sin reportes en este estado"}>
-          {estado === "pendiente" ? "Cuando alguien reporte un producto, comercio, solicitud o respuesta aparecerá aquí." : undefined}
+          {estado === "pendiente" ? "Cuando alguien reporte un producto, comercio, pedido o respuesta aparecerá aquí." : undefined}
         </EstadoVacio>
       ) : (
         <ul className="grid gap-3">

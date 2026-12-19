@@ -32,8 +32,8 @@ async function Lista() {
     return (
       <EstadoVacio
         icono={<MessageSquareReply />}
-        titulo="Aún no respondiste solicitudes"
-        acciones={<Link href="/negocios/solicitudes" className={clasesBoton("primario")}>Ver solicitudes</Link>}
+        titulo="Aún no respondiste pedidos"
+        acciones={<Link href="/negocios/pedidos" className={clasesBoton("primario")}>Ver pedidos</Link>}
       >
         Cuando respondas a un comprador, tu respuesta aparecerá aquí.
       </EstadoVacio>
@@ -48,14 +48,14 @@ async function Lista() {
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <InsigniaEstadoSolicitud estado={r.solicitud_estado} />
-                <Link href={`/solicitudes/${r.solicitud_id}`} className="font-semibold hover:text-lago-700 hover:underline">
+                <Link href={`/pedidos/${r.solicitud_id}`} className="font-semibold hover:text-lago-700 hover:underline">
                   {r.solicitud}
                 </Link>
               </div>
               <p className="mt-1 line-clamp-2 text-sm text-piedra-700">“{r.mensaje}”</p>
               {r.oculto_en && (
                 <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-error-50 px-2 py-0.5 text-xs font-semibold text-error-700">
-                  <ShieldAlert aria-hidden className="size-3.5" /> Oculta por moderación{r.oculto_motivo ? `: ${r.oculto_motivo}` : ""}
+                  <ShieldAlert aria-hidden className="size-3.5" /> Oculto por moderación{r.oculto_motivo ? `: ${r.oculto_motivo}` : ""}
                 </p>
               )}
               <p className="mt-1 text-xs text-piedra-600">

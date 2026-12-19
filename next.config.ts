@@ -15,6 +15,13 @@ const nextConfig: NextConfig = {
       { source: "/tiendas", destination: "/comercios", permanent: true },
       { source: "/tiendas/:slug", destination: "/comercios/:slug", permanent: true },
       { source: "/cuenta/tiendas", destination: "/cuenta/comercios", permanent: true },
+      // "Solicitudes" ahora se llaman "Pedidos"
+      { source: "/solicitudes", destination: "/pedidos", permanent: true },
+      { source: "/solicitudes/nueva", destination: "/pedidos/nuevo", permanent: true },
+      { source: "/solicitudes/:id", destination: "/pedidos/:id", permanent: true },
+      { source: "/solicitudes/:id/editar", destination: "/pedidos/:id/editar", permanent: true },
+      { source: "/cuenta/solicitudes", destination: "/cuenta/pedidos", permanent: true },
+      { source: "/negocios/solicitudes", destination: "/negocios/pedidos", permanent: true },
     ];
   },
   experimental: {

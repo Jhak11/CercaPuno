@@ -13,7 +13,7 @@ export default function ComoFunciona() {
         <li><strong>Filtra</strong> por categoría, zona de Puno, distancia, precio o disponibilidad.</li>
         <li><strong>Revisa la ficha</strong>: precio, características, estado de disponibilidad y cuándo el comercio actualizó la información.</li>
         <li><strong>Consulta por WhatsApp</strong> para confirmar antes de ir, o <strong>guárdalo</strong> para verlo después.</li>
-        <li>¿No lo encuentras? <Link href="/solicitudes" className="text-lago-700 underline">Pídelo</Link>: los comercios te responderán con su precio.</li>
+        <li>¿No lo encuentras? <Link href="/pedidos" className="text-lago-700 underline">Pídelo</Link>: los comercios te responderán con su precio.</li>
       </ul>
       <h2>Qué significa cada estado</h2>
       <ul>
@@ -25,7 +25,7 @@ export default function ComoFunciona() {
       <h2>Si tienes un comercio</h2>
       <p>
         Crea una <Link href="/registro?rol=comerciante" className="text-lago-700 underline">cuenta de comerciante</Link>, registra tu comercio y publica
-        los productos que más te piden. Mantén la disponibilidad al día con un toque y responde a las solicitudes de compradores.
+        los productos que más te piden. Mantén la disponibilidad al día con un toque y responde a los pedidos de compradores.
       </p>
     </PaginaInfo>
   );

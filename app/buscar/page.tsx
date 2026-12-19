@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Paginacion } from "@/components/ui/paginacion";
 import { Suspense } from "react";
-import { Megaphone, SearchX, X } from "lucide-react";
+import { ChevronRight, Megaphone, SearchX, Users, X } from "lucide-react";
 import { BotonFiltrosMovil, PanelFiltros } from "@/components/busqueda/panel-filtros";
 import { SelectorOrden } from "@/components/busqueda/selector-orden";
 import { SelectorVista } from "@/components/busqueda/selector-vista";
@@ -13,6 +13,7 @@ import { RejillaEsqueleto } from "@/components/ui/esqueletos";
 import { Esqueleto, EstadoVacio, MigasDePan } from "@/components/ui/varios";
 import { POR_PAGINA, leerFiltros, urlBusqueda, type FiltrosBusqueda } from "@/lib/busqueda";
 import { buscarProductos, obtenerCategorias, resultadosEnMapa, obtenerZonas, type CategoriaConHijas, type Zona } from "@/lib/datos";
+import { pedidosParecidos } from "@/lib/datos-solicitudes";
 import { DISPONIBILIDAD } from "@/lib/taxonomia";
 import { cn, plural } from "@/lib/utils";
 
@@ -44,7 +45,7 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/buscar">
   const titulo = f.q ? `Resultados para “${f.q}”` : (categoria ?? "Todos los productos");
   const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
   const propsFiltros = { filtros: f, categorias, zonas, total };
-  const urlSolicitud = `/solicitudes/nueva${f.q ? `?nombre=${encodeURIComponent(f.q)}` : ""}`;
+  const urlSolicitud = `/pedidos/nuevo${f.q ? `?nombre=${encodeURIComponent(f.q)}` : ""}`;
 
   return (
     <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
@@ -110,12 +111,18 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/buscar">
               }
             >
               <p>
-                Publica una solicitud y los comercios de Puno que lo tengan te responderán con su precio.
+                Publica un pedido y los comercios de Puno que lo tengan te responderán con su precio.
                 {chips.length > 0 && " También puedes probar quitando algunos filtros."}
               </p>
               {f.q && <p className="mt-2 text-sm text-piedra-600">Consejo: prueba con una palabra más general, por ejemplo “cargador” en vez de “cargador Lenovo 65W”.</p>}
             </EstadoVacio>
-          ) : (
+          ) : null}
+          {total === 0 && f.q ? (
+            <Suspense fallback={null}>
+              <PedidosParecidos q={f.q} />
+            </Suspense>
+          ) : null}
+          {total === 0 ? null : (
             <>
               {"conUbicacion" in resultados ? (
                 <MapaResultados
@@ -142,7 +149,7 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/buscar">
                   <strong className="font-semibold">¿No es lo que buscas?</strong> Pídelo y deja que los comercios te encuentren.
                 </p>
                 <Link href={urlSolicitud} className={clasesBoton("acento", "md")}>
-                  <Megaphone /> Pedir un producto
+                  <Megaphone /> Hacer un pedido
                 </Link>
               </aside>
             </>
@@ -202,5 +209,46 @@ function CargandoResultados() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Sin resultados: quizá alguien ya lo pidió y los comercios respondieron (evita duplicar el pedido). */
+async function PedidosParecidos({ q }: { q: string }) {
+  const pedidos = await pedidosParecidos(q, 3);
+  if (pedidos.length === 0) return null;
+  return (
+    <section aria-labelledby="t-ya-pedido" className="mt-6 rounded-tarjeta border border-lago-100 bg-lago-50 p-5">
+      <h2 id="t-ya-pedido" className="flex items-center gap-2 font-sans text-lg font-semibold text-lago-900">
+        <Users aria-hidden className="size-5" /> Alguien ya pidió algo parecido
+      </h2>
+      <p className="mt-0.5 text-sm text-lago-900/80">Mira qué comercios respondieron antes de publicar otro pedido.</p>
+      <ul className="mt-3 grid gap-2">
+        {pedidos.map((p) => (
+          <li key={p.id}>
+            <Link
+              href={`/pedidos/${p.id}`}
+              className="flex items-center justify-between gap-3 rounded-xl bg-white px-4 py-3 ring-1 ring-lago-100 hover:ring-lago-400"
+            >
+              <span className="min-w-0">
+                <span className="block truncate font-semibold">{p.nombre}</span>
+                <span className="text-sm text-piedra-600">
+                  {p.estado === "abierta" ? "Abierto" : "Cerrado"} · {p.zona ?? "Cualquier zona"}
+                </span>
+              </span>
+              <span className="flex shrink-0 items-center gap-1 text-sm font-medium">
+                <span className={p.lo_tienen > 0 ? "text-exito-700" : "text-piedra-600"}>
+                  {p.lo_tienen > 0
+                    ? `${p.lo_tienen} ${p.lo_tienen === 1 ? "comercio lo tiene" : "comercios lo tienen"}`
+                    : p.num_respuestas > 0
+                      ? plural(p.num_respuestas, "respuesta")
+                      : "Sin respuestas aún"}
+                </span>
+                <ChevronRight aria-hidden className="size-4 text-piedra-500" />
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

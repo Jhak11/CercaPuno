@@ -13,12 +13,12 @@ import { listarSolicitudesAbiertas } from "@/lib/datos-solicitudes";
 import { exigirComerciante } from "@/lib/sesion";
 import { plural } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Solicitudes de compradores" };
+export const metadata: Metadata = { title: "Pedidos de compradores" };
 
-export default function PaginaSolicitudesNegocio({ searchParams }: PageProps<"/negocios/solicitudes">) {
+export default function PaginaSolicitudesNegocio({ searchParams }: PageProps<"/negocios/pedidos">) {
   return (
     <>
-      <h1 className="text-3xl font-semibold">Solicitudes de compradores</h1>
+      <h1 className="text-3xl font-semibold">Pedidos de compradores</h1>
       <p className="mb-5 mt-1 text-piedra-700">Personas de Puno que buscan algo que quizá tienes. Respóndeles con tu precio.</p>
       <Suspense fallback={<div className="space-y-3">{[0, 1, 2].map((i) => <Esqueleto key={i} className="h-28" />)}</div>}>
         <Lista searchParams={searchParams} />
@@ -29,8 +29,8 @@ export default function PaginaSolicitudesNegocio({ searchParams }: PageProps<"/n
 
 const num = (v: unknown) => (typeof v === "string" && /^\d+$/.test(v) ? Number(v) : null);
 
-async function Lista({ searchParams }: { searchParams: PageProps<"/negocios/solicitudes">["searchParams"] }) {
-  const [sesion, sp] = await Promise.all([exigirComerciante("/negocios/solicitudes"), searchParams]);
+async function Lista({ searchParams }: { searchParams: PageProps<"/negocios/pedidos">["searchParams"] }) {
+  const [sesion, sp] = await Promise.all([exigirComerciante("/negocios/pedidos"), searchParams]);
   const tienda = await miTienda(sesion.id);
   if (!tienda) return <SinTienda />;
 
@@ -43,11 +43,12 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/negocios/soli
     obtenerZonas(),
     listarSolicitudesAbiertas({ cat, zona, excluirRespondidasPor: tienda.id }, sesion.id),
   ]);
-  const solicitudes = pendientes ? todas.filter((s) => !s.respondida) : todas;
+  // Primero los que más personas buscan: una respuesta llega a todas ellas.
+  const solicitudes = (pendientes ? todas.filter((s) => !s.respondida) : todas).toSorted((a, b) => b.interesados - a.interesados);
 
   return (
     <>
-      <Form action="/negocios/solicitudes" className="grid gap-3 rounded-tarjeta border border-piedra-200 bg-white p-4 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-center">
+      <Form action="/negocios/pedidos" className="grid gap-3 rounded-tarjeta border border-piedra-200 bg-white p-4 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-center">
         <select name="cat" aria-label="Categoría" defaultValue={cat ?? "todas"} className={clasesInput(false)}>
           <option value="todas">Todas las categorías</option>
           {categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
@@ -63,9 +64,9 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/negocios/soli
         <Boton type="submit">Filtrar</Boton>
       </Form>
 
-      <p className="mt-5 text-piedra-700" aria-live="polite">{plural(solicitudes.length, "solicitud", "solicitudes")}</p>
+      <p className="mt-5 text-piedra-700" aria-live="polite">{plural(solicitudes.length, "pedido")} · primero los que más personas buscan</p>
       {solicitudes.length === 0 ? (
-        <EstadoVacio className="mt-3" icono={<Megaphone />} titulo="No hay solicitudes con estos filtros">
+        <EstadoVacio className="mt-3" icono={<Megaphone />} titulo="No hay pedidos con estos filtros">
           Prueba con «Todas las categorías» o con otra zona.
         </EstadoVacio>
       ) : (

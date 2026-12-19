@@ -10,7 +10,7 @@ import { LogoComercio, PortadaComercio } from "./portada-comercio";
 
 /**
  * Tarjeta de comercio: un lugar con cara propia (foto del local + logo), distinta
- * de las tarjetas de texto de las solicitudes. `misTiendas`: muestra el corazón (omitido en el comercio propio).
+ * de las tarjetas de texto de los pedidos. `misTiendas`: muestra el corazón (omitido en el comercio propio).
  */
 export function TarjetaTienda({
   tienda: t,

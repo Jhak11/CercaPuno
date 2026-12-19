@@ -133,8 +133,8 @@ async function Ficha({ params }: { params: PageProps<"/producto/[id]">["params"]
         <p className="text-piedra-800">
           <strong className="font-semibold">¿No es exactamente lo que buscas?</strong> Pide el producto y los comercios te responden.
         </p>
-        <Link href={`/solicitudes/nueva?nombre=${encodeURIComponent(p.nombre)}`} className={clasesBoton("acento", "md")}>
-          <Megaphone /> Pedir un producto
+        <Link href={`/pedidos/nuevo?nombre=${encodeURIComponent(p.nombre)}`} className={clasesBoton("acento", "md")}>
+          <Megaphone /> Hacer un pedido
         </Link>
       </aside>
 

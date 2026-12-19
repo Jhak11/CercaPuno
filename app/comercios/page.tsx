@@ -116,7 +116,7 @@ async function Directorio({ searchParams }: { searchParams: PageProps<"/comercio
                   Quitar filtros
                 </Link>
               )}
-              <Link href="/solicitudes/nueva" className={clasesBoton("acento")}>
+              <Link href="/pedidos/nuevo" className={clasesBoton("acento")}>
                 <Megaphone /> Pedir el producto a todos los comercios
               </Link>
             </>

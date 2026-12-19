@@ -54,7 +54,7 @@ export async function contarReportesPendientes(adminId: string): Promise<number>
   return f?.n ?? 0;
 }
 
-/** Solicitudes abiertas que llevan más de 3 días sin respuesta (para "Requiere atención"). */
+/** Pedidos abiertos que llevan más de 3 días sin respuesta (para "Requiere atención"). */
 export async function solicitudesSinRespuesta(adminId: string, limite = 5) {
   return comoUsuario(
     adminId,
@@ -170,13 +170,13 @@ export async function obtenerObjetivo(adminId: string, tipo: TipoObjetivo, id: s
         from tiendas t join perfiles pf on pf.id = t.propietario where t.id = ${id}::uuid`;
     } else if (tipo === "solicitud") {
       [objetivo] = await tx<ObjetivoModerable[]>`
-        select 'solicitud' as tipo, s.id, s.nombre, s.caracteristicas as descripcion, '/solicitudes/' || s.id as enlace_publico,
-               s.oculto_en, s.oculto_motivo, s.autor as dueno_id, pf.nombre as dueno, null as tienda, s.estado::text as extra
-        from solicitudes s join perfiles pf on pf.id = s.autor where s.id = ${id}::uuid`;
+        select 'solicitud' as tipo, s.id, s.nombre, s.caracteristicas as descripcion, '/pedidos/' || s.id as enlace_publico,
+               s.oculto_en, s.oculto_motivo, autor_de_solicitud(s.id) as dueno_id, pf.nombre as dueno, null as tienda, s.estado::text as extra
+        from solicitudes s join perfiles pf on pf.id = autor_de_solicitud(s.id) where s.id = ${id}::uuid`;
     } else {
       [objetivo] = await tx<ObjetivoModerable[]>`
         select 'respuesta' as tipo, r.id, 'Respuesta a «' || s.nombre || '»' as nombre, r.mensaje as descripcion,
-               '/solicitudes/' || s.id as enlace_publico, r.oculto_en, r.oculto_motivo, t.propietario as dueno_id,
+               '/pedidos/' || s.id as enlace_publico, r.oculto_en, r.oculto_motivo, t.propietario as dueno_id,
                pf.nombre as dueno, t.nombre as tienda, public.f_precio_texto(r.precio) as extra
         from respuestas r join solicitudes s on s.id = r.solicitud_id join tiendas t on t.id = r.tienda_id
         join perfiles pf on pf.id = t.propietario where r.id = ${id}::uuid`;
@@ -236,7 +236,7 @@ export async function solicitudesDeUsuario(adminId: string, id: string) {
     adminId,
     (tx) => tx<{ id: string; nombre: string; estado: string; oculto_en: Date | null; creado_en: Date }[]>`
       select id, nombre, estado::text, oculto_en, creado_en from solicitudes
-      where autor = ${id}::uuid order by creado_en desc limit 10`,
+      where autor_de_solicitud(id) = ${id}::uuid order by creado_en desc limit 10`,
   );
 }
 
@@ -350,10 +350,10 @@ export async function listarSolicitudesAdmin(adminId: string, f: FiltroContenido
     adminId,
     (tx) => tx<(ContenidoAdmin & { total: number })[]>`
       select s.id, s.nombre, left(s.caracteristicas, 140) as detalle, pf.nombre as contexto,
-             '/admin/usuarios/' || s.autor as contexto_href, '/solicitudes/' || s.id as enlace_publico,
+             '/admin/usuarios/' || autor_de_solicitud(s.id) as contexto_href, '/pedidos/' || s.id as enlace_publico,
              s.oculto_en, s.oculto_motivo, ${tx.unsafe(reportesDe("solicitud", "s.id"))} as reportes_pendientes,
              s.creado_en as fecha, count(*) over ()::int as total
-      from solicitudes s join perfiles pf on pf.id = s.autor
+      from solicitudes s join perfiles pf on pf.id = autor_de_solicitud(s.id)
       where (${q}::text is null or public.f_unaccent(s.nombre) ilike public.f_unaccent(${q}::text)
              or public.f_unaccent(pf.nombre) ilike public.f_unaccent(${q}::text))
         ${filtroEstado(tx, f.estado, "s.oculto_en")}
@@ -370,7 +370,7 @@ export async function listarRespuestasAdmin(adminId: string, f: FiltroContenido)
     (tx) => tx<(ContenidoAdmin & { total: number })[]>`
       select r.id, 'A «' || s.nombre || '»' as nombre,
              public.f_precio_texto(r.precio) || ' · ' || left(r.mensaje, 120) as detalle, t.nombre as contexto,
-             '/admin/tiendas/' || t.id as contexto_href, '/solicitudes/' || s.id as enlace_publico,
+             '/admin/tiendas/' || t.id as contexto_href, '/pedidos/' || s.id as enlace_publico,
              r.oculto_en, r.oculto_motivo, ${tx.unsafe(reportesDe("respuesta", "r.id"))} as reportes_pendientes,
              r.creado_en as fecha, count(*) over ()::int as total
       from respuestas r join solicitudes s on s.id = r.solicitud_id join tiendas t on t.id = r.tienda_id

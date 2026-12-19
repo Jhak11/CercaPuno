@@ -9,15 +9,15 @@ import { Boton, clasesBoton } from "@/components/ui/boton";
 import { Confirmar } from "@/components/ui/confirmar";
 import type { EstadoSolicitud } from "@/lib/datos-solicitudes";
 
-/** HU-06: editar, cerrar/reabrir o eliminar la solicitud propia. */
+/** HU-06: editar, cerrar/reabrir o eliminar tu propio pedido. */
 export function AccionesAutor({ id, estado }: { id: string; estado: EstadoSolicitud }) {
   const [pendiente, iniciar] = useTransition();
 
   const cambiar = (nuevo: "abierta" | "cerrada") =>
     iniciar(async () => {
       const r = await cambiarEstadoSolicitudAccion(id, nuevo);
-      if (!r.ok) return void toast.error("No se pudo actualizar la solicitud.");
-      toast.success(nuevo === "cerrada" ? "Solicitud cerrada. ¡Qué bueno que lo encontraste!" : "Solicitud abierta otra vez por 30 días");
+      if (!r.ok) return void toast.error("No se pudo actualizar el pedido.");
+      toast.success(nuevo === "cerrada" ? "Pedido cerrado. ¡Qué bueno que lo encontraste!" : "Pedido abierto otra vez por 30 días");
     });
 
   return (
@@ -31,7 +31,7 @@ export function AccionesAutor({ id, estado }: { id: string; estado: EstadoSolici
           <RotateCcw /> Volver a abrir
         </Boton>
       )}
-      <Link href={`/solicitudes/${id}/editar`} className={clasesBoton("secundario")}>
+      <Link href={`/pedidos/${id}/editar`} className={clasesBoton("secundario")}>
         <Pencil /> Editar
       </Link>
       <Confirmar
@@ -40,7 +40,7 @@ export function AccionesAutor({ id, estado }: { id: string; estado: EstadoSolici
             <Trash2 /> Eliminar
           </Boton>
         }
-        titulo="¿Eliminar esta solicitud?"
+        titulo="¿Eliminar este pedido?"
         descripcion="También se borrarán las respuestas que recibiste. Esta acción no se puede deshacer."
         textoConfirmar="Eliminar"
         alConfirmar={() => iniciar(() => eliminarSolicitudAccion(id))}

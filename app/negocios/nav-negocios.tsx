@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 const ITEMS: { href: string; etiqueta: string; Icono: typeof Store; exacto?: boolean; conteo?: keyof ConteoNotificaciones; aviso?: string }[] = [
   { href: "/negocios", etiqueta: "Resumen", Icono: LayoutDashboard, exacto: true },
   { href: "/negocios/productos", etiqueta: "Mis productos", Icono: Package },
-  { href: "/negocios/solicitudes", etiqueta: "Solicitudes", Icono: Megaphone, conteo: "negocio_solicitudes", aviso: "solicitudes nuevas" },
+  { href: "/negocios/pedidos", etiqueta: "Pedidos", Icono: Megaphone, conteo: "negocio_solicitudes", aviso: "pedidos nuevos" },
   { href: "/negocios/respuestas", etiqueta: "Mis respuestas", Icono: MessageSquareReply, conteo: "negocio_respuestas", aviso: "novedades" },
   { href: "/negocios/tienda", etiqueta: "Mi comercio", Icono: Store },
 ];

@@ -10,7 +10,7 @@ export function SinTienda() {
       titulo="Primero registra tu comercio"
       acciones={<Link href="/negocios/tienda" className={clasesBoton("primario", "lg")}>Registrar mi comercio</Link>}
     >
-      Solo toma un minuto: nombre, rubro, zona y tu WhatsApp. Después podrás publicar productos y responder solicitudes.
+      Solo toma un minuto: nombre, rubro, zona y tu WhatsApp. Después podrás publicar productos y responder pedidos.
     </EstadoVacio>
   );
 }
