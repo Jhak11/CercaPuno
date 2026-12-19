@@ -26,6 +26,9 @@ const ICONOS: Record<string, LucideIcon> = {
   store: Store,
 };
 
+/** Íconos disponibles para elegir en CercaPuno Admin › Taxonomía. */
+export const NOMBRES_ICONOS = Object.keys(ICONOS);
+
 export function IconoCategoria({ nombre, className }: { nombre: string | null | undefined; className?: string }) {
   const Icono = ICONOS[nombre ?? ""] ?? Package;
   return <Icono aria-hidden className={className} />;

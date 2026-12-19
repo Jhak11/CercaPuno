@@ -30,7 +30,7 @@ export function Paginacion({
   return (
     <nav aria-label="Paginación" className={cn("mt-8 flex flex-wrap items-center justify-center gap-2", className)}>
       {pagina > 1 && (
-        <Link href={href(pagina - 1)} scroll={scroll} rel="prev" className={base}>
+        <Link href={href(pagina - 1)} scroll={scroll} prefetch rel="prev" className={base}>
           <ChevronLeft aria-hidden className="size-4" />
           <span className="max-sm:sr-only">Anterior</span>
         </Link>
@@ -55,7 +55,7 @@ export function Paginacion({
         )}
       </ul>
       {pagina < paginas && (
-        <Link href={href(pagina + 1)} scroll={scroll} rel="next" className={base}>
+        <Link href={href(pagina + 1)} scroll={scroll} prefetch rel="next" className={base}>
           <span className="max-sm:sr-only">Siguiente</span>
           <ChevronRight aria-hidden className="size-4" />
         </Link>

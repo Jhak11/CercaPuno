@@ -1,6 +1,7 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { updateTag } from "next/cache";
+import { ETIQUETA_CATALOGO } from "@/lib/datos";
 import { esUuid } from "@/lib/db";
 import { miTienda } from "@/lib/datos-negocios";
 import { miValoracion, quitarValoracion, valorarTienda } from "@/lib/datos-valoraciones";
@@ -20,7 +21,7 @@ export async function valorarTiendaAccion(tiendaId: string, puntuacion: number |
     // RLS rechaza calificar la propia tienda.
     return { ok: false, error: "No puedes calificar tu propia tienda." };
   }
-  refresh();
+  updateTag(ETIQUETA_CATALOGO); // el promedio de la tienda está en caché
   return { ok: true };
 }
 

@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import { z } from "zod";
 import { esUuid } from "@/lib/db";
 import { actualizarPerfil, alternarGuardado } from "@/lib/datos";
@@ -15,6 +15,7 @@ export async function alternarGuardadoAccion(productoId: string): Promise<Result
   if (!esUuid(productoId)) return { ok: false, motivo: "invalido" };
   const guardado = await alternarGuardado(sesion.id, productoId);
   revalidatePath("/cuenta/guardados");
+  refresh(); // la página actual recibe el estado nuevo en la misma respuesta
   return { ok: true, guardado };
 }
 

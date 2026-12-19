@@ -29,7 +29,7 @@
 | Campo | Detalle |
 |---|---|
 | Producto | PWA / Web responsive |
-| Usuarios | **Consumidor** (busca artículos específicos) y **Comerciante** (*CercaPuno Negocios*) |
+| Usuarios | **Consumidor** (busca artículos específicos), **Comerciante** (*CercaPuno Negocios*) y **Administrador** (*CercaPuno Admin*: modera y mantiene la plataforma) |
 | Flujo 1 — Búsqueda directa | Buscar → filtrar → ver ficha → contactar por WhatsApp / ver ubicación / guardar |
 | Flujo 2 — Búsqueda inversa | Publicar solicitud → comercios la ven → responden con cotización → consumidor compara |
 | Fuera de alcance | Pagos en línea, delivery, sincronización automática de inventarios, chat interno |
@@ -81,6 +81,13 @@ Al ser un proyecto nuevo, el inventario identifica **qué contenido y funcionali
 | F-03 | Contacto WhatsApp (`https://wa.me/51XXXXXXXXX?text=...`) | Funcionalidad | — | — | HU-03 |
 | F-04 | Cambio rápido de stock | Funcionalidad | Comerciante | — | HU-07 |
 | C-07 | Páginas institucionales (Cómo funciona, Ayuda/FAQ, Términos, Privacidad) | Contenido | Admin | Sí | — |
+| C-08 | Reporte (objeto reportado, motivo, detalle, estado, resolución) | Contenido | Usuario → Admin | No | HU-10, 13 |
+| C-09 | Bitácora de administración (quién, qué, a quién, motivo, cuándo) | Registro | Sistema | No (solo admin) | HU-10, 11, 12 |
+| C-10 | Estado de moderación (oculto / suspendida, motivo, fecha) | Metadato | Admin | Solo dueño + admin | HU-10 |
+| F-05 | Suspender / reactivar cuenta, cambiar rol | Funcionalidad | Admin | — | HU-11 |
+| F-06 | Ocultar / restaurar producto, solicitud o respuesta; suspender tienda | Funcionalidad | Admin | — | HU-10 |
+| F-07 | CRUD de categorías y zonas con "Fusionar en…" | Funcionalidad | Admin | — | HU-12 |
+| F-08 | Indicadores de salud de la plataforma | Funcionalidad | Admin | — | HU-10 |
 
 ### 3.2 Auditoría de contenido (criterios de calidad)
 
@@ -120,7 +127,17 @@ CercaPuno
     ├── Solicitudes de compradores
     ├── Mis respuestas
     └── Mi tienda (perfil público)
+└── 6. CercaPuno Admin    (tarea: "cuidar la plataforma")
+    ├── Resumen            ¿qué requiere mi atención?
+    ├── Reportes           bandeja → revisar y decidir
+    ├── Usuarios           lista → detalle (rol, suspensión)
+    ├── Tiendas            lista → detalle (suspender, catálogo)
+    ├── Contenido          Productos · Solicitudes · Respuestas
+    ├── Taxonomía          Categorías · Zonas
+    └── Bitácora           registro inmutable
 ```
+
+La rama 6 se agrupa por **la tarea del administrador** (atender → personas → contenido → vocabulario → historial), no por tablas, y respeta la misma profundidad: Admin › Usuarios › Detalle.
 
 **Profundidad máxima: 3 niveles** (p. ej. Inicio → Tiendas → Perfil de tienda → Producto). Esto permite una navegación simple sin megamenús.
 
@@ -137,6 +154,19 @@ Se estandariza la nomenclatura para que **la misma cosa se llame igual en toda l
 | Comercio | **Tienda** | negocio, local, establecimiento (solo "Negocios" para el panel) |
 | Favorito | **Guardado** | favorito, wishlist, me gusta |
 | Inventario | **Disponibilidad** | stock (solo en el panel interno se admite "stock rápido") |
+| Quitar contenido de la vista pública | **Ocultar** / **Restaurar** ("Oculto por moderación" para distinguirlo del "Oculto" que decide la tienda) | borrar, eliminar, banear |
+| Bloquear cuenta o tienda | **Suspender** / **Reactivar** | banear, bloquear, desactivar |
+| Denuncia de un usuario | **Reporte** / "Reportar" | denuncia, queja, flag |
+| Panel de administración | **CercaPuno Admin** | backoffice, dashboard |
+
+#### a.2) Roles y moderación (`lib/taxonomia.ts`)
+
+| Enum BD | Valores → etiqueta UI |
+|---|---|
+| `rol_usuario` | `consumidor` Comprador · `comerciante` Comerciante · `administrador` Administrador |
+| `motivo_reporte` | Información falsa o desactualizada · Precio engañoso · Contenido inapropiado · Spam o repetido · Posible estafa · Otro motivo |
+| `estado_reporte` | Pendiente · Resuelto · Descartado |
+| `tipo_objetivo` | Producto · Tienda · Solicitud · Respuesta |
 
 #### b) Estados de disponibilidad (enum `disponibilidad`)
 
@@ -182,6 +212,9 @@ Metadatos que alimentan componentes de navegación y descubrimiento:
 | Tienda | rubro (categoría), zona, lat/lng, horario, nº productos activos | Directorio filtrable, mapa, "Otras tiendas en esta zona" |
 | Solicitud | categoría, zona, estado, nº respuestas, fecha | Filtros del panel de comerciantes, contador de respuestas |
 | Respuesta | precio ofrecido, disponibilidad, producto vinculado (opcional) | Comparación de respuestas, "Mis respuestas" |
+| Usuario (admin) | rol, estado, fecha de alta, reportes hechos y recibidos | Filtros de Usuarios, orden "suspendidas primero" |
+| Tienda (admin) | estado, nº productos, productos sin actualizar > 15 días, valoración, reportes pendientes | Orden por reportes, Resumen "% desactualizados" |
+| Reporte | tipo de objeto, motivo, nº de reportes del mismo objeto, antigüedad | Prioridad de la bandeja, "Requiere atención" |
 
 ### 3.6 Mapa del sitio (diagrama)
 
@@ -209,6 +242,17 @@ graph TD
     F3 --> F31[Responder solicitud]
     F --> F4[Mis respuestas]
     F --> F5[Mi tienda]
+    A --> I[CercaPuno Admin]
+    I --> I1[Resumen]
+    I --> I2[Reportes]
+    I2 --> I21[Revisar y decidir]
+    I --> I3[Usuarios]
+    I3 --> I31[Detalle de usuario]
+    I --> I4[Tiendas]
+    I4 --> I41[Detalle de tienda]
+    I --> I5[Contenido]
+    I --> I6[Taxonomía]
+    I --> I7[Bitácora]
     A --> G[Ingresar / Registrarse]
     A --> H[Cómo funciona · Ayuda · Términos]
 ```
@@ -235,7 +279,14 @@ graph TD
 | `/negocios/solicitudes/[id]` | Responder | Comerciante |
 | `/negocios/respuestas` | Mis respuestas | Comerciante |
 | `/negocios/tienda` | Registrar / editar tienda | Comerciante |
-| `/ingresar` · `/registro` | Autenticación (elige rol) | Público |
+| `/admin` | Resumen del panel de administración | Administrador |
+| `/admin/reportes?estado=&tipo=` · `/admin/reportes/[tipo]/[id]` | Bandeja y revisión de reportes | Administrador |
+| `/admin/usuarios?q=&rol=&estado=` · `/admin/usuarios/[id]` | Usuarios | Administrador |
+| `/admin/tiendas?q=&rubro=&zona=&estado=` · `/admin/tiendas/[id]` | Tiendas | Administrador |
+| `/admin/contenido/{productos,solicitudes,respuestas}?q=&estado=` | Moderación de contenido | Administrador |
+| `/admin/taxonomia/{categorias,zonas}` | Vocabulario controlado | Administrador |
+| `/admin/bitacora?accion=&objetivo=` | Bitácora | Administrador |
+| `/ingresar` · `/registro` | Autenticación (elige rol: comprador o comerciante; nunca administrador) | Público |
 | `/como-funciona` · `/ayuda` · `/terminos` · `/privacidad` | Institucionales | Público |
 
 ---
@@ -256,6 +307,10 @@ Para cada componente se definen las tres decisiones de Cardello: **prioridad de 
 | **Estado vacío como navegación** | Crítica (puente a flujo 2) | Resultados sin coincidencias | Ilustración + botón **"Publicar solicitud"** con el término precargado |
 | **Pie de página** | Baja | Todas las páginas | Cómo funciona, Ayuda, Términos, Privacidad, "¿Tienes una tienda? Únete" |
 | **Botón de acción flotante** | Alta en móvil | Ficha de producto (móvil) | Barra fija inferior: "Consultar por WhatsApp" + "Guardar" |
+| **Navegación local (CercaPuno Admin)** | Alta para administradores | Escritorio: riel izquierdo. Móvil: pestañas desplazables | Mismo patrón que Negocios (consistencia), 7 ítems, insignia con nº de reportes pendientes; rótulo en color `lago` para distinguir el contexto |
+| **Pestañas internas** | Media | Contenido, Taxonomía, Reportes | Productos · Solicitudes · Respuestas; Categorías · Zonas; Pendientes · Resueltos · Descartados |
+| **"Reportar"** | Baja (no compite con la acción principal) | Ficha, perfil de tienda, solicitud, cada respuesta | Botón de texto discreto → diálogo con motivos cerrados |
+| **Enlace "CercaPuno Admin"** | Media | Menú de la cuenta (solo administradores) | Ítem con ícono `ShieldCheck` |
 
 **Puente entre flujos:** la clave de la propuesta de valor es que la búsqueda directa sin resultados lleve a la búsqueda inversa sin fricción (`/buscar?q=xyz` sin resultados → `/solicitudes/nueva?nombre=xyz`).
 
@@ -575,6 +630,8 @@ Basados en **shadcn/ui (Radix)** por su accesibilidad nativa, personalizados con
 | 9. Recuperarse de errores | Mensajes en lenguaje claro: "No encontramos 'xyz'. ¿Quisiste decir…?" |
 | 10. Ayuda y documentación | Página "Cómo funciona" y tooltips en el panel de negocios |
 
+**En CercaPuno Admin:** (1) insignias Activa/Suspendida/Oculto con ícono + texto + color y contador de reportes en la navegación; (3) nada se borra: Restaurar/Reactivar siempre disponibles; (5) toda acción pide confirmación con **motivo obligatorio** y sugerencias de un toque, y "Eliminar" una categoría en uso se convierte en "Fusionar en…"; (7) filtros en la URL y "Requiere atención" con acceso directo; (9) mensajes de error en lenguaje claro ("Tiene contenido asociado: elige en cuál fusionarlo"); (10) quien es afectado recibe el motivo y un enlace a Ayuda › Reportes y moderación.
+
 ---
 
 ## 7. Trazabilidad
@@ -590,7 +647,11 @@ Basados en **shadcn/ui (Radix)** por su accesibilidad nativa, personalizados con
 | **HU-07** Publicar y actualizar productos | `/negocios/productos/*`, `/negocios/tienda` | ProductTable, ProductForm, StockQuickToggle | `tiendas`, `productos` | Registrar tienda, crear/editar producto, marcar agotado en 1 toque |
 | **HU-08** Responder solicitudes | `/negocios/solicitudes/*` | FacetPanel, RequestCard, ResponseDialog | `solicitudes`, `respuestas` | Filtrar por categoría/zona y responder una solicitud abierta |
 | **HU-09** Historial de respuestas | `/negocios/respuestas` | Lista de ResponseCard con estado de la solicitud | `respuestas` | Ver todas las respuestas enviadas y el estado actual de cada solicitud |
-| **Transversal** Seguridad | — | — | Políticas RLS | Pruebas que intentan modificar recursos ajenos y fallan |
+| **HU-10** Moderar contenido | `/admin`, `/admin/reportes/*`, `/admin/contenido/*` | DialogoMotivo, InsigniaEstado, BotonModerar | `reportes`, `bitacora_admin`, `admin_moderar()` | Lo oculto desaparece del público y de la búsqueda; el dueño ve el aviso; se puede restaurar |
+| **HU-11** Gestionar usuarios y tiendas | `/admin/usuarios/*`, `/admin/tiendas/*` | SelectorRol, BotonSuspenderUsuario | `perfiles`, `tiendas`, `admin_cambiar_rol()`, `admin_suspender_usuario()` | Una cuenta suspendida no ingresa ni publica; el admin no puede suspenderse a sí mismo |
+| **HU-12** Mantener la taxonomía | `/admin/taxonomia/*` | EditorCategoria, EditorZona, EliminarOFusionar | `categorias`, `zonas`, `admin_eliminar_*()` | Una categoría nueva aparece en los filtros; una en uso se fusiona sin dejar huérfanos |
+| **HU-13** Reportar contenido | Ficha, perfil de tienda, solicitud | BotonReportar | `reportes` | Un reporte pendiente por objeto, máx. 10 al día, nunca sobre lo propio; aviso al resolverse |
+| **Transversal** Seguridad | — | — | Políticas RLS | Pruebas que intentan modificar recursos ajenos y fallan; nadie se registra como administrador |
 
 ---
 
@@ -730,6 +791,9 @@ gantt
 | T5 | Comerciante | "Publica un producto con foto y luego márcalo como agotado" | ≤ 2 min |
 | T6 | Comerciante | "Encuentra solicitudes de Ferretería y responde una" | Completa sin ayuda |
 | T7 | Comerciante | "Revisa a qué solicitudes ya respondiste" | Encuentra "Mis respuestas" a la primera |
+| T8 | Administrador | "Resuelve el reporte más reportado" | Llega desde el Resumen y oculta o descarta con motivo, ≤ 90 s |
+| T9 | Administrador | "Suspende la tienda X y comprueba que ya no aparece" | Lo verifica con "Ver en el sitio" sin ayuda |
+| T10 | Administrador | "La zona Y está duplicada: fúndela en Z" | Usa "Fusionar en…" sin errores |
 
 ### 10.3 Métricas
 - Tasa de éxito por tarea, tiempo por tarea, número de errores.

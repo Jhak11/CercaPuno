@@ -18,6 +18,7 @@ import { Esqueleto, MigasDePan, TituloSeccion } from "@/components/ui/varios";
 import { RejillaEsqueleto } from "@/components/ui/esqueletos";
 import { idsGuardados, obtenerProducto, productosDeTienda, productosSimilares, type ProductoDetalle } from "@/lib/datos";
 import { obtenerSesion } from "@/lib/sesion";
+import { Reportar } from "@/components/moderacion/reportar";
 import { DISPONIBILIDAD } from "@/lib/taxonomia";
 import { formatearPrecio, formatearTelefono } from "@/lib/utils";
 
@@ -107,6 +108,7 @@ async function Ficha({ params }: { params: PageProps<"/producto/[id]">["params"]
               ))}
             </ul>
           )}
+          <Reportar tipo="producto" id={p.id} className="-ml-2 mt-4" />
         </section>
         <section aria-labelledby="t-ubicacion">
           <h2 id="t-ubicacion" className="mb-3 text-2xl font-semibold">

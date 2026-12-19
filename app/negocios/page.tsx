@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRight, CircleX, Clock, HelpCircle, MessageSquareReply, Package, Plus, Heart } from "lucide-react";
 import { SinTienda } from "@/components/negocios/sin-tienda";
+import { AvisoModeracion } from "@/components/moderacion/aviso-moderacion";
 import { TarjetaSolicitud } from "@/components/solicitud/tarjeta-solicitud";
 import { clasesBoton } from "@/components/ui/boton";
 import { Esqueleto, TituloSeccion } from "@/components/ui/varios";
@@ -59,6 +60,14 @@ async function Resumen() {
           <Plus /> Publicar producto
         </Link>
       </div>
+
+      {tienda.suspendida_en && (
+        <AvisoModeracion
+          className="mb-6"
+          titulo="Tu tienda está suspendida: ni ella ni sus productos se ven en CercaPuno."
+          motivo={tienda.suspendida_motivo ?? null}
+        />
+      )}
 
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         {tarjetas.map(({ etiqueta, valor, Icono, href, tono }) => (

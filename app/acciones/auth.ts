@@ -15,10 +15,11 @@ export type EstadoFormulario = {
 
 /** Solo rutas internas (evita redirecciones abiertas) y acordes al rol. */
 function destinoSeguro(valor: FormDataEntryValue | null, rol: Rol) {
-  const porDefecto = rol === "comerciante" ? "/negocios" : "/";
+  const porDefecto = rol === "comerciante" ? "/negocios" : rol === "administrador" ? "/admin" : "/";
   const v = typeof valor === "string" ? valor : "";
   if (!v.startsWith("/") || v.startsWith("//")) return porDefecto;
   if (v.startsWith("/negocios") && rol !== "comerciante") return "/cuenta/perfil?aviso=solo-comerciantes";
+  if (v.startsWith("/admin") && rol !== "administrador") return "/cuenta/perfil?aviso=solo-administradores";
   return v;
 }
 
@@ -35,13 +36,20 @@ export async function ingresar(_prev: EstadoFormulario, form: FormData): Promise
   }
 
   const [usuario] = await comoServicio(
-    (tx) => tx<{ id: string; encrypted_password: string; nombre: string; rol: Rol }[]>`
+    (tx) => tx<{ id: string; encrypted_password: string; nombre: string; rol: Rol; suspendido_en: Date | null }[]>`
       select * from credenciales_de(${datos.data.email})`,
   );
 
   const valido = usuario ? await bcrypt.compare(datos.data.password, usuario.encrypted_password) : false;
   if (!usuario || !valido) {
     return { campos, error: "El correo o la contraseña no coinciden. Revisa e inténtalo de nuevo." };
+  }
+
+  if (usuario.suspendido_en) {
+    return {
+      campos,
+      error: "Tu cuenta está suspendida por incumplir las normas de CercaPuno. Si crees que es un error, escríbenos desde la página de Ayuda.",
+    };
   }
 
   await iniciarSesion({ id: usuario.id, nombre: usuario.nombre, rol: usuario.rol });

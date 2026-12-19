@@ -5,7 +5,7 @@ import { SignJWT, jwtVerify } from "jose";
 export const COOKIE_SESION = "cp_sesion";
 export const DURACION_SESION_S = 60 * 60 * 24 * 7; // 7 días
 
-export type Rol = "consumidor" | "comerciante";
+export type Rol = "consumidor" | "comerciante" | "administrador";
 
 export type Sesion = {
   id: string;
@@ -32,7 +32,7 @@ export async function verificarSesion(token: string | undefined): Promise<Sesion
     return {
       id: payload.sub,
       nombre: String(payload.nombre ?? ""),
-      rol: payload.rol === "comerciante" ? "comerciante" : "consumidor",
+      rol: payload.rol === "comerciante" || payload.rol === "administrador" ? payload.rol : "consumidor",
     };
   } catch {
     return null;

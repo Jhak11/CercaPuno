@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
-import { EyeOff, Package, Pencil, Plus, Search } from "lucide-react";
+import { EyeOff, Package, Pencil, Plus, Search, ShieldAlert } from "lucide-react";
 import { AccionesProducto, ControlStock } from "@/components/negocios/control-stock";
 import { SinTienda } from "@/components/negocios/sin-tienda";
 import { ImagenProducto } from "@/components/producto/imagen-producto";
@@ -111,7 +111,11 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/negocios/prod
                       </p>
                       <div className="flex flex-wrap items-center gap-2">
                         <MarcaFrescura fecha={p.actualizado_en} />
-                        {!p.activo && (
+                        {p.oculto_en ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-error-50 px-2 py-0.5 text-xs font-semibold text-error-700" title={p.oculto_motivo ?? undefined}>
+                            <ShieldAlert aria-hidden className="size-3.5" /> Oculto por moderación
+                          </span>
+                        ) : !p.activo && (
                           <span className="inline-flex items-center gap-1 text-xs font-medium text-piedra-600">
                             <EyeOff aria-hidden className="size-3.5" /> Oculto
                           </span>

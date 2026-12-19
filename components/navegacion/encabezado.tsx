@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { obtenerSesion } from "@/lib/sesion";
+import { obtenerSesionVigente } from "@/lib/sesion";
 import { Buscador, BuscadorEsqueleto } from "@/components/busqueda/buscador";
 import { Esqueleto } from "@/components/ui/varios";
 import { Campana } from "@/components/notificaciones/campana";
@@ -24,7 +24,8 @@ export function Logo({ className }: { className?: string }) {
 }
 
 async function MenuConSesion() {
-  const sesion = await obtenerSesion();
+  // Vigente: refleja al instante un cambio de rol o una suspensión hechos por un administrador.
+  const sesion = await obtenerSesionVigente();
   if (!sesion) return <MenuUsuario sesion={null} />;
   const [conteo, recientes] = await Promise.all([contarNoLeidas(sesion.id), listarNotificaciones(sesion.id, { limite: 8 })]);
   return (

@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { LoaderCircle, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { eliminarRespuestaAccion, responderSolicitudAccion } from "@/app/acciones/solicitudes";
@@ -23,7 +22,6 @@ export function FormularioRespuesta({
   existente: Respuesta | null;
   productos: { id: string; nombre: string }[];
 }) {
-  const router = useRouter();
   // El aviso se lanza al recibir el resultado: la sección se vuelve a renderizar tras guardar.
   const [estado, accion, pendiente] = useActionState<EstadoForm, FormData>(async (prev, datos) => {
     const r = await responderSolicitudAccion(prev, datos);
@@ -98,7 +96,6 @@ export function FormularioRespuesta({
               iniciar(async () => {
                 await eliminarRespuestaAccion(existente.id, solicitudId);
                 toast("Respuesta retirada");
-                router.refresh();
               })
             }
           >

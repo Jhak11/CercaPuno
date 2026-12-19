@@ -44,7 +44,6 @@ export function BotonGuardar({
         toast.error("No pudimos guardar el producto. Inténtalo otra vez.");
         return;
       }
-      router.refresh();
       if (!deshaciendo) {
         toast.success(r.guardado ? "Guardado en tu cuenta" : "Quitado de guardados", {
           action: { label: "Deshacer", onClick: () => alternar(true) },
@@ -60,7 +59,7 @@ export function BotonGuardar({
     <button
       type="button"
       onClick={() => alternar()}
-      disabled={pendiente}
+      aria-busy={pendiente}
       aria-pressed={guardado}
       aria-label={soloIcono ? (guardado ? "Quitar de guardados" : "Guardar producto") : undefined}
       className={clasesBoton(

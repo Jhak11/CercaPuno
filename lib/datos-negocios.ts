@@ -15,7 +15,8 @@ export async function miTienda(usuarioId: string): Promise<TiendaDetalle | null>
              (select count(*)::int from productos p where p.tienda_id = t.id and p.activo) as productos_activos,
              (select max(actualizado_en) from productos p where p.tienda_id = t.id) as actualizado_en,
              t.valoracion_promedio::float8 as valoracion_promedio, t.valoraciones_total,
-             (select to_jsonb(ea) from estado_apertura(t.id) ea) as apertura
+             (select to_jsonb(ea) from estado_apertura(t.id) ea) as apertura,
+             t.suspendida_en, t.suspendida_motivo
       from tiendas t
       left join categorias c on c.id = t.rubro_id
       left join zonas z on z.id = t.zona_id
@@ -106,6 +107,8 @@ export type MiProducto = {
   categoria: string;
   categoria_icono: string;
   actualizado_en: Date;
+  oculto_en: Date | null; // ocultado por moderación (CercaPuno Admin)
+  oculto_motivo: string | null;
 };
 
 export async function misProductos(usuarioId: string, f: { disp?: Disponibilidad | null; q?: string } = {}) {
@@ -114,7 +117,8 @@ export async function misProductos(usuarioId: string, f: { disp?: Disponibilidad
     usuarioId,
     (tx) => tx<MiProducto[]>`
       select p.id, p.nombre, p.descripcion, p.precio::float8 as precio, p.foto_url, p.disponibilidad, p.etiquetas, p.activo,
-             p.categoria_id, c.nombre as categoria, c.icono as categoria_icono, p.actualizado_en
+             p.categoria_id, c.nombre as categoria, c.icono as categoria_icono, p.actualizado_en,
+             p.oculto_en, p.oculto_motivo
       from productos p
       join tiendas t on t.id = p.tienda_id and t.propietario = ${usuarioId}::uuid
       join categorias c on c.id = p.categoria_id
@@ -130,7 +134,8 @@ export async function miProducto(usuarioId: string, id: string) {
     usuarioId,
     (tx) => tx<MiProducto[]>`
       select p.id, p.nombre, p.descripcion, p.precio::float8 as precio, p.foto_url, p.disponibilidad, p.etiquetas, p.activo,
-             p.categoria_id, c.nombre as categoria, c.icono as categoria_icono, p.actualizado_en
+             p.categoria_id, c.nombre as categoria, c.icono as categoria_icono, p.actualizado_en,
+             p.oculto_en, p.oculto_motivo
       from productos p
       join tiendas t on t.id = p.tienda_id and t.propietario = ${usuarioId}::uuid
       join categorias c on c.id = p.categoria_id

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { CircleCheck, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { cambiarEstadoSolicitudAccion, eliminarSolicitudAccion } from "@/app/acciones/solicitudes";
@@ -12,7 +11,6 @@ import type { EstadoSolicitud } from "@/lib/datos-solicitudes";
 
 /** HU-06: editar, cerrar/reabrir o eliminar la solicitud propia. */
 export function AccionesAutor({ id, estado }: { id: string; estado: EstadoSolicitud }) {
-  const router = useRouter();
   const [pendiente, iniciar] = useTransition();
 
   const cambiar = (nuevo: "abierta" | "cerrada") =>
@@ -20,7 +18,6 @@ export function AccionesAutor({ id, estado }: { id: string; estado: EstadoSolici
       const r = await cambiarEstadoSolicitudAccion(id, nuevo);
       if (!r.ok) return void toast.error("No se pudo actualizar la solicitud.");
       toast.success(nuevo === "cerrada" ? "Solicitud cerrada. ¡Qué bueno que lo encontraste!" : "Solicitud abierta otra vez por 30 días");
-      router.refresh();
     });
 
   return (

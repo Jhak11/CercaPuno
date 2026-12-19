@@ -8,6 +8,7 @@ import { clasesInput } from "@/components/ui/campo";
 import { Paginacion } from "@/components/ui/paginacion";
 import { BotonWhatsApp } from "@/components/producto/boton-whatsapp";
 import { AccionMisTiendas } from "@/components/tienda/accion-mis-tiendas";
+import { Reportar } from "@/components/moderacion/reportar";
 import { MarcaFrescura } from "@/components/producto/marca-frescura";
 import { RejillaProductos, TarjetaProducto } from "@/components/producto/tarjeta-producto";
 import { MapaTienda } from "@/components/tienda/mapa-tienda";
@@ -99,6 +100,7 @@ async function Perfil({ params, searchParams }: Pick<PageProps<"/tiendas/[slug]"
                 <AccionMisTiendas tienda={t} />
               </Suspense>
             </div>
+            <Reportar tipo="tienda" id={t.id} className="-ml-2 mt-2" />
           </div>
         </div>
         <MapaTienda lat={t.lat} lng={t.lng} nombre={t.nombre} direccion={t.direccion} referencia={t.referencia} zona={t.zona} />

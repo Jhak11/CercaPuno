@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { comoAnon, comoUsuario, esUuid } from "./db";
 import { MAX_MAPA, POR_PAGINA, type FiltrosBusqueda } from "./busqueda";
 import type { EstadoAperturaDatos } from "./horario";
+import type { Rol } from "./jwt";
 import type { Disponibilidad } from "./taxonomia";
 
 // ---------------------------------------------------------------- Tipos
@@ -81,6 +82,9 @@ export type TiendaDetalle = TiendaResumen & {
   lng: number | null;
   zona_id: number | null;
   rubro_id: number | null;
+  /** Solo en la tienda propia (miTienda): suspensión por moderación. */
+  suspendida_en?: Date | null;
+  suspendida_motivo?: string | null;
 };
 
 // ---------------------------------------------------------------- Catálogos (cacheados)
@@ -109,7 +113,17 @@ export async function obtenerZonas(): Promise<Zona[]> {
 
 // ---------------------------------------------------------------- Productos
 
+/**
+ * Datos públicos (rol anon): se cachean unos minutos para que la precarga de enlaces
+ * los resuelva antes del clic. Toda acción que cambie productos, tiendas o valoraciones
+ * llama a updateTag(ETIQUETA_CATALOGO), así el cambio se ve al instante.
+ */
+export const ETIQUETA_CATALOGO = "catalogo";
+
 export async function buscarProductos(f: FiltrosBusqueda) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(ETIQUETA_CATALOGO);
   const filas = await comoAnon(
     (tx) => tx<(ProductoResumen & { total: string })[]>`
       select * from buscar_productos(
@@ -158,6 +172,9 @@ const RANGO_DISP: Record<Disponibilidad, number> = { disponible: 0, por_confirma
 
 /** Todos los resultados de la búsqueda (sin paginar) agrupados por tienda, con sus coordenadas. */
 export async function resultadosEnMapa(f: FiltrosBusqueda) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(ETIQUETA_CATALOGO);
   type Fila = ProductoResumen & {
     total: string;
     lat: number | null;
@@ -222,6 +239,9 @@ export async function resultadosEnMapa(f: FiltrosBusqueda) {
 }
 
 export async function productosRecientes(limite = 8) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(ETIQUETA_CATALOGO);
   return comoAnon(
     (tx) => tx<ProductoResumen[]>`
       select * from buscar_productos(p_orden => 'recientes', p_limite => ${limite})
@@ -230,6 +250,9 @@ export async function productosRecientes(limite = 8) {
 }
 
 export async function productosDeTienda(tiendaId: string, opciones: { excluir?: string; limite?: number; disp?: Disponibilidad | null } = {}) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(ETIQUETA_CATALOGO);
   const filas = await comoAnon(
     (tx) => tx<ProductoResumen[]>`
       select * from buscar_productos(
@@ -241,6 +264,9 @@ export async function productosDeTienda(tiendaId: string, opciones: { excluir?: 
 
 /** Catálogo público de una tienda con búsqueda y paginación. */
 export async function catalogoDeTienda(tiendaId: string, f: { q?: string; disp?: Disponibilidad | null; pagina: number; porPagina: number }) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(ETIQUETA_CATALOGO);
   const q = f.q?.trim() || null;
   const filas = await comoAnon(
     (tx) => tx<(ProductoResumen & { total: string })[]>`
@@ -252,6 +278,9 @@ export async function catalogoDeTienda(tiendaId: string, f: { q?: string; disp?:
 }
 
 export async function productosSimilares(p: Pick<ProductoDetalle, "id" | "categoria_id" | "tienda_id">, limite = 4) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(ETIQUETA_CATALOGO);
   const filas = await comoAnon(
     (tx) => tx<ProductoResumen[]>`
       select * from buscar_productos(p_categoria => ${p.categoria_id}::smallint, p_limite => 20)
@@ -261,6 +290,9 @@ export async function productosSimilares(p: Pick<ProductoDetalle, "id" | "catego
 }
 
 export async function obtenerProducto(id: string): Promise<ProductoDetalle | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(ETIQUETA_CATALOGO);
   if (!esUuid(id)) return null;
   const [fila] = await comoAnon(
     (tx) => tx<ProductoDetalle[]>`
@@ -286,6 +318,9 @@ export async function obtenerProducto(id: string): Promise<ProductoDetalle | nul
 }
 
 export async function sugerencias(q: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(ETIQUETA_CATALOGO);
   if (q.trim().length < 2) return [];
   return comoAnon(
     (tx) => tx<{ texto: string; tipo: "producto" | "categoria"; ref: string }[]>`
@@ -296,6 +331,9 @@ export async function sugerencias(q: string) {
 // ---------------------------------------------------------------- Tiendas
 
 export async function listarTiendas(f: { q?: string; rubro?: number | null; zona?: number | null; abierta?: boolean }) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(ETIQUETA_CATALOGO);
   const q = f.q?.trim() || null;
   return comoAnon(
     (tx) => tx<TiendaResumen[]>`
@@ -322,6 +360,9 @@ export async function listarTiendas(f: { q?: string; rubro?: number | null; zona
 }
 
 export async function obtenerTienda(slug: string): Promise<TiendaDetalle | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(ETIQUETA_CATALOGO);
   if (!/^[a-z0-9-]{1,80}$/.test(slug)) return null;
   const [fila] = await comoAnon(
     (tx) => tx<TiendaDetalle[]>`
@@ -348,6 +389,9 @@ export async function otrasTiendasDeZona(zonaId: number | null, excluir: string,
 
 /** Turnos de la semana de una tienda (públicos). */
 export async function horariosDeTienda(tiendaId: string): Promise<Turno[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(ETIQUETA_CATALOGO);
   return comoAnon(
     (tx) => tx<Turno[]>`
       select dia, to_char(abre, 'HH24:MI') as abre, to_char(cierra, 'HH24:MI') as cierra
@@ -356,6 +400,9 @@ export async function horariosDeTienda(tiendaId: string): Promise<Turno[]> {
 }
 
 export async function distribucionValoraciones(tiendaId: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(ETIQUETA_CATALOGO);
   return comoAnon((tx) => tx<{ estrellas: number; cantidad: number }[]>`select * from distribucion_valoraciones(${tiendaId}::uuid)`);
 }
 
@@ -406,7 +453,7 @@ export async function alternarGuardado(usuarioId: string, productoId: string): P
 export async function obtenerPerfil(usuarioId: string) {
   const [fila] = await comoUsuario(
     usuarioId,
-    (tx) => tx<{ nombre: string; rol: string; telefono: string | null; creado_en: Date }[]>`
+    (tx) => tx<{ nombre: string; rol: Rol; telefono: string | null; creado_en: Date }[]>`
       select nombre, rol, telefono, creado_en from perfiles where id = ${usuarioId}::uuid`,
   );
   return fila ?? null;

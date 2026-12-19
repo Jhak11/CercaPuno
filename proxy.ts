@@ -19,9 +19,13 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/cuenta/perfil?aviso=solo-comerciantes", request.url));
   }
 
+  if (pathname.startsWith("/admin") && sesion.rol !== "administrador") {
+    return NextResponse.redirect(new URL("/cuenta/perfil?aviso=solo-administradores", request.url));
+  }
+
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/cuenta/:path*", "/negocios/:path*", "/solicitudes/nueva", "/solicitudes/:id/editar"],
+  matcher: ["/cuenta/:path*", "/negocios/:path*", "/admin/:path*", "/admin", "/solicitudes/nueva", "/solicitudes/:id/editar"],
 };

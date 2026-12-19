@@ -12,20 +12,36 @@ const PREGUNTAS = [
   ["¿Hacen delivery o pagos en línea?", "Todavía no. Por ahora CercaPuno se enfoca en ayudarte a encontrar el producto y contactar a la tienda."],
 ];
 
+/** Moderación: a dónde llevan los avisos de "contenido oculto" y "reporte resuelto". */
+const MODERACION = [
+  ["¿Cómo reporto algo?", "En la ficha del producto, el perfil de la tienda, una solicitud o una respuesta, toca «Reportar» y elige el motivo. Necesitas haber ingresado. Quien publicó no ve tu nombre."],
+  ["¿Qué pasa después de reportar?", "El equipo de CercaPuno lo revisa. Si incumple las normas lo ocultamos; si no, descartamos el reporte. En ambos casos te avisamos en Notificaciones."],
+  ["Ocultaron mi producto, solicitud o tienda. ¿Qué hago?", "En tu panel verás el aviso con el motivo. Nada se borra: si corriges la información o crees que fue un error, escríbenos a soporte@cercapuno.pe indicando el nombre del contenido y lo revisamos de nuevo."],
+  ["Mi cuenta está suspendida", "Una cuenta se suspende solo por incumplir las normas de forma grave o repetida (por ejemplo, posibles estafas). Escríbenos a soporte@cercapuno.pe desde el correo de tu cuenta para apelar."],
+];
+
+function Preguntas({ lista }: { lista: string[][] }) {
+  return (
+    <div className="space-y-3">
+      {lista.map(([p, r]) => (
+        <details key={p} className="group rounded-tarjeta border border-piedra-200 bg-white p-4 open:shadow-tarjeta">
+          <summary className="cursor-pointer list-none font-semibold marker:hidden">
+            <span className="mr-2 inline-block text-lago-700 transition group-open:rotate-90">›</span>
+            {p}
+          </summary>
+          <p className="mt-2 pl-5 text-piedra-700">{r}</p>
+        </details>
+      ))}
+    </div>
+  );
+}
+
 export default function Ayuda() {
   return (
     <PaginaInfo titulo="Preguntas frecuentes">
-      <div className="space-y-3">
-        {PREGUNTAS.map(([p, r]) => (
-          <details key={p} className="group rounded-tarjeta border border-piedra-200 bg-white p-4 open:shadow-tarjeta">
-            <summary className="cursor-pointer list-none font-semibold marker:hidden">
-              <span className="mr-2 inline-block text-lago-700 transition group-open:rotate-90">›</span>
-              {p}
-            </summary>
-            <p className="mt-2 pl-5 text-piedra-700">{r}</p>
-          </details>
-        ))}
-      </div>
+      <Preguntas lista={PREGUNTAS} />
+      <h2 id="moderacion" className="mb-3 mt-10 scroll-mt-24 text-2xl font-semibold">Reportes y moderación</h2>
+      <Preguntas lista={MODERACION} />
     </PaginaInfo>
   );
 }

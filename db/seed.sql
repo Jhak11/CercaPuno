@@ -272,3 +272,23 @@ from (values
 where p.nombre = v.nombre and p.foto_url is null
   and p.tienda_id in (select id from public.tiendas where propietario::text like '00000000-0000-4000-a000-0000000001%');
 alter table public.productos enable trigger t_productos_actualizado;
+
+-- ---------- CercaPuno Admin ----------
+-- El registro nunca crea administradores: se promueve la cuenta directamente (como postgres).
+insert into auth.users (id, email, encrypted_password, raw_user_meta_data) values
+  ('00000000-0000-4000-a000-000000000301', 'admin@cercapuno.pe', extensions.crypt('cercapuno123', extensions.gen_salt('bf', 10)), '{"nombre":"Equipo CercaPuno"}');
+update public.perfiles set rol = 'administrador' where id = '00000000-0000-4000-a000-000000000301';
+
+-- Reportes de ejemplo para las pruebas de usabilidad del panel
+insert into public.reportes (autor, tipo, objetivo_id, motivo, detalle)
+select v.autor::uuid, 'producto', p.id, v.motivo::public.motivo_reporte, v.detalle
+from (values
+  ('00000000-0000-4000-a000-000000000201', 'Cargador rápido USB tipo C 25 W', 'precio_enganoso', 'En la tienda me cobraron S/ 45, no S/ 35.'),
+  ('00000000-0000-4000-a000-000000000202', 'Cargador rápido USB tipo C 25 W', 'informacion_falsa', 'Dice que es original y es genérico.'),
+  ('00000000-0000-4000-a000-000000000203', 'Taladro percutor 650 W', 'informacion_falsa', 'Fui y me dijeron que ya no lo venden hace un mes.')
+) as v(autor, producto, motivo, detalle)
+join public.productos p on p.nombre = v.producto;
+
+insert into public.reportes (autor, tipo, objetivo_id, motivo, detalle)
+select '00000000-0000-4000-a000-000000000102', 'solicitud', s.id, 'spam', 'Publicaron lo mismo varias veces.'
+from public.solicitudes s where s.id = '00000000-0000-4000-b000-000000000001';

@@ -248,6 +248,13 @@ commit;
 
 Así, **un error en el código de la aplicación no puede exponer datos ajenos**: PostgreSQL rechaza la operación.
 
+**Roles de cuenta** (`rol_usuario`): `consumidor` (comprador), `comerciante` y `administrador` (migraciones 0010 y 0011).
+
+- El registro público solo crea compradores o comerciantes: el trigger `crear_perfil_desde_auth()` ignora cualquier otro rol que llegue en los metadatos (antes se podía pedir el rol por la API). Un administrador se crea con `npm run db:admin -- <correo>` o lo promueve otro administrador.
+- El trigger `proteger_perfil` impide que un usuario cambie su propio `rol` o su suspensión, y `proteger_moderacion` impide que un dueño desoculte su contenido o reactive su tienda.
+- El administrador **tampoco se salta RLS**: lee lo que las políticas le permiten con `es_admin()` y escribe solo mediante funciones `admin_*` (`security definer`), que comprueban el rol, exigen un motivo de 5 a 300 caracteres, notifican al afectado y escriben en `bitacora_admin` dentro de la misma transacción.
+- El rol se lee de la BD en cada petición (`obtenerSesionVigente`), no solo del token: un cambio de rol surte efecto al instante y una cuenta suspendida se cierra en su siguiente petición (`/salir?motivo=cuenta-suspendida`). También se rechaza al ingresar.
+
 ### 8.3 Políticas principales
 
 | Tabla | Lectura | Escritura |
@@ -258,6 +265,10 @@ Así, **un error en el código de la aplicación no puede exponer datos ajenos**
 | `solicitudes` | Pública | Solo el autor |
 | `respuestas` | La tienda que respondió y el autor de la solicitud | Insertar solo en solicitudes **abiertas y no vencidas**; editar o borrar solo las propias |
 | `guardados` | Solo los propios | Solo los propios |
+| `reportes` | El autor y el admin | Insertar: usuario activo, uno pendiente por objeto, máx. 10 por día, nunca sobre lo propio. Nadie los edita desde la app |
+| `bitacora_admin` | Solo el admin | Nadie desde la app (solo las funciones `admin_*`) |
+
+Lo oculto por moderación (`oculto_en`) y las tiendas suspendidas (`suspendida_en`) desaparecen de toda lectura pública, incluida `buscar_productos()` (que es *security invoker*); su dueño y el admin siguen viéndolos. Una cuenta suspendida no puede escribir en ninguna tabla (`cuenta_activa()`).
 
 El número de respuestas de una solicitud es público, pero su contenido no. Por eso `contar_respuestas()` es `security definer` y solo devuelve el conteo.
 
@@ -302,6 +313,20 @@ El número de respuestas de una solicitud es público, pero su contenido no. Por
 | Solicitudes | Filtradas por el rubro de la tienda por defecto, por zona y "solo sin responder"; marca "Ya respondiste" |
 | Responder | En el detalle de la solicitud: mensaje, precio, disponibilidad y producto vinculado. Se puede actualizar o retirar |
 | Mis respuestas | Historial con el estado actual de cada solicitud |
+| Moderación | Aviso con el motivo si un producto, respuesta o la tienda fueron ocultados o suspendidos, y notificación al instante |
+
+### 9.3 Administrador (CercaPuno Admin)
+
+| Sección | Detalle |
+|---|---|
+| Resumen | Indicadores de salud: reportes pendientes, usuarios por rol y altas de 7 días, tiendas suspendidas o sin productos, % de productos sin actualizar más de 15 días, solicitudes sin respuesta hace más de 3 días. Lista "Requiere atención" |
+| Reportes | Bandeja agrupada por objeto (lo más reportado y lo más antiguo primero), pestañas Pendientes / Resueltos / Descartados. Detalle con vista previa y todas las denuncias; *Ocultar* (o *Suspender* una tienda) resuelve todos los reportes y avisa a quienes reportaron; *Descartar* también avisa |
+| Usuarios | Búsqueda por nombre, correo o tienda; filtros de rol y estado. Detalle con actividad; *Cambiar rol* y *Suspender / Reactivar* (incluye su tienda). No puede aplicarse a sí mismo ni dejar la plataforma sin administradores |
+| Tiendas | Filtros por rubro, zona y estado; frescura del catálogo y valoración; suspender la tienda o ocultar productos sueltos |
+| Contenido | Pestañas Productos / Solicitudes / Respuestas con *Ocultar / Restaurar* (nunca borrado) |
+| Taxonomía | CRUD de categorías (2 niveles, ícono, orden) y zonas (coordenadas). Si algo está en uso, se **fusiona** en otro elemento en vez de borrarse; las cachés `categorias`/`zonas` se invalidan con `updateTag` |
+| Bitácora | Registro inmutable y filtrable: quién, qué, sobre qué, motivo y cuándo |
+| Reportar (usuarios) | Botón discreto en ficha de producto, perfil de tienda, solicitud y cada respuesta: motivo de una lista cerrada + detalle opcional |
 
 ---
 
@@ -444,6 +469,7 @@ npm run dev                       # http://localhost:3000
 |---|---|
 | Comerciante | `altiplano@`, `tecnopuno@`, `titicaca@`, `wari@`, `saludandina@`, `laykakota@`, `lagosagrado@`, `patitas@` + `cercapuno.pe` |
 | Consumidor | `lucia@`, `kevin@`, `sofia@` + `cercapuno.pe` |
+| Administrador | `admin@cercapuno.pe` |
 
 ---
 

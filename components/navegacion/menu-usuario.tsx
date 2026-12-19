@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useTransition } from "react";
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { Bookmark, ChevronDown, Heart, LogOut, Megaphone, Store, UserRound } from "lucide-react";
+import { Bookmark, ChevronDown, Heart, LogOut, Megaphone, ShieldCheck, Store, UserRound } from "lucide-react";
 import { salir } from "@/app/acciones/auth";
 import { clasesBoton } from "@/components/ui/boton";
 import type { Sesion } from "@/lib/jwt";
+import { ROLES } from "@/lib/taxonomia";
 
 const item =
   "flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2.5 text-[0.9375rem] text-piedra-800 outline-none data-[highlighted]:bg-piedra-100 [&_svg]:size-4 [&_svg]:text-piedra-500";
@@ -47,9 +48,16 @@ export function MenuUsuario({ sesion }: { sesion: Sesion | null }) {
         >
           <div className="px-3 pb-2 pt-1.5">
             <p className="truncate font-semibold">{sesion.nombre}</p>
-            <p className="text-sm text-piedra-600">{sesion.rol === "comerciante" ? "Comerciante" : "Comprador"}</p>
+            <p className="text-sm text-piedra-600">{ROLES[sesion.rol]}</p>
           </div>
           <Menu.Separator className="my-1 h-px bg-piedra-200" />
+          {sesion.rol === "administrador" && (
+            <Menu.Item asChild>
+              <Link href="/admin" className={item}>
+                <ShieldCheck /> CercaPuno Admin
+              </Link>
+            </Menu.Item>
+          )}
           {sesion.rol === "comerciante" && (
             <Menu.Item asChild>
               <Link href="/negocios" className={item}>

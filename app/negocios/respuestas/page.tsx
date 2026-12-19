@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { MessageSquareReply } from "lucide-react";
+import { MessageSquareReply, ShieldAlert } from "lucide-react";
 import { InsigniaDisponibilidad } from "@/components/producto/insignia-disponibilidad";
 import { InsigniaEstadoSolicitud } from "@/components/solicitud/tarjeta-solicitud";
 import { clasesBoton } from "@/components/ui/boton";
@@ -53,6 +53,11 @@ async function Lista() {
                 </Link>
               </div>
               <p className="mt-1 line-clamp-2 text-sm text-piedra-700">“{r.mensaje}”</p>
+              {r.oculto_en && (
+                <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-error-50 px-2 py-0.5 text-xs font-semibold text-error-700">
+                  <ShieldAlert aria-hidden className="size-3.5" /> Oculta por moderación{r.oculto_motivo ? `: ${r.oculto_motivo}` : ""}
+                </p>
+              )}
               <p className="mt-1 text-xs text-piedra-600">
                 {r.solicitud_zona ?? "Cualquier zona"} · respondiste <Tiempo fecha={r.creado_en} />
               </p>

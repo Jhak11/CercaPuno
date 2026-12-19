@@ -32,7 +32,7 @@ export function TarjetaProducto({ producto: p, ocultarTienda = false }: { produc
         <p className="text-xs font-medium uppercase tracking-wide text-piedra-600">{p.categoria}</p>
         <h3 className="font-sans text-[0.9375rem] font-semibold leading-snug text-piedra-900">
           {/* El enlace cubre toda la tarjeta: un solo destino, un solo tabulador */}
-          <Link href={`/producto/${p.id}`} className="outline-none after:absolute after:inset-0 group-hover:text-lago-700">
+          <Link href={`/producto/${p.id}`} prefetch className="outline-none after:absolute after:inset-0 group-hover:text-lago-700">
             {p.nombre}
           </Link>
         </h3>

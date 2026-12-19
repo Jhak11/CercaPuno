@@ -17,7 +17,7 @@ export function TarjetaTienda({ tienda: t, misTiendas }: { tienda: TiendaResumen
       <div className="min-w-0 flex-1">
         <p className="text-xs font-medium uppercase tracking-wide text-piedra-600">{t.rubro ?? "Tienda"}</p>
         <h3 className="font-sans text-base font-semibold leading-snug">
-          <Link href={`/tiendas/${t.slug}`} className="outline-none after:absolute after:inset-0 group-hover:text-lago-700">
+          <Link href={`/tiendas/${t.slug}`} prefetch className="outline-none after:absolute after:inset-0 group-hover:text-lago-700">
             {t.nombre}
           </Link>
         </h3>

@@ -27,6 +27,9 @@ Todas usan la contraseña `cercapuno123`.
 | Comerciante (Ferretería El Altiplano) | altiplano@cercapuno.pe |
 | Comerciante (TecnoPuno Accesorios) | tecnopuno@cercapuno.pe |
 | Comprador | lucia@cercapuno.pe · kevin@cercapuno.pe · sofia@cercapuno.pe |
+| Administrador (CercaPuno Admin, `/admin`) | admin@cercapuno.pe |
+
+Para convertir otra cuenta en administrador (p. ej. en Supabase): `npm run db:admin -- correo@ejemplo.pe`.
 
 ## Scripts
 

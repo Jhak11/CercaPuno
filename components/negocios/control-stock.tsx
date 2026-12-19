@@ -1,7 +1,6 @@
 "use client";
 
 import { useOptimistic, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { CircleCheck, CircleHelp, CircleX, Eye, EyeOff, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { cambiarActivoAccion, cambiarDisponibilidadAccion, confirmarVigenciaAccion } from "@/app/acciones/negocios";
@@ -17,7 +16,6 @@ const OPCIONES: { valor: Disponibilidad; Icono: typeof CircleCheck; activo: stri
 
 /** Cambio rápido de stock: un toque, respuesta inmediata y opción de deshacer. */
 export function ControlStock({ id, nombre, disponibilidad }: { id: string; nombre: string; disponibilidad: Disponibilidad }) {
-  const router = useRouter();
   const [, iniciar] = useTransition();
   const [actual, setOptimista] = useOptimistic(disponibilidad);
 
@@ -27,7 +25,6 @@ export function ControlStock({ id, nombre, disponibilidad }: { id: string; nombr
       setOptimista(nuevo);
       const r = await cambiarDisponibilidadAccion(id, nuevo);
       if (!r.ok) return void toast.error("No se pudo cambiar la disponibilidad");
-      router.refresh();
       if (deshacer) {
         toast.success(`${nombre}: ${DISPONIBILIDAD[nuevo].corta}`, {
           action: { label: "Deshacer", onClick: () => cambiar(anterior, nuevo, false) },
@@ -63,7 +60,6 @@ export function ControlStock({ id, nombre, disponibilidad }: { id: string; nombr
 }
 
 export function AccionesProducto({ id, activo, desactualizado }: { id: string; activo: boolean; desactualizado: boolean }) {
-  const router = useRouter();
   const [pendiente, iniciar] = useTransition();
   return (
     <div className="flex flex-wrap gap-1">
@@ -76,7 +72,6 @@ export function AccionesProducto({ id, activo, desactualizado }: { id: string; a
             iniciar(async () => {
               await confirmarVigenciaAccion(id);
               toast.success("Información confirmada como vigente");
-              router.refresh();
             })
           }
         >
@@ -92,7 +87,6 @@ export function AccionesProducto({ id, activo, desactualizado }: { id: string; a
             const r = await cambiarActivoAccion(id, !activo);
             if (!r.ok) return void toast.error(r.error ?? "No se pudo cambiar la visibilidad");
             toast(activo ? "Producto oculto: ya no aparece en búsquedas" : "Producto visible otra vez");
-            router.refresh();
           })
         }
       >

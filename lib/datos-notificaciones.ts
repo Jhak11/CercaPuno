@@ -7,7 +7,9 @@ export type TipoNotificacion =
   | "solicitud_nueva"
   | "solicitud_cerrada"
   | "valoracion_nueva"
-  | "tienda_novedad";
+  | "tienda_novedad"
+  | "moderacion"
+  | "reporte_resuelto";
 
 export type Notificacion = {
   id: string;

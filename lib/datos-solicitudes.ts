@@ -19,6 +19,8 @@ export type SolicitudResumen = {
   creado_en: Date;
   expira_en: Date;
   num_respuestas: number;
+  oculto_en: Date | null; // solo lo ven su autor y el admin (RLS)
+  oculto_motivo: string | null;
 };
 
 export type Respuesta = {
@@ -35,11 +37,14 @@ export type Respuesta = {
   zona: string | null;
   producto_id: string | null;
   producto: string | null;
+  oculto_en: Date | null;
+  oculto_motivo: string | null;
 };
 
 const columnas = (tx: Tx) => tx`
   s.id, s.autor, s.nombre, s.caracteristicas, s.foto_url, s.categoria_id, c.nombre as categoria, c.icono as categoria_icono,
-  s.zona_id, z.nombre as zona, s.estado, s.creado_en, s.expira_en, contar_respuestas(s.id) as num_respuestas`;
+  s.zona_id, z.nombre as zona, s.estado, s.creado_en, s.expira_en, contar_respuestas(s.id) as num_respuestas,
+  s.oculto_en, s.oculto_motivo`;
 
 export type FiltroSolicitudes = { cat?: number | null; zona?: number | null; q?: string; excluirRespondidasPor?: string | null };
 
@@ -94,7 +99,7 @@ export async function obtenerSolicitud(id: string, usuarioId?: string | null) {
     const respuestas = await tx<Respuesta[]>`
       select r.id, r.solicitud_id, r.mensaje, r.precio::float8 as precio, r.disponibilidad, r.creado_en,
              t.id as tienda_id, t.nombre as tienda, t.slug as tienda_slug, t.whatsapp as tienda_whatsapp, z.nombre as zona,
-             r.producto_id, p.nombre as producto
+             r.producto_id, p.nombre as producto, r.oculto_en, r.oculto_motivo
       from respuestas r
       join tiendas t on t.id = r.tienda_id
       left join zonas z on z.id = t.zona_id
@@ -187,7 +192,8 @@ export async function misRespuestas(usuarioId: string) {
       select r.id, r.solicitud_id, r.mensaje, r.precio::float8 as precio, r.disponibilidad, r.creado_en,
              t.id as tienda_id, t.nombre as tienda, t.slug as tienda_slug, t.whatsapp as tienda_whatsapp, null as zona,
              r.producto_id, p.nombre as producto,
-             s.nombre as solicitud, s.estado as solicitud_estado, z.nombre as solicitud_zona
+             s.nombre as solicitud, s.estado as solicitud_estado, z.nombre as solicitud_zona,
+             r.oculto_en, r.oculto_motivo
       from respuestas r
       join tiendas t on t.id = r.tienda_id and t.propietario = ${usuarioId}::uuid
       join solicitudes s on s.id = r.solicitud_id

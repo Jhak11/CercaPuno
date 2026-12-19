@@ -3,6 +3,7 @@
 //   node scripts/db.mjs migrate → aplica solo las migraciones
 //   node scripts/db.mjs seed    → carga solo la semilla
 //   node scripts/db.mjs setup   → base remota nueva (Supabase): migraciones + semilla, sin la capa de compatibilidad
+//   node scripts/db.mjs admin <correo> → convierte una cuenta existente en administrador (no hay registro público de admins)
 //
 // Para Supabase: DATABASE_ADMIN_URL=<cadena directa o session pooler> node scripts/db.mjs setup
 import { readFileSync, readdirSync } from "node:fs";
@@ -74,6 +75,19 @@ try {
     console.log("Preparando base remota (Supabase)…");
     await migrar();
     await ejecutar(join(raiz, "db", "seed.sql"));
+  } else if (comando === "admin") {
+    const correo = (process.argv[3] ?? "").trim().toLowerCase();
+    if (!correo) throw new Error("Uso: node scripts/db.mjs admin <correo>");
+    const filas = await sql`
+      update public.perfiles p set rol = 'administrador'
+      from auth.users u where u.id = p.id and u.email = ${correo}
+      returning p.nombre`;
+    if (!filas.length) throw new Error(`No existe una cuenta con el correo ${correo}. Primero regístrala en la app.`);
+    await sql`
+      insert into public.bitacora_admin (admin_id, accion, objetivo_tipo, objetivo_id, objetivo_nombre, motivo, detalle)
+      select null, 'cambiar_rol', 'usuario', p.id::text, p.nombre, 'Promovido desde la consola (scripts/db.mjs)', '{"despues":"administrador"}'
+      from public.perfiles p join auth.users u on u.id = p.id where u.email = ${correo}`;
+    console.log(`${filas[0].nombre} ahora es administrador.`);
   } else if (comando === "seed") {
     await ejecutar(join(raiz, "db", "seed.sql"));
   } else {

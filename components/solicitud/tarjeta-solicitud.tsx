@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CircleCheck, MapPin, MessageSquareText } from "lucide-react";
+import { CircleCheck, EyeOff, MapPin, MessageSquareText } from "lucide-react";
 import type { EstadoSolicitud, SolicitudResumen } from "@/lib/datos-solicitudes";
 import { IconoCategoria } from "@/components/ui/icono-categoria";
 import { Tiempo } from "@/components/ui/tiempo";
@@ -41,6 +41,11 @@ export function TarjetaSolicitud({
           {respondida && (
             <span className="inline-flex items-center gap-1 rounded-full bg-lago-50 px-2.5 py-1 text-xs font-semibold text-lago-800 ring-1 ring-inset ring-lago-100">
               <CircleCheck aria-hidden className="size-3.5" /> Ya respondiste
+            </span>
+          )}
+          {s.oculto_en && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-error-50 px-2.5 py-1 text-xs font-semibold text-error-700">
+              <EyeOff aria-hidden className="size-3.5" /> Oculta por moderación
             </span>
           )}
           {s.categoria && <span className="text-xs font-medium uppercase tracking-wide text-piedra-600">{s.categoria}</span>}

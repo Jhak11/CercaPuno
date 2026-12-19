@@ -50,4 +50,65 @@ export const TERMINOS = {
   tienda: "Tienda",
   guardado: "Guardado",
   negocios: "CercaPuno Negocios",
+  admin: "CercaPuno Admin",
 } as const;
+
+// ---------------------------------------------------------------- Administración
+// Términos oficiales: Ocultar/Restaurar (contenido), Suspender/Reactivar (cuentas y tiendas),
+// Reporte. Evitar: borrar, eliminar, banear, bloquear, denuncia, queja, flag, backoffice.
+
+export type RolCuenta = "consumidor" | "comerciante" | "administrador";
+
+export const ROLES: Record<RolCuenta, string> = {
+  consumidor: "Comprador",
+  comerciante: "Comerciante",
+  administrador: "Administrador",
+};
+
+export type TipoObjetivo = "producto" | "tienda" | "solicitud" | "respuesta";
+
+export const TIPOS_OBJETIVO: Record<TipoObjetivo, { etiqueta: string; plural: string }> = {
+  producto: { etiqueta: "Producto", plural: "Productos" },
+  tienda: { etiqueta: "Tienda", plural: "Tiendas" },
+  solicitud: { etiqueta: "Solicitud", plural: "Solicitudes" },
+  respuesta: { etiqueta: "Respuesta", plural: "Respuestas" },
+};
+
+export type MotivoReporte = "informacion_falsa" | "precio_enganoso" | "contenido_inapropiado" | "spam" | "posible_estafa" | "otro";
+
+export const MOTIVOS_REPORTE: Record<MotivoReporte, { etiqueta: string; descripcion: string }> = {
+  informacion_falsa: { etiqueta: "Información falsa o desactualizada", descripcion: "No coincide con lo que hay en la tienda." },
+  precio_enganoso: { etiqueta: "Precio engañoso", descripcion: "El precio publicado no es el que cobran." },
+  contenido_inapropiado: { etiqueta: "Contenido inapropiado", descripcion: "Ofensivo, ilegal o que no corresponde." },
+  spam: { etiqueta: "Spam o repetido", descripcion: "Publicado varias veces o sin relación con Puno." },
+  posible_estafa: { etiqueta: "Posible estafa", descripcion: "Piden adelantos, datos personales o algo sospechoso." },
+  otro: { etiqueta: "Otro motivo", descripcion: "Cuéntanos en el detalle." },
+};
+
+export type EstadoReporte = "pendiente" | "resuelto" | "descartado";
+
+export const ESTADOS_REPORTE: Record<EstadoReporte, string> = {
+  pendiente: "Pendiente",
+  resuelto: "Resuelto",
+  descartado: "Descartado",
+};
+
+/** Acciones de la bitácora de administración. */
+export const ACCIONES_BITACORA: Record<string, string> = {
+  ocultar: "Ocultó contenido",
+  restaurar: "Restauró contenido",
+  suspender_tienda: "Suspendió una tienda",
+  reactivar_tienda: "Reactivó una tienda",
+  suspender_usuario: "Suspendió una cuenta",
+  reactivar_usuario: "Reactivó una cuenta",
+  cambiar_rol: "Cambió un rol",
+  descartar_reporte: "Descartó reportes",
+  crear_categoria: "Creó una categoría",
+  editar_categoria: "Editó una categoría",
+  eliminar_categoria: "Eliminó una categoría",
+  fusionar_categoria: "Fusionó una categoría",
+  crear_zona: "Creó una zona",
+  editar_zona: "Editó una zona",
+  eliminar_zona: "Eliminó una zona",
+  fusionar_zona: "Fusionó una zona",
+};

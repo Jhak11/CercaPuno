@@ -1,4 +1,4 @@
-import { CircleCheck, Heart, Megaphone, MessageSquareReply, RefreshCw, Star } from "lucide-react";
+import { CircleCheck, Flag, Heart, Megaphone, MessageSquareReply, RefreshCw, ShieldAlert, Star } from "lucide-react";
 import type { TipoNotificacion } from "@/lib/datos-notificaciones";
 import { cn } from "@/lib/utils";
 
@@ -9,6 +9,8 @@ const ICONOS: Record<TipoNotificacion, { Icono: typeof Megaphone; tono: string; 
   solicitud_cerrada: { Icono: CircleCheck, tono: "bg-piedra-100 text-piedra-700", etiqueta: "Solicitud cerrada" },
   valoracion_nueva: { Icono: Star, tono: "bg-aviso-50 text-aviso-700", etiqueta: "Nueva valoración" },
   tienda_novedad: { Icono: Heart, tono: "bg-adobe-50 text-adobe-700", etiqueta: "Novedad de Mis tiendas" },
+  moderacion: { Icono: ShieldAlert, tono: "bg-aviso-50 text-aviso-700", etiqueta: "Aviso de moderación" },
+  reporte_resuelto: { Icono: Flag, tono: "bg-lago-50 text-lago-700", etiqueta: "Tu reporte" },
 };
 
 export const etiquetaTipo = (t: TipoNotificacion) => ICONOS[t]?.etiqueta ?? "Aviso";

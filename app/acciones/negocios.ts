@@ -1,9 +1,10 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { esUuid } from "@/lib/db";
+import { ETIQUETA_CATALOGO } from "@/lib/datos";
 import {
   cambiarActivo,
   cambiarDisponibilidad,
@@ -83,6 +84,7 @@ export async function guardarTiendaAccion(_prev: EstadoForm, form: FormData): Pr
   }
   const nueva = !(await miTienda(s.id));
   await guardarTienda(s.id, datos.data, horarios.datos);
+  updateTag(ETIQUETA_CATALOGO);
   revalidatePath("/negocios", "layout");
   revalidatePath("/tiendas");
   if (nueva) redirect("/negocios/productos/nuevo?aviso=tienda-creada");
@@ -131,6 +133,7 @@ export async function guardarProductoAccion(_prev: EstadoForm, form: FormData): 
     throw e;
   }
   if (!guardado) return { campos, error: "No se pudo guardar el producto." };
+  updateTag(ETIQUETA_CATALOGO);
   revalidatePath("/negocios/productos");
   redirect(`/negocios/productos?aviso=${esUuid(id) ? "actualizado" : "creado"}`);
 }
@@ -139,6 +142,7 @@ export async function cambiarDisponibilidadAccion(id: string, disp: Disponibilid
   const s = await comerciante();
   if (!s || !esUuid(id) || !["disponible", "por_confirmar", "agotado"].includes(disp)) return { ok: false };
   await cambiarDisponibilidad(s.id, id, disp);
+  updateTag(ETIQUETA_CATALOGO);
   revalidatePath("/negocios/productos");
   return { ok: true };
 }
@@ -147,6 +151,7 @@ export async function confirmarVigenciaAccion(id: string) {
   const s = await comerciante();
   if (!s || !esUuid(id)) return { ok: false };
   await confirmarVigencia(s.id, id);
+  updateTag(ETIQUETA_CATALOGO);
   revalidatePath("/negocios/productos");
   return { ok: true };
 }
@@ -160,6 +165,7 @@ export async function cambiarActivoAccion(id: string, activo: boolean): Promise<
     if (esLimite(e)) return { ok: false, error: MENSAJE_LIMITE };
     throw e;
   }
+  updateTag(ETIQUETA_CATALOGO);
   revalidatePath("/negocios/productos");
   return { ok: true };
 }
@@ -168,6 +174,7 @@ export async function eliminarProductoAccion(id: string) {
   const s = await comerciante();
   if (!s || !esUuid(id)) return;
   await eliminarProducto(s.id, id);
+  updateTag(ETIQUETA_CATALOGO);
   revalidatePath("/negocios/productos");
   redirect("/negocios/productos?aviso=eliminado");
 }

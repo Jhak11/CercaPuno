@@ -8,6 +8,8 @@ import { AccionesAutor } from "@/components/solicitud/acciones-autor";
 import { FormularioRespuesta } from "@/components/solicitud/formulario-respuesta";
 import { InsigniaEstadoSolicitud } from "@/components/solicitud/tarjeta-solicitud";
 import { MarcarLeidas } from "@/components/notificaciones/marcar-leidas";
+import { AvisoModeracion } from "@/components/moderacion/aviso-moderacion";
+import { Reportar } from "@/components/moderacion/reportar";
 import { AvisoUrl } from "@/components/ui/aviso-url";
 import { clasesBoton } from "@/components/ui/boton";
 import { IconoCategoria } from "@/components/ui/icono-categoria";
@@ -59,6 +61,10 @@ async function Detalle({ params, searchParams }: Pick<PageProps<"/solicitudes/[i
         />
       )}
 
+      {s.oculto_en && (
+        <AvisoModeracion className="mb-5" titulo="Ocultamos esta solicitud: las tiendas ya no la ven." motivo={s.oculto_motivo} />
+      )}
+
       <article className="grid gap-6 rounded-3xl border border-piedra-200 bg-white p-5 sm:grid-cols-[200px_1fr] sm:p-7">
         <div className="relative grid aspect-square place-items-center overflow-hidden rounded-2xl bg-adobe-50 text-adobe-700">
           {s.foto_url ? (
@@ -84,10 +90,12 @@ async function Detalle({ params, searchParams }: Pick<PageProps<"/solicitudes/[i
               {s.estado === "abierta" && <> · vence el {fechaLarga(s.expira_en).split(",")[0]}</>}
             </li>
           </ul>
-          {esAutor && (
+          {esAutor ? (
             <div className="mt-5">
               <AccionesAutor id={s.id} estado={s.estado} />
             </div>
+          ) : (
+            <Reportar tipo="solicitud" id={s.id} dueno={s.autor} className="-ml-2 mt-3" />
           )}
         </div>
       </article>
@@ -156,6 +164,7 @@ function RespuestasAutor({ respuestas, nombre }: { respuestas: Respuesta[]; nomb
                 tamano="md"
                 className="mt-4"
               />
+              <Reportar tipo="respuesta" id={r.id} className="-ml-2 mt-2" />
             </li>
           ))}
         </ul>
@@ -190,6 +199,9 @@ async function ZonaComerciante({
   return (
     <section aria-labelledby="t-responder" className="mt-8 rounded-3xl border border-lago-100 bg-lago-50/60 p-5 sm:p-7">
       <h2 id="t-responder" className="text-2xl font-semibold">{existente ? "Tu respuesta" : "Responder como " + tienda.nombre}</h2>
+      {existente?.oculto_en && (
+        <AvisoModeracion className="mt-3" titulo="Ocultamos tu respuesta: el comprador ya no la ve." motivo={existente.oculto_motivo} />
+      )}
       <p className="mb-5 mt-1 text-piedra-700">El comprador verá tu mensaje, precio y un botón para escribirte por WhatsApp.</p>
       {abierta ? (
         <FormularioRespuesta solicitudId={solicitudId} existente={existente} productos={productos} />

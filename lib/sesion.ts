@@ -4,7 +4,7 @@ import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { comoUsuario } from "./db";
-import { COOKIE_SESION, DURACION_SESION_S, firmarSesion, verificarSesion, type Sesion } from "./jwt";
+import { COOKIE_SESION, DURACION_SESION_S, firmarSesion, verificarSesion, type Rol, type Sesion } from "./jwt";
 
 /** Lee la sesión actual (una vez por petición). */
 export const obtenerSesion = cache(async (): Promise<Sesion | null> => {
@@ -14,17 +14,30 @@ export const obtenerSesion = cache(async (): Promise<Sesion | null> => {
   return verificarSesion(token);
 });
 
-/** El token puede seguir siendo válido aunque la cuenta ya no exista (p. ej. tras reiniciar la BD). */
-const usuarioExiste = cache(async (id: string) => {
-  const filas = await comoUsuario(id, (tx) => tx`select 1 from perfiles where id = ${id}::uuid`);
-  return filas.length > 0;
+/**
+ * Estado real de la cuenta. El token puede seguir siendo válido aunque la cuenta
+ * ya no exista (p. ej. tras reiniciar la BD), esté suspendida o haya cambiado de rol.
+ */
+const estadoCuenta = cache(async (id: string) => {
+  const [fila] = await comoUsuario(
+    id,
+    (tx) => tx<{ rol: Rol; suspendida: boolean }[]>`
+      select rol, suspendido_en is not null as suspendida from perfiles where id = ${id}::uuid`,
+  );
+  return fila ?? null;
 });
 
-/** Sesión confirmada contra la BD; si la cuenta no existe, limpia la cookie vía /salir. */
+/**
+ * Sesión confirmada contra la BD: si la cuenta no existe o fue suspendida, limpia la
+ * cookie vía /salir. El rol se toma de la BD, así un cambio de rol surte efecto al instante.
+ */
 export async function obtenerSesionVigente(): Promise<Sesion | null> {
   const s = await obtenerSesion();
-  if (s && !(await usuarioExiste(s.id))) redirect("/salir?motivo=sesion-expirada");
-  return s;
+  if (!s) return null;
+  const cuenta = await estadoCuenta(s.id);
+  if (!cuenta) redirect("/salir?motivo=sesion-expirada");
+  if (cuenta.suspendida) redirect("/salir?motivo=cuenta-suspendida");
+  return { ...s, rol: cuenta.rol };
 }
 
 /** Exige sesión; si no hay, envía a /ingresar y vuelve después. */
@@ -38,6 +51,13 @@ export async function exigirSesion(volverA: string): Promise<Sesion> {
 export async function exigirComerciante(volverA: string): Promise<Sesion> {
   const s = await exigirSesion(volverA);
   if (s.rol !== "comerciante") redirect("/cuenta/perfil?aviso=solo-comerciantes");
+  return s;
+}
+
+/** Exige cuenta de administrador (CercaPuno Admin), comprobada contra la BD. */
+export async function exigirAdmin(volverA: string): Promise<Sesion> {
+  const s = await exigirSesion(volverA);
+  if (s.rol !== "administrador") redirect("/cuenta/perfil?aviso=solo-administradores");
   return s;
 }
 
