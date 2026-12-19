@@ -5,6 +5,7 @@ import { Buscador, BuscadorEsqueleto } from "@/components/busqueda/buscador";
 import { Esqueleto } from "@/components/ui/varios";
 import { Campana } from "@/components/notificaciones/campana";
 import { contarNoLeidas, listarNotificaciones } from "@/lib/datos-notificaciones";
+import { CabeceraFija } from "./cabecera-fija";
 import { MenuUsuario } from "./menu-usuario";
 import { NavGlobalEscritorio } from "./nav-global";
 
@@ -38,14 +39,14 @@ async function MenuConSesion() {
 
 export function Encabezado() {
   return (
-    <header className="sticky top-0 z-40 border-b border-piedra-200 bg-piedra-50/95 backdrop-blur">
+    <CabeceraFija>
       <a
         href="#contenido"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-lago-700 focus:px-4 focus:py-2 focus:text-white"
       >
         Saltar al contenido
       </a>
-      <div className="contenedor flex h-16 items-center gap-3 md:gap-5">
+      <div className="contenedor flex h-16 items-center gap-3 transition-[height] duration-300 ease-out group-data-[compacta]/cabecera:h-14 motion-reduce:transition-none md:gap-5">
         <Logo />
         <div className="hidden min-w-0 flex-1 sm:block md:max-w-sm xl:max-w-md">
           <Suspense fallback={<BuscadorEsqueleto />}>
@@ -60,11 +61,11 @@ export function Encabezado() {
         </div>
       </div>
       {/* En móvil el buscador ocupa su propia fila: es la tarea principal */}
-      <div className="contenedor pb-3 sm:hidden">
+      <div className="contenedor pb-3 transition-[padding] duration-300 group-data-[compacta]/cabecera:pb-2 sm:hidden">
         <Suspense fallback={<BuscadorEsqueleto />}>
           <Buscador />
         </Suspense>
       </div>
-    </header>
+    </CabeceraFija>
   );
 }

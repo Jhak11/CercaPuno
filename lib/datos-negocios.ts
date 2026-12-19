@@ -100,6 +100,7 @@ export type MiProducto = {
   descripcion: string | null;
   precio: number | null;
   foto_url: string | null;
+  fotos_extra: string[];
   disponibilidad: Disponibilidad;
   etiquetas: string[];
   activo: boolean;
@@ -116,7 +117,7 @@ export async function misProductos(usuarioId: string, f: { disp?: Disponibilidad
   return comoUsuario(
     usuarioId,
     (tx) => tx<MiProducto[]>`
-      select p.id, p.nombre, p.descripcion, p.precio::float8 as precio, p.foto_url, p.disponibilidad, p.etiquetas, p.activo,
+      select p.id, p.nombre, p.descripcion, p.precio::float8 as precio, p.foto_url, p.fotos_extra, p.disponibilidad, p.etiquetas, p.activo,
              p.categoria_id, c.nombre as categoria, c.icono as categoria_icono, p.actualizado_en,
              p.oculto_en, p.oculto_motivo
       from productos p
@@ -133,7 +134,7 @@ export async function miProducto(usuarioId: string, id: string) {
   const todos = await comoUsuario(
     usuarioId,
     (tx) => tx<MiProducto[]>`
-      select p.id, p.nombre, p.descripcion, p.precio::float8 as precio, p.foto_url, p.disponibilidad, p.etiquetas, p.activo,
+      select p.id, p.nombre, p.descripcion, p.precio::float8 as precio, p.foto_url, p.fotos_extra, p.disponibilidad, p.etiquetas, p.activo,
              p.categoria_id, c.nombre as categoria, c.icono as categoria_icono, p.actualizado_en,
              p.oculto_en, p.oculto_motivo
       from productos p
@@ -144,6 +145,9 @@ export async function miProducto(usuarioId: string, id: string) {
   return todos[0] ?? null;
 }
 
+/** Fotos adicionales por producto (además de la principal). Igual que el check de la BD. */
+export const MAX_FOTOS_EXTRA = 3;
+
 export type DatosProducto = {
   nombre: string;
   categoria_id: number;
@@ -152,6 +156,7 @@ export type DatosProducto = {
   disponibilidad: Disponibilidad;
   etiquetas: string[];
   foto_url?: string | null; // undefined = no cambiar
+  fotos_extra: string[];
 };
 
 export async function guardarProducto(usuarioId: string, tiendaId: string, id: string | null, d: DatosProducto) {
@@ -160,14 +165,15 @@ export async function guardarProducto(usuarioId: string, tiendaId: string, id: s
       const filas = await tx<{ id: string }[]>`
         update productos set nombre = ${d.nombre}, categoria_id = ${d.categoria_id}, precio = ${d.precio},
           descripcion = ${d.descripcion}, disponibilidad = ${d.disponibilidad}, etiquetas = ${d.etiquetas as string[]}::text[],
-          foto_url = case when ${d.foto_url === undefined} then foto_url else ${d.foto_url ?? null} end
+          foto_url = case when ${d.foto_url === undefined} then foto_url else ${d.foto_url ?? null} end,
+          fotos_extra = ${d.fotos_extra}::text[]
         where id = ${id}::uuid returning id`;
       return filas[0]?.id ?? null;
     }
     const [nuevo] = await tx<{ id: string }[]>`
-      insert into productos (tienda_id, categoria_id, nombre, precio, descripcion, disponibilidad, etiquetas, foto_url)
+      insert into productos (tienda_id, categoria_id, nombre, precio, descripcion, disponibilidad, etiquetas, foto_url, fotos_extra)
       values (${tiendaId}::uuid, ${d.categoria_id}, ${d.nombre}, ${d.precio}, ${d.descripcion}, ${d.disponibilidad},
-              ${d.etiquetas as string[]}::text[], ${d.foto_url ?? null})
+              ${d.etiquetas as string[]}::text[], ${d.foto_url ?? null}, ${d.fotos_extra}::text[])
       returning id`;
     return nuevo.id;
   });

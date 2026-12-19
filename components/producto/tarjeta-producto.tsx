@@ -17,14 +17,11 @@ export function TarjetaProducto({ producto: p, ocultarTienda = false }: { produc
         p.disponibilidad === "agotado" && "opacity-80",
       )}
     >
-      {/* Insignia arriba a la izquierda y "Comparar" abajo a la derecha de la foto: nunca se tocan */}
+      {/* Sobre la foto solo la disponibilidad: la foto se ve limpia */}
       <div className="relative">
-        <ImagenProducto src={p.foto_url} alt={p.nombre} icono={p.categoria_icono} className="aspect-[4/3]" />
+        <ImagenProducto src={p.foto_url} alt={p.nombre} icono={p.categoria_icono} zoom className="aspect-[4/3]" />
         <div className="absolute left-2.5 top-2.5 max-w-[calc(100%-1.25rem)]">
           <InsigniaDisponibilidad estado={p.disponibilidad} className="shadow-sm" />
-        </div>
-        <div className="absolute bottom-2 right-2 z-10">
-          <BotonComparar item={{ id: p.id, nombre: p.nombre, foto_url: p.foto_url }} />
         </div>
       </div>
 
@@ -36,9 +33,12 @@ export function TarjetaProducto({ producto: p, ocultarTienda = false }: { produc
             {p.nombre}
           </Link>
         </h3>
-        <p className={cn("text-lg font-bold", p.precio === null ? "text-base text-piedra-700" : "text-piedra-900")}>
-          {formatearPrecio(p.precio)}
-        </p>
+        <div className="flex items-center justify-between gap-2">
+          <p className={cn("font-bold tabular-nums", p.precio === null ? "text-base text-piedra-700" : "text-xl tracking-tight text-piedra-900")}>
+            {formatearPrecio(p.precio)}
+          </p>
+          <BotonComparar variante="icono" item={{ id: p.id, nombre: p.nombre, foto_url: p.foto_url }} />
+        </div>
 
         <div className="mt-auto space-y-1 pt-1 text-sm text-piedra-700">
           {!ocultarTienda && (

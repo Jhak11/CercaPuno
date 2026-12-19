@@ -159,11 +159,17 @@ export function SubirImagen({
   ayuda = "Opcional. JPG, PNG o WEBP.",
   actual,
   error,
+  nombre = "foto",
+  compacta = false,
 }: {
   etiqueta?: string;
   ayuda?: string;
   actual?: string | null;
   error?: string;
+  /** Nombre del campo de archivo; la marca para quitar la foto es `quitar_<nombre>` */
+  nombre?: string;
+  /** Casilla y acciones apiladas, para varias fotos en fila */
+  compacta?: boolean;
 }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -193,8 +199,8 @@ export function SubirImagen({
   return (
     <div>
       <p className="mb-1.5 text-sm font-medium text-piedra-800">{etiqueta}</p>
-      <input type="hidden" name="quitar_foto" value={quitar ? "1" : ""} />
-      <div className="flex items-center gap-4">
+      <input type="hidden" name={`quitar_${nombre}`} value={quitar ? "1" : ""} />
+      <div className={cn("flex gap-4", compacta ? "flex-col items-start gap-2" : "items-center")}>
         <label
           htmlFor={id}
           className={cn(
@@ -217,7 +223,7 @@ export function SubirImagen({
             ref={input}
             id={id}
             type="file"
-            name="foto"
+            name={nombre}
             accept="image/jpeg,image/png,image/webp"
             onChange={alElegir}
             className="sr-only"

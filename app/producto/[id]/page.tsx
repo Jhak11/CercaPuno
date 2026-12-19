@@ -8,7 +8,7 @@ import { BotonComparar } from "@/components/comparador/boton-comparar";
 import { AccionMisTiendas } from "@/components/tienda/accion-mis-tiendas";
 import { EstadoApertura } from "@/components/tienda/estado-apertura";
 import { Estrellas } from "@/components/valoraciones/estrellas";
-import { ImagenProducto } from "@/components/producto/imagen-producto";
+import { GaleriaProducto } from "@/components/producto/galeria-producto";
 import { InsigniaDisponibilidad } from "@/components/producto/insignia-disponibilidad";
 import { MarcaFrescura } from "@/components/producto/marca-frescura";
 import { RejillaProductos, TarjetaProducto } from "@/components/producto/tarjeta-producto";
@@ -52,17 +52,17 @@ async function Ficha({ params }: { params: PageProps<"/producto/[id]">["params"]
         ]}
       />
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-        <ImagenProducto
-          src={p.foto_url}
-          alt={p.nombre}
-          icono={p.categoria_icono}
-          grande
-          prioridad
-          className="aspect-square w-full rounded-3xl border border-piedra-200 sm:aspect-[4/3]"
-        />
+      {/* Escritorio: izquierda galería + características; derecha datos, tienda y mapa (sin huecos) */}
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+        <div className="lg:col-start-1 lg:row-start-1">
+          <GaleriaProducto
+            fotos={[p.foto_url, ...p.fotos_extra].filter((f): f is string => !!f)}
+            alt={p.nombre}
+            icono={p.categoria_icono}
+          />
+        </div>
 
-        <div>
+        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <InsigniaDisponibilidad estado={p.disponibilidad} completa className="text-sm" />
           <h1 className="mt-3 text-3xl font-semibold leading-tight sm:text-4xl">{p.nombre}</h1>
           <p className="mt-3 text-3xl font-bold text-piedra-900">{formatearPrecio(p.precio)}</p>
@@ -85,11 +85,23 @@ async function Ficha({ params }: { params: PageProps<"/producto/[id]">["params"]
           <BotonComparar item={{ id: p.id, nombre: p.nombre, foto_url: p.foto_url }} variante="ficha" className="mt-3 w-full sm:w-auto" />
 
           <TarjetaTiendaFicha p={p} />
-        </div>
-      </div>
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-        <section aria-labelledby="t-caracteristicas">
+          <section aria-labelledby="t-ubicacion" className="mt-8">
+            <h2 id="t-ubicacion" className="mb-3 text-2xl font-semibold">
+              Ubicación de la tienda
+            </h2>
+            <MapaTienda
+              lat={p.tienda_lat}
+              lng={p.tienda_lng}
+              nombre={p.tienda}
+              direccion={p.tienda_direccion}
+              referencia={p.tienda_referencia}
+              zona={p.zona}
+            />
+          </section>
+        </div>
+
+        <section aria-labelledby="t-caracteristicas" className="lg:col-start-1 lg:row-start-2">
           <h2 id="t-caracteristicas" className="text-2xl font-semibold">
             Características
           </h2>
@@ -109,19 +121,6 @@ async function Ficha({ params }: { params: PageProps<"/producto/[id]">["params"]
             </ul>
           )}
           <Reportar tipo="producto" id={p.id} className="-ml-2 mt-4" />
-        </section>
-        <section aria-labelledby="t-ubicacion">
-          <h2 id="t-ubicacion" className="mb-3 text-2xl font-semibold">
-            Ubicación de la tienda
-          </h2>
-          <MapaTienda
-            lat={p.tienda_lat}
-            lng={p.tienda_lng}
-            nombre={p.tienda}
-            direccion={p.tienda_direccion}
-            referencia={p.tienda_referencia}
-            zona={p.zona}
-          />
         </section>
       </div>
 

@@ -7,7 +7,7 @@ import { clasesBoton } from "@/components/ui/boton";
 import { cn } from "@/lib/utils";
 
 /** Agrega o quita un producto del comparador. */
-export function BotonComparar({ item, variante = "tarjeta", className }: { item: ItemComparar; variante?: "tarjeta" | "ficha"; className?: string }) {
+export function BotonComparar({ item, variante = "tarjeta", className }: { item: ItemComparar; variante?: "tarjeta" | "ficha" | "icono"; className?: string }) {
   const items = useComparador();
   const activo = items.some((i) => i.id === item.id);
 
@@ -24,6 +24,26 @@ export function BotonComparar({ item, variante = "tarjeta", className }: { item:
       <button type="button" aria-pressed={activo} onClick={alternar} className={clasesBoton(activo ? "primario" : "secundario", "lg", className)}>
         {activo ? <Check /> : <Scale />}
         {activo ? "En comparación" : "Comparar"}
+      </button>
+    );
+  }
+
+  if (variante === "icono") {
+    // Discreto, junto al precio: no tapa la foto ni compite con el clic de la tarjeta
+    return (
+      <button
+        type="button"
+        aria-pressed={activo}
+        aria-label={activo ? `Quitar ${item.nombre} del comparador` : `Comparar ${item.nombre}`}
+        title={activo ? "En comparación" : "Comparar"}
+        onClick={alternar}
+        className={cn(
+          "relative z-10 grid size-9 shrink-0 place-items-center rounded-full border transition",
+          activo ? "border-lago-700 bg-lago-700 text-white" : "border-piedra-200 bg-white text-piedra-600 hover:border-lago-400 hover:text-lago-800",
+          className,
+        )}
+      >
+        {activo ? <Check aria-hidden className="size-4" /> : <Scale aria-hidden className="size-4" />}
       </button>
     );
   }

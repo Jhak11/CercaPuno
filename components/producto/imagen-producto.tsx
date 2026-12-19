@@ -10,6 +10,7 @@ export function ImagenProducto({
   className,
   grande = false,
   prioridad = false,
+  zoom = false,
 }: {
   src: string | null;
   alt: string;
@@ -17,6 +18,8 @@ export function ImagenProducto({
   className?: string;
   grande?: boolean;
   prioridad?: boolean;
+  /** Acerca la foto al pasar el cursor sobre la tarjeta (`group`) */
+  zoom?: boolean;
 }) {
   if (src) {
     return (
@@ -28,7 +31,7 @@ export function ImagenProducto({
           priority={prioridad}
           unoptimized={src.startsWith("/api/imagenes/")}
           sizes={grande ? "(min-width: 1024px) 560px, 100vw" : "(min-width: 1024px) 280px, 50vw"}
-          className="object-cover"
+          className={cn("object-cover", zoom && "transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100")}
         />
       </div>
     );

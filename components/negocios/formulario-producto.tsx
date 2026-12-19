@@ -78,6 +78,22 @@ export function FormularioProducto({ producto, categorias, rubroId }: { producto
         error={estado.errores?.etiquetas}
       />
       <SubirImagen etiqueta="Foto del producto" ayuda="Recomendada: los productos con foto reciben más consultas." actual={producto?.foto_url} error={estado.errores?.foto} />
+      <fieldset>
+        <legend className="text-sm font-medium text-piedra-800">Más fotos (opcional)</legend>
+        <p className="mb-3 text-sm text-piedra-600">Hasta 3 vistas más: otro ángulo, la etiqueta o el empaque. Se muestran en la galería de la ficha.</p>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <SubirImagen
+              key={i}
+              nombre={`foto_extra_${i}`}
+              etiqueta={`Foto ${i + 2}`}
+              ayuda="Opcional."
+              actual={producto?.fotos_extra[i] ?? null}
+              compacta
+            />
+          ))}
+        </div>
+      </fieldset>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-piedra-200 pt-5">
         <Boton type="submit" tamano="lg" disabled={pendiente}>

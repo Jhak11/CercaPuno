@@ -12,7 +12,9 @@ import {
   eliminarProducto,
   guardarProducto,
   guardarTienda,
+  miProducto,
   miTienda,
+  MAX_FOTOS_EXTRA,
 } from "@/lib/datos-negocios";
 import { ErrorImagen, guardarImagen } from "@/lib/imagenes";
 import { camposDe, disponibilidad, erroresDe, idOpcional, precioOpcional, textoOpcional, type EstadoForm } from "@/lib/formularios";
@@ -112,21 +114,31 @@ export async function guardarProductoAccion(_prev: EstadoForm, form: FormData): 
   const datos = esquemaProducto.safeParse(campos);
   if (!datos.success) return { campos, errores: erroresDe(datos.error) };
 
+  const id = String(form.get("id") ?? "");
+  const anteriores = esUuid(id) ? ((await miProducto(s.id, id))?.fotos_extra ?? []) : [];
+
   let foto_url: string | null | undefined;
+  const fotos_extra: string[] = [];
   try {
     foto_url = (await guardarImagen(form.get("foto"), "productos")) ?? (form.get("quitar_foto") === "1" ? null : undefined);
+    // Galería: cada casilla conserva su foto, la reemplaza o la quita
+    for (let i = 0; i < MAX_FOTOS_EXTRA; i++) {
+      const nueva = await guardarImagen(form.get(`foto_extra_${i}`), "productos");
+      const url = nueva ?? (form.get(`quitar_foto_extra_${i}`) === "1" ? null : (anteriores[i] ?? null));
+      if (url) fotos_extra.push(url);
+    }
   } catch (e) {
     if (e instanceof ErrorImagen) return { campos, errores: { foto: e.message } };
     throw e;
   }
 
-  const id = String(form.get("id") ?? "");
   let guardado;
   try {
     guardado = await guardarProducto(s.id, tienda.id, esUuid(id) ? id : null, {
       ...datos.data,
       categoria_id: datos.data.categoria_id!,
       foto_url,
+      fotos_extra,
     });
   } catch (e) {
     if (esLimite(e)) return { campos, error: MENSAJE_LIMITE };

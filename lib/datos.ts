@@ -38,6 +38,8 @@ export type ProductoResumen = {
 
 export type ProductoDetalle = ProductoResumen & {
   descripcion: string | null;
+  /** Fotos adicionales de la galería (la principal es foto_url) */
+  fotos_extra: string[];
   etiquetas: string[];
   categoria_slug: string;
   categoria_padre_id: number | null;
@@ -297,7 +299,7 @@ export async function obtenerProducto(id: string): Promise<ProductoDetalle | nul
   const [fila] = await comoAnon(
     (tx) => tx<ProductoDetalle[]>`
       select p.id, p.nombre, p.descripcion, p.precio::float8 as precio, p.foto_url, p.disponibilidad,
-             p.actualizado_en, p.etiquetas,
+             p.actualizado_en, p.etiquetas, p.fotos_extra,
              c.id as categoria_id, c.nombre as categoria, c.slug as categoria_slug, c.icono as categoria_icono,
              c.padre_id as categoria_padre_id, cp.nombre as categoria_padre,
              t.id as tienda_id, t.nombre as tienda, t.slug as tienda_slug, t.whatsapp as tienda_whatsapp,
