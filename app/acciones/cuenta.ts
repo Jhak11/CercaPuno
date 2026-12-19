@@ -39,5 +39,7 @@ export async function guardarPerfil(_prev: EstadoFormulario, form: FormData): Pr
   await actualizarPerfil(sesion.id, { nombre: datos.data.nombre, telefono: datos.data.telefono || null });
   await iniciarSesion({ ...sesion, nombre: datos.data.nombre });
   revalidatePath("/cuenta/perfil");
+  revalidatePath("/negocios/perfil");
+  revalidatePath("/admin/perfil");
   return { ok: true, campos };
 }

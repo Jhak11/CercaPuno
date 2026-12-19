@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useTransition } from "react";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { Bookmark, ChevronDown, Heart, LogOut, Megaphone, ShieldCheck, Store, UserRound } from "lucide-react";
-import { salir } from "@/app/acciones/auth";
+import { cambiarModoAccion, salir } from "@/app/acciones/auth";
 import { clasesBoton } from "@/components/ui/boton";
 import type { Sesion } from "@/lib/jwt";
 import { ROLES } from "@/lib/taxonomia";
@@ -51,19 +51,15 @@ export function MenuUsuario({ sesion }: { sesion: Sesion | null }) {
             <p className="text-sm text-piedra-600">{ROLES[sesion.rol]}</p>
           </div>
           <Menu.Separator className="my-1 h-px bg-piedra-200" />
-          {sesion.rol === "administrador" && (
-            <Menu.Item asChild>
-              <Link href="/admin" className={item}>
-                <ShieldCheck /> CercaPuno Admin
-              </Link>
-            </Menu.Item>
-          )}
-          {sesion.rol === "comerciante" && (
-            <Menu.Item asChild>
-              <Link href="/negocios" className={item}>
-                <Store /> CercaPuno Negocios
-              </Link>
-            </Menu.Item>
+          {/* Un rol con panel está aquí en modo comprador: la vuelta a su entorno va primero */}
+          {(sesion.rol === "administrador" || sesion.rol === "comerciante") && (
+            <>
+              <Menu.Item className={`${item} font-semibold text-lago-800`} disabled={saliendo} onSelect={() => iniciar(() => cambiarModoAccion("panel"))}>
+                {sesion.rol === "administrador" ? <ShieldCheck /> : <Store />}
+                Volver a CercaPuno {sesion.rol === "administrador" ? "Admin" : "Negocios"}
+              </Menu.Item>
+              <Menu.Separator className="my-1 h-px bg-piedra-200" />
+            </>
           )}
           <Menu.Item asChild>
             <Link href="/cuenta/guardados" className={item}>

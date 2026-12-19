@@ -48,7 +48,7 @@ async function Lista() {
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <InsigniaEstadoSolicitud estado={r.solicitud_estado} />
-                <Link href={`/pedidos/${r.solicitud_id}`} className="font-semibold hover:text-lago-700 hover:underline">
+                <Link href={`/negocios/pedidos/${r.solicitud_id}`} className="font-semibold hover:text-lago-700 hover:underline">
                   {r.solicitud}
                 </Link>
               </div>

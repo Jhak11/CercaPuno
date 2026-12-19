@@ -11,7 +11,16 @@ import { cn } from "@/lib/utils";
 import { IconoNotificacion } from "./icono-notificacion";
 
 /** Campana del encabezado: no leídas + últimas notificaciones. */
-export function Campana({ noLeidas, recientes }: { noLeidas: number; recientes: Notificacion[] }) {
+export function Campana({
+  noLeidas,
+  recientes,
+  verTodas = "/cuenta/notificaciones",
+}: {
+  noLeidas: number;
+  recientes: Notificacion[];
+  /** Página de avisos del entorno actual (sitio o panel). */
+  verTodas?: string;
+}) {
   const [pendiente, iniciar] = useTransition();
   const etiqueta = noLeidas > 0 ? `Notificaciones, ${noLeidas} sin leer` : "Notificaciones";
 
@@ -81,7 +90,7 @@ export function Campana({ noLeidas, recientes }: { noLeidas: number; recientes: 
 
           <div className="border-t border-piedra-200 p-1.5">
             <Menu.Item asChild>
-              <Link href="/cuenta/notificaciones" className="block rounded-lg px-3 py-2.5 text-center text-sm font-medium text-lago-700 outline-none data-[highlighted]:bg-lago-50">
+              <Link href={verTodas} className="block rounded-lg px-3 py-2.5 text-center text-sm font-medium text-lago-700 outline-none data-[highlighted]:bg-lago-50">
                 Ver todas las notificaciones
               </Link>
             </Menu.Item>

@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { comoUsuario } from "./db";
 import { COOKIE_SESION, DURACION_SESION_S, firmarSesion, verificarSesion, type Rol, type Sesion } from "./jwt";
+import { COOKIE_MODO } from "./modo";
 
 /** Lee la sesión actual (una vez por petición). */
 export const obtenerSesion = cache(async (): Promise<Sesion | null> => {
@@ -62,7 +63,9 @@ export async function exigirAdmin(volverA: string): Promise<Sesion> {
 }
 
 export async function iniciarSesion(s: Sesion) {
-  (await cookies()).set(COOKIE_SESION, await firmarSesion(s), {
+  const c = await cookies();
+  c.delete(COOKIE_MODO); // cada ingreso empieza en el entorno propio del rol
+  c.set(COOKIE_SESION, await firmarSesion(s), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
@@ -72,5 +75,7 @@ export async function iniciarSesion(s: Sesion) {
 }
 
 export async function cerrarSesion() {
-  (await cookies()).delete(COOKIE_SESION);
+  const c = await cookies();
+  c.delete(COOKIE_SESION);
+  c.delete(COOKIE_MODO);
 }

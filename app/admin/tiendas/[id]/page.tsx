@@ -10,6 +10,7 @@ import { Esqueleto, MigasDePan } from "@/components/ui/varios";
 import { obtenerTiendaAdmin, productosDeTiendaAdmin } from "@/lib/datos-admin";
 import { exigirAdmin } from "@/lib/sesion";
 import { estaDesactualizado } from "@/lib/utils";
+import { urlPrevia } from "@/lib/modo";
 
 export const metadata: Metadata = { title: "Comercio · CercaPuno Admin" };
 
@@ -44,7 +45,7 @@ async function Detalle({ params }: { params: PageProps<"/admin/tiendas/[id]">["p
               <Link href={`/admin/usuarios/${t.propietario}`} className="text-lago-700 hover:underline">{t.dueno}</Link>
             </p>
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-              <Link href={`/comercios/${t.slug}`} className="inline-flex items-center gap-1 font-medium text-lago-700 hover:underline">
+              <Link href={urlPrevia(`/comercios/${t.slug}`)} target="_blank" className="inline-flex items-center gap-1 font-medium text-lago-700 hover:underline">
                 <ExternalLink aria-hidden className="size-4" /> Ver en el sitio
               </Link>
               {t.reportes_pendientes > 0 && (
@@ -88,7 +89,7 @@ async function Detalle({ params }: { params: PageProps<"/admin/tiendas/[id]">["p
           {productos.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div className="min-w-0">
-                <Link href={`/producto/${p.id}`} className="font-medium hover:underline">{p.nombre}</Link>
+                <Link href={urlPrevia(`/producto/${p.id}`)} target="_blank" className="font-medium hover:underline">{p.nombre}</Link>
                 <p className="flex flex-wrap items-center gap-2 text-sm text-piedra-600">
                   {p.oculto_en ? <InsigniaEstado estado="oculto" /> : !p.activo ? <span>Oculto por el comercio</span> : null}
                   <span className={estaDesactualizado(p.actualizado_en) ? "font-medium text-aviso-700" : undefined}>

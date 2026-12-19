@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ExternalLink, Mail, Phone, ScrollText, ShieldAlert, Store } from "lucide-react";
+import { Mail, Phone, ScrollText, ShieldAlert, Store } from "lucide-react";
 import { BotonSuspenderUsuario, SelectorRol } from "@/components/admin/acciones";
 import { InsigniaEstado } from "@/components/admin/varios";
 import { Tiempo } from "@/components/ui/tiempo";
@@ -107,8 +107,8 @@ async function Detalle({ params }: { params: PageProps<"/admin/usuarios/[id]">["
           <ul className="divide-y divide-piedra-200 rounded-tarjeta border border-piedra-200 bg-white">
             {solicitudes.map((x) => (
               <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 p-4">
-                <Link href={`/pedidos/${x.id}`} className="inline-flex items-center gap-1 font-medium hover:underline">
-                  {x.nombre} <ExternalLink aria-hidden className="size-3.5 text-piedra-500" />
+                <Link href={`/admin/reportes/solicitud/${x.id}`} className="inline-flex items-center gap-1 font-medium hover:underline">
+                  {x.nombre}
                 </Link>
                 <span className="flex items-center gap-2 text-sm text-piedra-600">
                   {x.oculto_en && <InsigniaEstado estado="oculto" />} <Tiempo fecha={x.creado_en} />

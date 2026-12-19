@@ -11,6 +11,7 @@ import { obtenerObjetivo } from "@/lib/datos-admin";
 import { exigirAdmin } from "@/lib/sesion";
 import { ESTADOS_REPORTE, MOTIVOS_REPORTE, TIPOS_OBJETIVO, type TipoObjetivo } from "@/lib/taxonomia";
 import { cn } from "@/lib/utils";
+import { urlPrevia } from "@/lib/modo";
 
 export const metadata: Metadata = { title: "Revisar reporte · CercaPuno Admin" };
 
@@ -73,8 +74,8 @@ async function Revisar({ params }: { params: PageProps<"/admin/reportes/[tipo]/[
             )}
             <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
               {o.enlace_publico && (
-                <Link href={o.enlace_publico} className="inline-flex items-center gap-1 font-medium text-lago-700 hover:underline">
-                  <ExternalLink aria-hidden className="size-4" /> Ver en el sitio
+                <Link href={urlPrevia(o.enlace_publico)} target="_blank" className="inline-flex items-center gap-1 font-medium text-lago-700 hover:underline">
+                  <ExternalLink aria-hidden className="size-4" /> Vista previa en el sitio
                 </Link>
               )}
               <Link href={`/admin/bitacora?objetivo=${o.id}`} className="inline-flex items-center gap-1 font-medium text-lago-700 hover:underline">

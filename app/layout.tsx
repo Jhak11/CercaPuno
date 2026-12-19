@@ -1,12 +1,6 @@
-import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import { Toaster } from "sonner";
-import { Encabezado } from "@/components/navegacion/encabezado";
-import { BarraInferior } from "@/components/navegacion/nav-global";
-import { BandejaComparador } from "@/components/comparador/bandeja-comparador";
-import { SugerenciaValoracion } from "@/components/valoraciones/sugerencia-valoracion";
-import { PiePagina } from "@/components/navegacion/pie-pagina";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -29,16 +23,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es-PE" className={`${inter.variable} ${fraunces.variable} h-full`}>
       <body className="flex min-h-full flex-col">
-        <Encabezado />
-        <main id="contenido" className="flex-1 pb-20 md:pb-0">
-          {children}
-        </main>
-        <PiePagina />
-        <BarraInferior />
-        <Suspense fallback={null}>
-          <BandejaComparador />
-          <SugerenciaValoracion />
-        </Suspense>
+        {/* Cada entorno pone su carcasa: (sitio) para compradores, negocios/ y admin/ para los paneles */}
+        {children}
         <Toaster
           position="top-center"
           toastOptions={{

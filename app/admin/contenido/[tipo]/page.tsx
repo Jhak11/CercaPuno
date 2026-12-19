@@ -10,6 +10,7 @@ import { Tiempo } from "@/components/ui/tiempo";
 import { Esqueleto, EstadoVacio } from "@/components/ui/varios";
 import { listarProductosAdmin, listarRespuestasAdmin, listarSolicitudesAdmin } from "@/lib/datos-admin";
 import { exigirAdmin } from "@/lib/sesion";
+import { urlPrevia } from "@/lib/modo";
 
 export const metadata: Metadata = { title: "Contenido · CercaPuno Admin" };
 
@@ -55,8 +56,16 @@ async function Lista({ params, searchParams }: PageProps<"/admin/contenido/[tipo
             <li key={c.id} className="flex flex-wrap items-center gap-3 p-4 sm:flex-nowrap">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Link href={c.enlace_publico} className="inline-flex items-center gap-1 font-semibold hover:underline">
-                    {c.nombre} <ExternalLink aria-hidden className="size-3.5 text-piedra-500" />
+                  <Link href={`/admin/reportes/${conf.tipo}/${c.id}`} className="font-semibold hover:underline">
+                    {c.nombre}
+                  </Link>
+                  <Link
+                    href={urlPrevia(c.enlace_publico)}
+                    target="_blank"
+                    aria-label={`Vista previa de ${c.nombre} en el sitio`}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-lago-700 hover:underline"
+                  >
+                    Vista previa <ExternalLink aria-hidden className="size-3.5" />
                   </Link>
                   {c.oculto_en && <InsigniaEstado estado="oculto" />}
                   <InsigniaReportes n={c.reportes_pendientes} />

@@ -1,28 +1,27 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { Info, ShieldCheck, Store } from "lucide-react";
 import { ROLES } from "@/lib/taxonomia";
 import { salir } from "@/app/acciones/auth";
 import { Boton, clasesBoton } from "@/components/ui/boton";
-import { Esqueleto } from "@/components/ui/varios";
 import { obtenerPerfil } from "@/lib/datos";
 import { exigirSesion } from "@/lib/sesion";
 import { fechaLarga } from "@/lib/utils";
 import { FormularioPerfil } from "./formulario-perfil";
 
-export const metadata: Metadata = { title: "Mi perfil" };
-
-export default function PaginaPerfil({ searchParams }: PageProps<"/cuenta/perfil">) {
-  return (
-    <Suspense fallback={<Esqueleto className="h-80 max-w-xl" />}>
-      <Perfil searchParams={searchParams} />
-    </Suspense>
-  );
-}
-
-async function Perfil({ searchParams }: { searchParams: PageProps<"/cuenta/perfil">["searchParams"] }) {
-  const [sesion, sp] = await Promise.all([exigirSesion("/cuenta/perfil"), searchParams]);
+/**
+ * Datos de la cuenta, compartidos por el sitio (/cuenta/perfil) y los paneles (/negocios/perfil, /admin/perfil).
+ * En un panel no se ofrece "Ir a…": ya se está en el entorno del rol.
+ */
+export async function PerfilCuenta({
+  searchParams,
+  volverA,
+  enPanel = false,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  volverA: string;
+  enPanel?: boolean;
+}) {
+  const [sesion, sp] = await Promise.all([exigirSesion(volverA), searchParams]);
   const perfil = await obtenerPerfil(sesion.id);
   if (!perfil) return null;
 
@@ -48,7 +47,7 @@ async function Perfil({ searchParams }: { searchParams: PageProps<"/cuenta/perfi
         <FormularioPerfil nombre={perfil.nombre} telefono={perfil.telefono ?? ""} />
       </section>
 
-      {perfil.rol === "comerciante" && (
+      {!enPanel && perfil.rol === "comerciante" && (
         <section className="flex flex-wrap items-center justify-between gap-4 rounded-tarjeta border border-piedra-200 bg-white p-6">
           <div>
             <h2 className="text-xl font-semibold">Tu comercio</h2>
@@ -60,7 +59,7 @@ async function Perfil({ searchParams }: { searchParams: PageProps<"/cuenta/perfi
         </section>
       )}
 
-      {perfil.rol === "administrador" && (
+      {!enPanel && perfil.rol === "administrador" && (
         <section className="flex flex-wrap items-center justify-between gap-4 rounded-tarjeta border border-piedra-200 bg-white p-6">
           <div>
             <h2 className="text-xl font-semibold">Administración</h2>

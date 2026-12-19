@@ -122,6 +122,7 @@ export async function responderSolicitudAccion(_prev: EstadoForm, form: FormData
     throw e;
   }
   revalidatePath(`/pedidos/${solicitudId}`);
+  revalidatePath(`/negocios/pedidos/${solicitudId}`);
   revalidatePath("/negocios/respuestas");
   return { ok: true, campos };
 }
@@ -131,6 +132,7 @@ export async function eliminarRespuestaAccion(respuestaId: string, solicitudId: 
   if (!sesion || !esUuid(respuestaId)) return;
   await eliminarRespuesta(sesion.id, respuestaId);
   revalidatePath(`/pedidos/${solicitudId}`);
+  revalidatePath(`/negocios/pedidos/${solicitudId}`);
   revalidatePath("/negocios/respuestas");
   refresh();
 }

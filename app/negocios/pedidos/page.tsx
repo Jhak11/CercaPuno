@@ -71,7 +71,7 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/negocios/pedi
         </EstadoVacio>
       ) : (
         <div className="mt-3 grid gap-3 xl:grid-cols-2">
-          {solicitudes.map((s) => <TarjetaSolicitud key={s.id} solicitud={s} respondida={s.respondida} />)}
+          {solicitudes.map((s) => <TarjetaSolicitud key={s.id} solicitud={s} respondida={s.respondida} href={`/negocios/pedidos/${s.id}`} />)}
         </div>
       )}
     </>

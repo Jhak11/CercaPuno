@@ -97,7 +97,7 @@ async function Resumen() {
             <ul className="divide-y divide-piedra-200 rounded-tarjeta border border-piedra-200 bg-white">
               {sinRespuesta.map((x) => (
                 <li key={x.id}>
-                  <Link href={`/pedidos/${x.id}`} className="flex items-center gap-3 p-4 hover:bg-piedra-50">
+                  <Link href={`/admin/reportes/solicitud/${x.id}`} className="flex items-center gap-3 p-4 hover:bg-piedra-50">
                     <Megaphone aria-hidden className="size-4.5 shrink-0 text-adobe-600" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{x.nombre}</span>

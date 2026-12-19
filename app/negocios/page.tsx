@@ -13,6 +13,7 @@ import { seguidoresDeMiTienda } from "@/lib/datos-tiendas-favoritas";
 import { listarSolicitudesAbiertas } from "@/lib/datos-solicitudes";
 import { exigirComerciante } from "@/lib/sesion";
 import { cn } from "@/lib/utils";
+import { urlPrevia } from "@/lib/modo";
 
 export const metadata: Metadata = { title: "CercaPuno Negocios" };
 
@@ -55,7 +56,7 @@ async function Resumen() {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-semibold">{tienda.nombre}</h1>
-          <Link href={`/comercios/${tienda.slug}`} className="text-sm font-medium text-lago-700 hover:underline">Ver mi perfil público</Link>
+          <Link href={urlPrevia(`/comercios/${tienda.slug}`)} target="_blank" className="text-sm font-medium text-lago-700 hover:underline">Ver mi perfil público</Link>
         </div>
         <Link href="/negocios/productos/nuevo" className={clasesBoton("primario")}>
           <Plus /> Publicar producto

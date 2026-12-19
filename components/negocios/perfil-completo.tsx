@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CircleCheck, Circle, ExternalLink } from "lucide-react";
 import type { MiTienda } from "@/lib/datos-negocios";
 import { cn } from "@/lib/utils";
+import { urlPrevia } from "@/lib/modo";
 
 const MIN_FOTOS = 5;
 
@@ -29,7 +30,7 @@ export function PerfilCompleto({ tienda, className }: { tienda: MiTienda; classN
         <h2 id="perfil-completo" className="font-sans text-base font-semibold">
           {completo ? "¡Tu perfil está completo!" : `Tu perfil está al ${pct} %`}
         </h2>
-        <Link href={`/comercios/${tienda.slug}`} target="_blank" className="inline-flex items-center gap-1.5 text-sm font-medium text-lago-700 hover:underline">
+        <Link href={urlPrevia(`/comercios/${tienda.slug}`)} target="_blank" className="inline-flex items-center gap-1.5 text-sm font-medium text-lago-700 hover:underline">
           Ver mi perfil público <ExternalLink aria-hidden className="size-3.5" />
           <span className="sr-only">(se abre en otra pestaña)</span>
         </Link>

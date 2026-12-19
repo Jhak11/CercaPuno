@@ -1,0 +1,82 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import { ShieldCheck, Store } from "lucide-react";
+import { Campana } from "@/components/notificaciones/campana";
+import { Esqueleto } from "@/components/ui/varios";
+import { contarNoLeidas, listarNotificaciones } from "@/lib/datos-notificaciones";
+import { miTienda } from "@/lib/datos-negocios";
+import { enlaceEnPanel } from "@/lib/modo";
+import { obtenerSesionVigente } from "@/lib/sesion";
+import { cn } from "@/lib/utils";
+import { MenuPanel } from "./menu-panel";
+
+type Entorno = "negocios" | "admin";
+
+const ENTORNOS = {
+  negocios: { base: "/negocios", nombre: "Negocios", Icono: Store, tono: "bg-adobe-50 text-adobe-800 ring-adobe-100", barra: "bg-adobe-600" },
+  admin: { base: "/admin", nombre: "Admin", Icono: ShieldCheck, tono: "bg-lago-50 text-lago-800 ring-lago-100", barra: "bg-lago-700" },
+} as const;
+
+function Marca({ entorno }: { entorno: Entorno }) {
+  const e = ENTORNOS[entorno];
+  return (
+    <Link href={e.base} className="flex shrink-0 items-center gap-2.5 rounded-lg" aria-label={`CercaPuno ${e.nombre}, ir al inicio del panel`}>
+      <svg viewBox="0 0 32 32" className="size-8" aria-hidden>
+        <rect width="32" height="32" rx="9" fill="#1a5267" />
+        <path d="M16 6.5c-4.4 0-8 3.4-8 7.7 0 5.6 8 11.3 8 11.3s8-5.7 8-11.3c0-4.3-3.6-7.7-8-7.7Z" fill="#faf7f2" />
+        <path d="M10.5 15.5c1.6-1.2 3.2-1.2 4.8 0s3.2 1.2 4.8 0" stroke="#b5461f" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+      </svg>
+      <span className="font-display text-xl font-semibold tracking-tight text-piedra-900">
+        Cerca<span className="text-adobe-600">Puno</span>
+      </span>
+      <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset", e.tono)}>
+        <e.Icono aria-hidden className="size-3.5" /> {e.nombre}
+      </span>
+    </Link>
+  );
+}
+
+async function Cuenta({ entorno }: { entorno: Entorno }) {
+  const sesion = await obtenerSesionVigente();
+  if (!sesion) return null;
+  const [conteo, recientes, tienda] = await Promise.all([
+    contarNoLeidas(sesion.id),
+    listarNotificaciones(sesion.id, { limite: 8 }),
+    entorno === "negocios" ? miTienda(sesion.id) : null,
+  ]);
+  return (
+    <div className="flex items-center gap-1">
+      {tienda && <span className="mr-2 hidden max-w-56 truncate text-sm font-medium text-piedra-700 md:block">{tienda.nombre}</span>}
+      <Campana
+        noLeidas={conteo.total}
+        recientes={recientes.map((n) => ({ ...n, enlace: enlaceEnPanel(n.enlace, sesion.rol) }))}
+        verTodas={`${ENTORNOS[entorno].base}/avisos`}
+      />
+      <MenuPanel nombre={sesion.nombre} base={ENTORNOS[entorno].base} />
+    </div>
+  );
+}
+
+/**
+ * Cabecera de un panel de trabajo: sin buscador ni navegación de compradores.
+ * El color del chip y la franja superior indican en qué entorno se está.
+ */
+export function EncabezadoPanel({ entorno }: { entorno: Entorno }) {
+  return (
+    <header className="sticky top-0 z-40 border-b border-piedra-200 bg-white/95 backdrop-blur">
+      <div aria-hidden className={cn("h-1", ENTORNOS[entorno].barra)} />
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-lago-700 focus:px-4 focus:py-2 focus:text-white"
+      >
+        Saltar al contenido
+      </a>
+      <div className="contenedor flex h-15 items-center justify-between gap-3">
+        <Marca entorno={entorno} />
+        <Suspense fallback={<Esqueleto className="h-9 w-28" />}>
+          <Cuenta entorno={entorno} />
+        </Suspense>
+      </div>
+    </header>
+  );
+}

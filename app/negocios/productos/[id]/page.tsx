@@ -8,6 +8,7 @@ import { AvisoModeracion } from "@/components/moderacion/aviso-moderacion";
 import { obtenerCategorias } from "@/lib/datos";
 import { miProducto, miTienda } from "@/lib/datos-negocios";
 import { exigirComerciante } from "@/lib/sesion";
+import { urlPrevia } from "@/lib/modo";
 
 export const metadata: Metadata = { title: "Editar producto" };
 
@@ -30,7 +31,7 @@ async function Contenido({ params }: { params: PageProps<"/negocios/productos/[i
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-3xl font-semibold">Editar producto</h1>
         {producto.activo && !producto.oculto_en && (
-          <Link href={`/producto/${producto.id}`} className="text-sm font-medium text-lago-700 hover:underline">Ver como comprador</Link>
+          <Link href={urlPrevia(`/producto/${producto.id}`)} target="_blank" className="text-sm font-medium text-lago-700 hover:underline">Ver como comprador</Link>
         )}
       </div>
       {producto.oculto_en && (

@@ -20,10 +20,13 @@ export function TarjetaSolicitud({
   solicitud: s,
   mostrarEstado = false,
   respondida = false,
+  href,
 }: {
   solicitud: SolicitudResumen;
   mostrarEstado?: boolean;
   respondida?: boolean;
+  /** Destino de la tarjeta; por defecto el pedido público. */
+  href?: string;
 }) {
   return (
     <article className="group relative flex gap-4 rounded-tarjeta border border-piedra-200 bg-white p-4 shadow-tarjeta transition hover:border-piedra-300 hover:shadow-elevada focus-within:ring-2 focus-within:ring-lago-600">
@@ -61,7 +64,7 @@ export function TarjetaSolicitud({
           {s.categoria && <span className="text-xs font-medium uppercase tracking-wide text-piedra-600">{s.categoria}</span>}
         </div>
         <h3 className="mt-1 font-sans text-base font-semibold leading-snug">
-          <Link href={`/pedidos/${s.id}`} className="outline-none after:absolute after:inset-0 group-hover:text-lago-700">
+          <Link href={href ?? `/pedidos/${s.id}`} className="outline-none after:absolute after:inset-0 group-hover:text-lago-700">
             {s.nombre}
           </Link>
         </h3>
