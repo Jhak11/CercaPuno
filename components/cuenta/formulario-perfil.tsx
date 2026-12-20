@@ -7,7 +7,16 @@ import { guardarPerfil } from "@/app/acciones/cuenta";
 import { Boton } from "@/components/ui/boton";
 import { Campo } from "@/components/ui/campo";
 
-export function FormularioPerfil({ nombre, telefono }: { nombre: string; telefono: string }) {
+/** `otroPerfil`: si la cuenta tiene dos perfiles, al guardar se recuerda que los datos son compartidos. */
+export function FormularioPerfil({
+  nombre,
+  telefono,
+  otroPerfil,
+}: {
+  nombre: string;
+  telefono: string;
+  otroPerfil?: string;
+}) {
   const [estado, accion, pendiente] = useActionState(guardarPerfil, {});
   return (
     <form action={accion} className="mt-5 grid gap-4 sm:grid-cols-2" noValidate>
@@ -38,7 +47,7 @@ export function FormularioPerfil({ nombre, telefono }: { nombre: string; telefon
         <p aria-live="polite" className="flex items-center gap-1.5 text-sm font-medium text-exito-700">
           {estado.ok && !pendiente && (
             <>
-              <CircleCheck aria-hidden className="size-4" /> Cambios guardados
+              <CircleCheck aria-hidden className="size-4" /> Cambios guardados{otroPerfil && `. Se verán igual en ${otroPerfil}.`}
             </>
           )}
         </p>

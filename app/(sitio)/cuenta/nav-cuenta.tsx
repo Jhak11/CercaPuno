@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
-import { Bell, Bookmark, Megaphone, UserCheck, UserRound } from "lucide-react";
+import { Bell, Bookmark, Megaphone, Settings, UserCheck } from "lucide-react";
 import { InsigniaConteo } from "@/components/notificaciones/icono-notificacion";
 import type { ConteoNotificaciones } from "@/lib/datos-notificaciones";
 import { MigasDePan } from "@/components/ui/varios";
@@ -33,7 +33,8 @@ const PESTANAS: {
     conteo: "total",
     aviso: "sin leer",
   },
-  { href: "/cuenta/perfil", etiqueta: "Perfil", Icono: UserRound },
+  // Ajustes al final y con nombre propio: «perfil» queda solo para comprador / Negocios
+  { href: "/cuenta/perfil", etiqueta: "Cuenta y ajustes", Icono: Settings },
 ];
 
 /** Migas de "Mi cuenta": Inicio › Mi cuenta › sección actual. */

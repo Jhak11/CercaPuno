@@ -51,7 +51,7 @@ export const PREGUNTAS_NEGOCIOS: Pregunta[] = [
   ],
   [
     "¿Cómo veo mi comercio como lo ven los compradores?",
-    "Usa «Ver mi perfil público» en el Resumen, o «Ver como comprador» al editar un producto. Se abre en otra pestaña, sin salir del panel ni cambiar de perfil.",
+    "Usa «Ver la página de mi comercio» en el Resumen, o «Ver como comprador» al editar un producto. Se abre en otra pestaña, sin salir del panel ni cambiar de perfil.",
   ],
 ];
 

@@ -22,6 +22,7 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/ingresar"
   return (
     <>
       <AvisoUrl aviso={sp.aviso} mensajes={{
+          "contrasena-restablecida": "Listo: tu contraseña cambió. Ingresa con la nueva.",
           "sesion-expirada": "Tu sesión ya no es válida. Ingresa otra vez o crea una cuenta nueva.",
           "cuenta-suspendida": "Tu cuenta está suspendida por incumplir las normas de CercaPuno. Si crees que es un error, escríbenos desde la página de Ayuda.",
         }} />

@@ -4,18 +4,18 @@ import { PerfilCuenta } from "@/components/cuenta/perfil-cuenta";
 import { Esqueleto } from "@/components/ui/varios";
 import { TituloPanel } from "@/components/panel/panel";
 
-export const metadata: Metadata = { title: "Mi perfil" };
+export const metadata: Metadata = { title: "Cuenta y ajustes" };
 
 export default function PaginaPerfilPanel({ searchParams }: PageProps<"/negocios/perfil">) {
   return (
     <>
       <TituloPanel
         antetitulo="CercaPuno Negocios"
-        titulo="Mi perfil"
-        descripcion="Tus datos de cuenta y cómo te contactamos."
+        titulo="Cuenta y ajustes"
+        descripcion="Tus datos, la seguridad de tu cuenta y los avisos de tu perfil de Negocios."
       />
       <Suspense fallback={<Esqueleto className="h-80 max-w-xl" />}>
-        <PerfilCuenta searchParams={searchParams} volverA="/negocios/perfil" enPanel />
+        <PerfilCuenta searchParams={searchParams} volverA="/negocios/perfil" entorno="negocios" />
       </Suspense>
     </>
   );

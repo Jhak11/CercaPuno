@@ -67,7 +67,7 @@ export function PerfilCompleto({ tienda, className }: { tienda: MiTienda; classN
             target="_blank"
             className="enlace mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-lago-700"
           >
-            Ver mi perfil público <ExternalLink aria-hidden className="size-3.5" />
+            Ver la página de mi comercio <ExternalLink aria-hidden className="size-3.5" />
             <span className="sr-only">(se abre en otra pestaña)</span>
           </Link>
         </div>

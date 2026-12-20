@@ -39,7 +39,7 @@ async function Contenido() {
         titulo={tienda ? "Mi comercio" : "Registra tu comercio"}
         descripcion={
           tienda
-            ? "Estos datos aparecen en tu perfil público y en cada producto."
+            ? "Estos datos aparecen en la página de tu comercio y en cada producto."
             : "Así te encontrarán los compradores de Puno."
         }
       />

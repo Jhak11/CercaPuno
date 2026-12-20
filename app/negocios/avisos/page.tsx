@@ -4,14 +4,14 @@ import { ListaNotificaciones } from "@/components/cuenta/lista-notificaciones";
 import { Esqueleto } from "@/components/ui/varios";
 import { TituloPanel } from "@/components/panel/panel";
 
-export const metadata: Metadata = { title: "Avisos" };
+export const metadata: Metadata = { title: "Notificaciones" };
 
 export default function PaginaAvisosPanel() {
   return (
     <>
       <TituloPanel
         antetitulo="CercaPuno Negocios"
-        titulo="Avisos"
+        titulo="Notificaciones"
         descripcion="Pedidos nuevos de tu rubro, novedades de tus respuestas y avisos de moderación."
       />
       <Suspense

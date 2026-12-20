@@ -9,7 +9,7 @@ import { Boton } from "@/components/ui/boton";
 import { Campo } from "@/components/ui/campo";
 import { cn } from "@/lib/utils";
 
-function Alerta({ children }: { children: React.ReactNode }) {
+export function Alerta({ children }: { children: React.ReactNode }) {
   return (
     <div role="alert" className="flex gap-2 rounded-xl bg-error-50 p-3 text-sm font-medium text-error-700">
       <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
@@ -18,12 +18,25 @@ function Alerta({ children }: { children: React.ReactNode }) {
   );
 }
 
-function CampoContrasena({ error, autoComplete, ayuda }: { error?: string; autoComplete: string; ayuda?: string }) {
+/** Contraseña con "Mostrar". Se reutiliza en ingreso, registro, cambio y recuperación. */
+export function CampoContrasena({
+  error,
+  autoComplete,
+  ayuda,
+  etiqueta = "Contraseña",
+  name = "password",
+}: {
+  error?: string;
+  autoComplete: string;
+  ayuda?: string;
+  etiqueta?: string;
+  name?: string;
+}) {
   const [visible, setVisible] = useState(false);
   return (
     <Campo
-      etiqueta="Contraseña"
-      name="password"
+      etiqueta={etiqueta}
+      name={name}
       type={visible ? "text" : "password"}
       autoComplete={autoComplete}
       required
@@ -60,7 +73,14 @@ export function FormularioIngreso({ siguiente }: { siguiente: string }) {
         defaultValue={estado.campos?.email}
         error={estado.errores?.email}
       />
-      <CampoContrasena autoComplete="current-password" error={estado.errores?.password} />
+      <div>
+        <CampoContrasena autoComplete="current-password" error={estado.errores?.password} />
+        <p className="mt-2 text-right text-sm">
+          <Link href="/recuperar" className="font-medium text-lago-700 hover:underline">
+            ¿Olvidaste tu contraseña?
+          </Link>
+        </p>
+      </div>
       <ErroresFormulario estado={estado} />
       <Boton type="submit" tamano="lg" className="w-full" cargando={pendiente} textoCargando="Ingresando…">
         Ingresar

@@ -114,6 +114,8 @@ export const ACCIONES_BITACORA: Record<string, string> = {
   suspender_usuario: "Suspendió una cuenta",
   reactivar_usuario: "Reactivó una cuenta",
   cambiar_rol: "Cambió un rol",
+  abrir_comercio: "Abrió su comercio (el propio usuario)",
+  eliminar_cuenta: "Eliminó su cuenta (el propio usuario)",
   descartar_reporte: "Descartó reportes",
   crear_categoria: "Creó una categoría",
   editar_categoria: "Editó una categoría",

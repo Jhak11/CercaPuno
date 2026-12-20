@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useTransition } from "react";
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { Bookmark, ChevronDown, LogOut, Megaphone, UserCheck, UserRound } from "lucide-react";
+import { Bookmark, ChevronDown, LogOut, Megaphone, Settings, UserCheck } from "lucide-react";
 import { salir } from "@/app/acciones/auth";
 import { PerfilesEnMenu, useCambiarPerfil } from "./cambio-perfil";
 import { clasesBoton } from "@/components/ui/boton";
@@ -91,7 +91,7 @@ export function MenuUsuario({ sesion, nombreComercio }: { sesion: Sesion | null;
           </Menu.Item>
           <Menu.Item asChild>
             <Link href="/cuenta/perfil" className={item}>
-              <UserRound /> Mi perfil
+              <Settings /> Cuenta y ajustes
             </Link>
           </Menu.Item>
           <Menu.Separator className="my-1 h-px bg-piedra-200" />

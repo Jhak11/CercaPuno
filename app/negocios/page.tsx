@@ -139,7 +139,7 @@ async function Resumen() {
               <Plus /> Publicar producto
             </Link>
             <Link href={urlPrevia(`/comercios/${tienda.slug}`)} target="_blank" className={clasesBotonBandaSecundario}>
-              Ver mi perfil público <ExternalLink aria-hidden />
+              Ver la página de mi comercio <ExternalLink aria-hidden />
               <span className="sr-only"> (se abre en otra pestaña)</span>
             </Link>
           </>

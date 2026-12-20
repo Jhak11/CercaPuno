@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useTransition } from "react";
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { Bell, ChevronDown, CircleHelp, LogOut, UserRound } from "lucide-react";
+import { Bell, ChevronDown, CircleHelp, LogOut, Settings } from "lucide-react";
 import { salir } from "@/app/acciones/auth";
 import { PerfilesEnMenu, useCambiarPerfil } from "./cambio-perfil";
 
@@ -56,12 +56,12 @@ export function MenuPanel({
             <Menu.Separator className="my-1 h-px bg-piedra-200" />
             <Menu.Item asChild>
               <Link href={`${base}/perfil`} className={item}>
-                <UserRound /> Mi perfil
+                <Settings /> Cuenta y ajustes
               </Link>
             </Menu.Item>
             <Menu.Item asChild>
               <Link href={`${base}/avisos`} className={item}>
-                <Bell /> Avisos
+                <Bell /> Notificaciones
               </Link>
             </Menu.Item>
             <Menu.Item asChild>
