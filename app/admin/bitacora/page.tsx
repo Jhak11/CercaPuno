@@ -121,7 +121,7 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/admin/bitacor
                 {b.motivo && <p className="mt-1 text-sm text-piedra-700">Motivo: {b.motivo}</p>}
                 <p className="mt-1 text-xs text-piedra-600">Por{" "}
                   {b.admin ??
-                    (b.accion === "abrir_comercio" || b.accion === "eliminar_cuenta"
+                    (["abrir_comercio", "eliminar_cuenta", "eliminar_comercio"].includes(b.accion)
                       ? "el propio usuario"
                       : "un administrador eliminado")}</p>
               </li>

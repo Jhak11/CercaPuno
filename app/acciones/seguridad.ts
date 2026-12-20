@@ -6,7 +6,7 @@ import { refresh, revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { AVISOS_CONFIGURABLES, fijarSilenciados, type GrupoAvisos } from "@/lib/datos-cuenta";
+import { AVISOS_CONFIGURABLES, contrasenaCorrecta, fijarSilenciados, type GrupoAvisos } from "@/lib/datos-cuenta";
 import { comoServicio, comoUsuario } from "@/lib/db";
 import { cerrarSesion, iniciarSesion, obtenerSesionVigente } from "@/lib/sesion";
 import type { EstadoFormulario } from "./auth";
@@ -19,11 +19,6 @@ const nuevaContrasena = z
   .max(72, "Máximo 72 caracteres");
 
 const errores = (e: z.ZodError) => Object.fromEntries(e.issues.map((i) => [String(i.path[0]), i.message]));
-
-async function contrasenaCorrecta(usuarioId: string, password: string) {
-  const [f] = await comoServicio((tx) => tx<{ hash: string | null }[]>`select hash_de(${usuarioId}::uuid) as hash`);
-  return f?.hash ? bcrypt.compare(password, f.hash) : false;
-}
 
 function revalidarAjustes() {
   revalidatePath("/cuenta/perfil");

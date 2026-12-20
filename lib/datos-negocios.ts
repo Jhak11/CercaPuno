@@ -288,6 +288,15 @@ export async function eliminarProducto(usuarioId: string, id: string) {
   await comoUsuario(usuarioId, (tx) => tx`delete from productos where id = ${id}::uuid`);
 }
 
+/** Borra un comercio propio (en cascada: productos, ofertas, respuestas…). Devuelve cuántos productos tenía. */
+export async function eliminarComercio(usuarioId: string, tiendaId: string): Promise<number> {
+  const [f] = await comoUsuario(
+    usuarioId,
+    (tx) => tx<{ n: number }[]>`select eliminar_mi_comercio(${tiendaId}::uuid) as n`,
+  );
+  return f?.n ?? 0;
+}
+
 export async function resumenNegocio(usuarioId: string, tiendaId: string) {
   const [r] = await comoUsuario(
     usuarioId,

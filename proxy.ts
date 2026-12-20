@@ -28,13 +28,14 @@ export async function proxy(request: NextRequest) {
 
   // Un enlace al panel desde el perfil de comprador ("Responder desde Negocios"…) cambia de perfil.
   // Nunca en silencio: la llegada lleva ?cambio=panel y el panel lo anuncia.
-  // Solo en navegaciones GET reales: un prefetch no debe cambiar el perfil.
+  // Solo en navegaciones de documento: ni un prefetch ni una petición RSC deben cambiar el perfil.
+  // No basta con mirar "next-router-prefetch": en Vercel esa cabecera no llega al proxy, y un prefetch
+  // del enlace del pie borraba la cookie (el comerciante volvía al panel con cualquier clic).
   const panel = panelDe(sesion.rol);
   const enSuPanel = panel !== null && (pathname === panel || pathname.startsWith(`${panel}/`));
   if (
     enSuPanel &&
-    request.method === "GET" &&
-    !request.headers.has("next-router-prefetch") &&
+    esNavegacionDeDocumento(request) &&
     request.cookies.get(COOKIE_MODO)?.value === MODO_COMPRADOR
   ) {
     const url = request.nextUrl.clone();
@@ -55,6 +56,15 @@ export async function proxy(request: NextRequest) {
   }
 
   return NextResponse.next();
+}
+
+/** Carga de página completa (escribir la URL, recargar, un <a> normal), no un fetch del router. */
+function esNavegacionDeDocumento(request: NextRequest) {
+  if (request.method !== "GET") return false;
+  const modo = request.headers.get("sec-fetch-mode");
+  if (modo) return modo === "navigate";
+  // Navegadores sin Fetch Metadata: las peticiones del router llevan la cabecera rsc o ?_rsc.
+  return !request.headers.has("rsc") && !request.nextUrl.searchParams.has("_rsc");
 }
 
 export const config = {

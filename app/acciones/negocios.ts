@@ -13,6 +13,8 @@ import {
   eliminarProducto,
   guardarProducto,
   COOKIE_COMERCIO,
+  eliminarComercio,
+  misTiendas,
   esMiComercio,
   guardarTienda,
   miPlan,
@@ -30,6 +32,7 @@ import {
   textoOpcional,
   type EstadoForm,
 } from "@/lib/formularios";
+import { contrasenaCorrecta } from "@/lib/datos-cuenta";
 import { obtenerSesionVigente } from "@/lib/sesion";
 import { mensajeLimiteComercios, mensajeLimiteProductos, type Disponibilidad } from "@/lib/taxonomia";
 
@@ -185,6 +188,38 @@ export async function cambiarComercioAccion(form: FormData) {
   const volver = String(form.get("volver") ?? "/negocios");
   // Las páginas de un producto u oferta concreta no existen en el otro comercio: se vuelve a la sección
   redirect(volver.startsWith("/negocios") ? volver.split("/").slice(0, 3).join("/") : "/negocios");
+}
+
+/**
+ * Eliminar un comercio propio. Pide la contraseña y escribir el nombre del comercio
+ * (fricción proporcional: no se puede deshacer). Un comercio suspendido no se borra.
+ */
+export async function eliminarComercioAccion(_prev: EstadoForm, form: FormData): Promise<EstadoForm> {
+  const s = await comerciante();
+  if (!s) return { error: "Tu sesión expiró. Vuelve a ingresar." };
+  const id = String(form.get("id") ?? "");
+  const comercios = esUuid(id) ? await misTiendas(s.id) : [];
+  const comercio = comercios.find((c) => c.id === id);
+  if (!comercio) return { error: "Este comercio no existe o no es tuyo." };
+  if (comercio.suspendida) {
+    return { error: "Un comercio suspendido no se puede eliminar. Escríbenos desde el Centro de ayuda para resolverlo." };
+  }
+  const nombre = String(form.get("confirmacion") ?? "").trim();
+  if (nombre.toLocaleLowerCase("es") !== comercio.nombre.trim().toLocaleLowerCase("es")) {
+    return { errores: { confirmacion: `Escribe el nombre del comercio: ${comercio.nombre}` } };
+  }
+  const password = String(form.get("password") ?? "");
+  if (!password) return { errores: { password: "Escribe tu contraseña" } };
+  if (!(await contrasenaCorrecta(s.id, password))) return { errores: { password: "La contraseña no es correcta" } };
+
+  await eliminarComercio(s.id, id);
+  // Si era el comercio elegido en el panel, se olvida: el panel pasa al siguiente (o a registrar uno)
+  const c = await cookies();
+  if (c.get(COOKIE_COMERCIO)?.value === id) c.delete(COOKIE_COMERCIO);
+  updateTag(ETIQUETA_CATALOGO);
+  revalidatePath("/comercios");
+  revalidatePath("/negocios", "layout");
+  redirect("/negocios/tienda?aviso=comercio-eliminado");
 }
 
 const esquemaProducto = z.object({

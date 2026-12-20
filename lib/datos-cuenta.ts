@@ -1,4 +1,5 @@
 import "server-only";
+import bcrypt from "bcryptjs";
 import { comoServicio, comoUsuario } from "./db";
 import type { Rol } from "./jwt";
 
@@ -139,4 +140,10 @@ export async function exportarDatos(usuarioId: string) {
     },
     ...datos,
   };
+}
+
+/** Comprueba la contraseña actual (antes de acciones irreversibles o de cambiarla). */
+export async function contrasenaCorrecta(usuarioId: string, password: string) {
+  const [f] = await comoServicio((tx) => tx<{ hash: string | null }[]>`select hash_de(${usuarioId}::uuid) as hash`);
+  return f?.hash ? bcrypt.compare(password, f.hash) : false;
 }

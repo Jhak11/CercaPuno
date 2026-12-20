@@ -17,7 +17,8 @@ const GRUPOS = [
         href: "/registro?rol=comerciante",
         etiqueta: "¿Tienes un comercio? Únete",
       },
-      { href: "/negocios", etiqueta: "CercaPuno Negocios" },
+      // Navegación completa (sin precarga): entrar al panel cambia de perfil y eso lo decide el proxy.
+      { href: "/negocios", etiqueta: "CercaPuno Negocios", documento: true },
     ],
   },
   {
@@ -48,9 +49,15 @@ export function PiePagina() {
             <ul className="mt-3 space-y-2">
               {g.enlaces.map((e) => (
                 <li key={e.href}>
-                  <Link href={e.href} className="enlace text-sm text-piedra-700 hover:text-piedra-900">
+{"documento" in e ? (
+                    <a href={e.href} className="enlace text-sm text-piedra-700 hover:text-piedra-900">
+                    {e.etiqueta}
+                  </a>
+                  ) : (
+                                      <Link href={e.href} className="enlace text-sm text-piedra-700 hover:text-piedra-900">
                     {e.etiqueta}
                   </Link>
+                  )}
                 </li>
               ))}
             </ul>

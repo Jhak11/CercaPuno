@@ -11,18 +11,21 @@ import { clasesBoton } from "@/components/ui/boton";
 import { miPlan, miTienda, misTiendas } from "@/lib/datos-negocios";
 import { exigirComerciante } from "@/lib/sesion";
 import { TituloPanel } from "@/components/panel/panel";
+import { EliminarComercio } from "@/components/negocios/eliminar-comercio";
+import { AvisoUrl } from "@/components/ui/aviso-url";
 
 export const metadata: Metadata = { title: "Mi comercio" };
 
-export default function PaginaMiTienda() {
+export default function PaginaMiTienda({ searchParams }: PageProps<"/negocios/tienda">) {
   return (
     <Suspense fallback={<Esqueleto className="h-[36rem]" />}>
-      <Contenido />
+      <Contenido searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Contenido() {
+async function Contenido({ searchParams }: { searchParams: PageProps<"/negocios/tienda">["searchParams"] }) {
+  const { aviso } = await searchParams;
   const sesion = await exigirComerciante("/negocios/tienda");
   const [tienda, categorias, zonas, comercios, plan] = await Promise.all([
     miTienda(sesion.id),
@@ -42,6 +45,15 @@ async function Contenido() {
             ? "Estos datos aparecen en la página de tu comercio y en cada producto."
             : "Así te encontrarán los compradores de Puno."
         }
+      />
+      <AvisoUrl
+        aviso={aviso}
+        mensajes={{
+          "comercio-eliminado":
+            tienda
+              ? `Comercio eliminado. Ahora gestionas ${tienda.nombre}.`
+              : "Comercio eliminado. Cuando quieras, registra otro con este formulario.",
+        }}
       />
       {tienda && <PerfilCompleto tienda={tienda} className="mb-6 max-w-3xl" />}
       <div className="border-y animar-entrada max-w-3xl border-borde py-5 sm:py-8">
@@ -64,6 +76,12 @@ async function Contenido() {
             <p className="text-sm text-piedra-600">Cambia de comercio desde el selector de la cabecera.</p>
           )}
         </CupoPlan>
+      )}
+      {tienda && (
+        <EliminarComercio
+          comercio={comercios.find((c) => c.id === tienda.id) ?? { id: tienda.id, nombre: tienda.nombre, productos: 0, suspendida: false }}
+          otros={comercios.length - 1}
+        />
       )}
     </>
   );
