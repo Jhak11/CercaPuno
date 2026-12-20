@@ -1,4 +1,5 @@
 import { EncabezadoPanel } from "@/components/navegacion/encabezado-panel";
+import { AvisoCambioPerfil } from "@/components/navegacion/cambio-perfil";
 import { Suspense } from "react";
 import { ProgresoNavegacion } from "@/components/navegacion/progreso-navegacion";
 import { RastreadorHistorial } from "@/components/navegacion/boton-volver";
@@ -11,6 +12,7 @@ export default function LayoutNegocios({ children }: LayoutProps<"/negocios">) {
     <>
       <Suspense fallback={null}>
         <RastreadorHistorial />
+        <AvisoCambioPerfil entorno="negocios" />
         <ProgresoNavegacion className="bg-cielo-200" />
       </Suspense>
       <EncabezadoPanel entorno="negocios" />
@@ -31,5 +33,5 @@ export default function LayoutNegocios({ children }: LayoutProps<"/negocios">) {
 
 async function NavConConteo() {
   const s = await obtenerSesion();
-  return <NavNegocios conteo={s ? await contarNoLeidas(s.id) : undefined} />;
+  return <NavNegocios conteo={s ? await contarNoLeidas(s.id, "panel") : undefined} />;
 }

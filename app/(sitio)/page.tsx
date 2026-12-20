@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 
 const SECCIONES: SeccionLectura[] = [
   { id: "categorias", etiqueta: "Categorías" },
+  { id: "ofertas", etiqueta: "Ofertas" },
   { id: "recientes", etiqueta: "Actualizados recientemente" },
   { id: "economicos", etiqueta: "Por S/ 10 o menos" },
   { id: "comercios", etiqueta: "Comercios" },
@@ -127,6 +128,11 @@ export default function Inicio() {
           <Categorias />
         </div>
       </section>
+
+      {/* Sin ofertas vigentes la franja no se muestra (ni aparece en el índice) */}
+      <Suspense fallback={null}>
+        <Ofertas />
+      </Suspense>
 
       <section id="recientes" aria-labelledby="t-recientes" className="seccion scroll-mt-20">
         <div className="contenedor-ancho">
@@ -387,6 +393,30 @@ function TileCategoria({ categoria: c, grande = false }: { categoria: CategoriaC
         </span>
       </div>
     </TarjetaEnlace>
+  );
+}
+
+const FILTRO_OFERTAS = leerFiltros({ oferta: "1", orden: "descuento" });
+
+async function Ofertas() {
+  const { productos } = await buscarProductos(FILTRO_OFERTAS);
+  if (productos.length === 0) return null;
+  return (
+    <section id="ofertas" aria-labelledby="t-ofertas" className="seccion scroll-mt-20 border-y border-borde bg-white">
+      <div className="contenedor-ancho">
+        <TituloSeccion
+          id="t-ofertas"
+          titulo="Ofertas en Puno"
+          descripcion="Descuentos vigentes de los comercios, del mayor al menor. Cada oferta muestra hasta cuándo vale."
+          enlace={{ href: urlBusqueda(FILTRO_OFERTAS), etiqueta: "Ver todas" }}
+        />
+      </div>
+      <Carrusel etiqueta="Productos en oferta">
+        {productos.slice(0, 10).map((p) => (
+          <TarjetaProducto key={p.id} producto={p} />
+        ))}
+      </Carrusel>
+    </section>
   );
 }
 

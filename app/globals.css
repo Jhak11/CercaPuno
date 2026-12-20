@@ -858,3 +858,32 @@ html.cambiando-tema * {
   font-weight: 500;
   color: var(--color-error-700);
 }
+
+/* Compartir mi comercio: al imprimir solo sale el cartel con el QR, centrado y en blanco. */
+@media print {
+  body:has(.imprimir-solo-cartel) {
+    background: #fff;
+  }
+  body:has(.imprimir-solo-cartel) * {
+    visibility: hidden;
+  }
+  body:has(.imprimir-solo-cartel) .imprimir-solo-cartel,
+  body:has(.imprimir-solo-cartel) .imprimir-solo-cartel * {
+    visibility: visible;
+  }
+  body:has(.imprimir-solo-cartel) .imprimir-solo-cartel {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    height: fit-content;
+    max-width: 14cm;
+    border: 0;
+    box-shadow: none;
+    background: #fff;
+    color: #1b222b;
+  }
+  /* También en modo oscuro: tinta sobre papel */
+  body:has(.imprimir-solo-cartel) .imprimir-solo-cartel * {
+    color: #1b222b !important;
+  }
+}

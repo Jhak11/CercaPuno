@@ -306,7 +306,7 @@ El número de respuestas de una solicitud es público, pero su contenido no. Por
 | Resumen | Contadores de publicados, agotados, por confirmar, sin actualizar (más de 15 días) y respuestas enviadas, cada uno enlazado a su lista filtrada. Solicitudes pendientes de su rubro |
 | Mi tienda | Alta y edición; ubicación por GPS o, si no se registra, el centro de la zona; editor de horario semanal con hasta 2 turnos por día |
 | Perfil público | Catálogo con buscador propio, filtro por disponibilidad y paginación de 8 en 8 (estado en la URL) |
-| Límite de catálogo | Máximo **20 productos publicados** (los ocultos no cuentan). Barra de cupo en "Mis productos"; lo impone también la BD |
+| Límite de catálogo | Plan «Básico»: máximo **20 productos por comercio, contando también los ocultos**, y **2 comercios por cuenta** (migración 0018, tablas `planes` y `suscripciones`). Barra de cupo en "Mis productos" y en "Agregar comercio"; lo impone también la BD |
 | Notificaciones | Solicitud nueva de su rubro y solicitud cerrada que respondió; insignias en "Solicitudes" y "Mis respuestas" |
 | Mis productos | Control segmentado de stock en un toque con `useOptimistic` y toast "Deshacer"; "Sigue igual" renueva la fecha; ocultar o mostrar; filtros y búsqueda |
 | Publicar / editar | Formulario con foto, categoría preseleccionada según el rubro y palabras clave. Eliminar con confirmación que sugiere marcar "Agotado" en su lugar |

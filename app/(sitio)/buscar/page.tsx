@@ -49,7 +49,13 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/buscar">
 
   const chips = chipsActivos(f, categorias, zonas);
   const categoria = nombreCategoria(f.cat, categorias);
-  const titulo = f.q ? `Resultados para “${f.q}”` : (categoria ?? "Todos los productos");
+  const titulo = f.q
+    ? `Resultados para “${f.q}”`
+    : categoria
+      ? `${categoria}${f.oferta ? " en oferta" : ""}`
+      : f.oferta
+        ? "Productos en oferta"
+        : "Todos los productos";
   const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
   const propsFiltros = { filtros: f, categorias, zonas, total };
   const urlSolicitud = `/pedidos/nuevo${f.q ? `?nombre=${encodeURIComponent(f.q)}` : ""}`;
@@ -59,7 +65,8 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/buscar">
       <PanelFiltros {...propsFiltros} />
 
       <section aria-labelledby="titulo-resultados" className="min-w-0">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+        {/* contents en móvil: la barra de controles pasa a ser hija de la sección y puede fijarse durante todo el listado */}
+        <div className="flex flex-wrap items-end justify-between gap-3 max-lg:contents">
           <div>
             <h1 id="titulo-resultados" className="text-titulo font-semibold">
               {titulo}
@@ -69,7 +76,8 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/buscar">
               {total === 0 ? "Sin resultados" : plural(total, "producto encontrado", "productos encontrados")}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          {/* En móvil y tableta, la barra Filtros · Orden · Vista queda fija bajo el encabezado al recorrer los productos */}
+          <div className="z-30 flex flex-wrap items-center gap-2 max-sm:flex-nowrap max-lg:sticky max-lg:mt-3 max-lg:top-[var(--alto-cabecera,7rem)] max-lg:-mx-4 max-lg:w-[calc(100%_+_2rem)] max-lg:border-b max-lg:border-borde max-lg:bg-piedra-50/95 max-lg:px-4 max-lg:py-2 max-lg:backdrop-blur sm:max-lg:-mx-6 sm:max-lg:w-[calc(100%_+_3rem)] sm:max-lg:px-6">
             <BotonFiltrosMovil {...propsFiltros} activos={chips.filter((c) => c.clave !== "q").length} />
             {total > 0 && <SelectorOrden filtros={f} />}
             <SelectorVista filtros={f} />
@@ -236,6 +244,12 @@ function chipsActivos(f: FiltrosBusqueda, categorias: CategoriaConHijas[], zonas
       clave: "abierto",
       etiqueta: "Abierto ahora",
       quitar: urlBusqueda(base, { abierto: false }),
+    });
+  if (f.oferta)
+    chips.push({
+      clave: "oferta",
+      etiqueta: "En oferta",
+      quitar: urlBusqueda(base, { oferta: false }),
     });
   if (f.lat !== null) {
     chips.push({

@@ -9,8 +9,8 @@ import Link from "next/link";
 import { PackageX } from "lucide-react";
 import { clasesBoton } from "@/components/ui/boton";
 import { EstadoVacio } from "@/components/ui/varios";
-import { miTienda, misProductos } from "@/lib/datos-negocios";
-import { LIMITE_PRODUCTOS, MENSAJE_LIMITE } from "@/lib/taxonomia";
+import { miPlan, miTienda, misProductos } from "@/lib/datos-negocios";
+import { mensajeLimiteProductos } from "@/lib/taxonomia";
 import { exigirComerciante } from "@/lib/sesion";
 
 export const metadata: Metadata = { title: "Publicar producto" };
@@ -27,8 +27,8 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/negocios/
   const [sesion, sp] = await Promise.all([exigirComerciante("/negocios/productos/nuevo"), searchParams]);
   const [tienda, categorias] = await Promise.all([miTienda(sesion.id), obtenerCategorias()]);
   if (!tienda) return <SinTienda />;
-  const publicados = (await misProductos(sesion.id)).filter((p) => p.activo).length;
-  if (publicados >= LIMITE_PRODUCTOS) {
+  const [total, plan] = await Promise.all([misProductos(sesion.id).then((ps) => ps.length), miPlan(sesion.id)]);
+  if (total >= plan.max_productos) {
     return (
       <EstadoVacio
         icono={<PackageX />}
@@ -39,7 +39,7 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/negocios/
           </Link>
         }
       >
-        {MENSAJE_LIMITE}
+        {mensajeLimiteProductos(plan.max_productos, plan.nombre)}
       </EstadoVacio>
     );
   }

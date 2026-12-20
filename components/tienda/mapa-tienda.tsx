@@ -3,7 +3,8 @@
 import dynamic from "next/dynamic";
 import { ArrowUpRight, MapPin, Navigation } from "lucide-react";
 import { clasesBoton } from "@/components/ui/boton";
-import { cn, enlaceMapa } from "@/lib/utils";
+import { EnlaceComoLlegar } from "@/components/analitica/enlace-como-llegar";
+import { cn } from "@/lib/utils";
 
 const MapaLeaflet = dynamic(() => import("./mapa-leaflet"), {
   ssr: false,
@@ -18,8 +19,13 @@ export function MapaTienda({
   direccion,
   referencia,
   zona,
+  tiendaId,
+  productoId,
   className,
 }: {
+  /** Para contar los clics en «Cómo llegar» en las estadísticas del comercio */
+  tiendaId?: string;
+  productoId?: string;
   lat: number | null;
   lng: number | null;
   nombre: string;
@@ -36,17 +42,18 @@ export function MapaTienda({
             <MapaLeaflet lat={lat} lng={lng} nombre={nombre} />
           </div>
           {/* Única acción «Cómo llegar» de la ficha (en escritorio): flota sobre el mapa, donde se busca */}
-          <a
-            href={enlaceMapa(lat, lng)}
-            target="_blank"
-            rel="noopener noreferrer"
+          <EnlaceComoLlegar
+            lat={lat}
+            lng={lng}
+            tienda={tiendaId}
+            producto={productoId}
             className={clasesBoton("primario", "md", "absolute bottom-3 right-3 z-[500] shadow-flotante")}
           >
             <Navigation />
             Cómo llegar
             <ArrowUpRight aria-hidden className="-ml-0.5 opacity-80" />
             <span className="sr-only"> (se abre en otra pestaña)</span>
-          </a>
+          </EnlaceComoLlegar>
         </div>
       )}
       <div className="flex gap-3 p-4">

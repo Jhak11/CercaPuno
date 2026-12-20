@@ -8,14 +8,19 @@ import { MOTIVOS_REPORTE, type MotivoReporte, type TipoObjetivo } from "@/lib/ta
 export type ResultadoReporte = { ok: true } | { ok: false; error: string; sinSesion?: boolean };
 
 const esquema = z.object({
-  tipo: z.enum(["producto", "tienda", "solicitud", "respuesta"]),
+  tipo: z.enum(["producto", "tienda", "solicitud", "respuesta", "valoracion"]),
   id: z.string().refine(esUuid),
   motivo: z.enum(Object.keys(MOTIVOS_REPORTE) as [MotivoReporte, ...MotivoReporte[]], { message: "Elige un motivo" }),
   detalle: z.string().trim().max(500, "Máximo 500 caracteres"),
 });
 
 /** Un usuario señala contenido para que el equipo de CercaPuno lo revise. */
-export async function reportarAccion(datos: { tipo: TipoObjetivo; id: string; motivo: string; detalle: string }): Promise<ResultadoReporte> {
+export async function reportarAccion(datos: {
+  tipo: TipoObjetivo;
+  id: string;
+  motivo: string;
+  detalle: string;
+}): Promise<ResultadoReporte> {
   const s = await obtenerSesionVigente();
   if (!s) return { ok: false, error: "Ingresa para enviar un reporte.", sinSesion: true };
   const d = esquema.safeParse(datos);
@@ -28,10 +33,14 @@ export async function reportarAccion(datos: { tipo: TipoObjetivo; id: string; mo
     );
   } catch (e) {
     const err = e as { code?: string; message?: string };
-    if (err.code === "23505") return { ok: false, error: "Ya reportaste esto y lo estamos revisando. Te avisaremos al resolverlo." };
-    if (err.message?.startsWith("REPORTE_PROPIO")) return { ok: false, error: "No puedes reportar tu propio contenido." };
-    if (err.message?.startsWith("LIMITE_REPORTES")) return { ok: false, error: "Llegaste al máximo de 10 reportes por día. Inténtalo mañana." };
-    if (err.message?.startsWith("OBJETIVO_NO_EXISTE")) return { ok: false, error: "Este contenido ya no está disponible." };
+    if (err.code === "23505")
+      return { ok: false, error: "Ya reportaste esto y lo estamos revisando. Te avisaremos al resolverlo." };
+    if (err.message?.startsWith("REPORTE_PROPIO"))
+      return { ok: false, error: "No puedes reportar tu propio contenido." };
+    if (err.message?.startsWith("LIMITE_REPORTES"))
+      return { ok: false, error: "Llegaste al máximo de 10 reportes por día. Inténtalo mañana." };
+    if (err.message?.startsWith("OBJETIVO_NO_EXISTE"))
+      return { ok: false, error: "Este contenido ya no está disponible." };
     throw e;
   }
   return { ok: true };

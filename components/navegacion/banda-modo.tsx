@@ -12,5 +12,11 @@ export async function BandaModo() {
   const panel = sesion ? panelDe(sesion.rol) : null;
   if (!sesion || !panel) return null;
   const comprador = (await cookies()).get(COOKIE_MODO)?.value === MODO_COMPRADOR;
-  return <BandaModoCliente nombrePanel={NOMBRE_PANEL[sesion.rol] ?? "tu panel"} comprador={comprador} />;
+  return (
+    <BandaModoCliente
+      nombrePanel={NOMBRE_PANEL[sesion.rol] ?? "tu panel"}
+      entorno={sesion.rol === "administrador" ? "admin" : "negocios"}
+      comprador={comprador}
+    />
+  );
 }

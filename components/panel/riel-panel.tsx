@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useTransition } from "react";
 import { CircleHelp, LoaderCircle, ShoppingBag } from "lucide-react";
-import { cambiarModoAccion } from "@/app/acciones/auth";
+import { useCambiarPerfil, type Entorno } from "@/components/navegacion/cambio-perfil";
 import { InsigniaConteo } from "@/components/notificaciones/icono-notificacion";
 import { cn } from "@/lib/utils";
 
@@ -129,14 +128,15 @@ export function RielPanel({
           })}
         </ul>
 
-        <PieRiel />
+        <PieRiel entorno={tono === "cielo" ? "negocios" : "admin"} ruta={ruta} />
       </div>
     </nav>
   );
 }
 
-function PieRiel() {
-  const [pendiente, iniciar] = useTransition();
+function PieRiel({ entorno, ruta }: { entorno: Entorno; ruta: string }) {
+  const { cambiar, pendiente, pantalla } = useCambiarPerfil(entorno);
+  const ayuda = entorno === "admin" ? "/admin/ayuda" : "/negocios/ayuda";
   const clase =
     "group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-piedra-700 interactivo hover:bg-piedra-100 hover:text-piedra-900";
   return (
@@ -145,7 +145,7 @@ function PieRiel() {
         type="button"
         disabled={pendiente}
         aria-busy={pendiente || undefined}
-        onClick={() => iniciar(() => cambiarModoAccion("comprador"))}
+        onClick={() => cambiar("comprador")}
         className={clase}
       >
         {pendiente ? (
@@ -154,13 +154,15 @@ function PieRiel() {
           <ShoppingBag aria-hidden className="size-[1.125rem]" />
         )}
         <span>
-          Explorar como comprador
-          <span className="block text-xs font-normal text-piedra-600">Ver CercaPuno como lo ven los demás</span>
+          Cambiar a perfil de comprador
+          <span className="block text-xs font-normal text-piedra-600">Buscar, guardar y pedir como comprador</span>
         </span>
       </button>
-      <Link href="/ayuda" className={clase}>
+      {/* La ayuda se abre dentro del panel: no saca al usuario de su entorno */}
+      <Link href={ayuda} aria-current={ruta === ayuda ? "page" : undefined} className={cn(clase, ruta === ayuda && "bg-piedra-100 text-piedra-900")}>
         <CircleHelp aria-hidden className="size-[1.125rem]" /> Centro de ayuda
       </Link>
+      {pantalla}
     </div>
   );
 }

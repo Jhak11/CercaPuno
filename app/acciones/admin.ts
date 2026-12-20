@@ -60,16 +60,26 @@ async function ejecutar(fn: (adminId: string) => Promise<unknown>, mensaje: stri
   return { ok: true, mensaje };
 }
 
-const TIPOS = ["producto", "tienda", "solicitud", "respuesta"] as const;
+const TIPOS = ["producto", "tienda", "solicitud", "respuesta", "valoracion"] as const;
 const esTipo = (t: string): t is TipoObjetivo => (TIPOS as readonly string[]).includes(t);
 
 // ---------------------------------------------------------------- Moderación
 
-export async function moderarAccion(tipo: string, id: string, ocultar: boolean, motivo: string): Promise<ResultadoAdmin> {
+export async function moderarAccion(
+  tipo: string,
+  id: string,
+  ocultar: boolean,
+  motivo: string,
+): Promise<ResultadoAdmin> {
   if (!esTipo(tipo) || !esUuid(id)) return { ok: false, error: MENSAJES.NO_EXISTE };
   const mensaje =
-    tipo === "tienda" ? (ocultar ? "Comercio suspendido. Avisamos a su dueño." : "Comercio reactivado.")
-    : ocultar ? "Contenido oculto. Avisamos a su autor." : "Contenido restaurado.";
+    tipo === "tienda"
+      ? ocultar
+        ? "Comercio suspendido. Avisamos a su dueño."
+        : "Comercio reactivado."
+      : ocultar
+        ? "Contenido oculto. Avisamos a su autor."
+        : "Contenido restaurado.";
   return ejecutar(
     (a) => comoUsuario(a, (tx) => tx`select admin_moderar(${tipo}::tipo_objetivo, ${id}::uuid, ${ocultar}, ${motivo})`),
     mensaje,
@@ -96,7 +106,11 @@ export async function cambiarRolAccion(usuario: string, rol: string, motivo: str
   );
 }
 
-export async function suspenderUsuarioAccion(usuario: string, suspender: boolean, motivo: string): Promise<ResultadoAdmin> {
+export async function suspenderUsuarioAccion(
+  usuario: string,
+  suspender: boolean,
+  motivo: string,
+): Promise<ResultadoAdmin> {
   if (!esUuid(usuario)) return { ok: false, error: MENSAJES.NO_EXISTE };
   return ejecutar(
     (a) => comoUsuario(a, (tx) => tx`select admin_suspender_usuario(${usuario}::uuid, ${suspender}, ${motivo}, true)`),
@@ -155,7 +169,9 @@ export async function guardarCategoriaAccion(_prev: EstadoForm, form: FormData):
   const quitar = form.get("quitar_imagen") === "1";
   try {
     await comoUsuario(s.id, async (tx) => {
-      const [fila] = await tx<{ id: number }[]>`select admin_guardar_categoria(${d.data.id}::smallint, ${d.data.nombre}, ${d.data.slug},
+      const [fila] = await tx<
+        { id: number }[]
+      >`select admin_guardar_categoria(${d.data.id}::smallint, ${d.data.nombre}, ${d.data.slug},
                    ${d.data.icono}, ${d.data.padre_id}::smallint, ${d.data.orden}::smallint) as id`;
       if (imagen || quitar) await tx`select admin_imagen_categoria(${fila!.id}::smallint, ${imagen})`;
     });
@@ -202,7 +218,8 @@ export async function guardarZonaAccion(_prev: EstadoForm, form: FormData): Prom
   try {
     await comoUsuario(
       s.id,
-      (tx) => tx`select admin_guardar_zona(${d.data.id}::smallint, ${d.data.nombre}, ${d.data.slug}, ${d.data.lat}::numeric, ${d.data.lng}::numeric)`,
+      (tx) =>
+        tx`select admin_guardar_zona(${d.data.id}::smallint, ${d.data.nombre}, ${d.data.slug}, ${d.data.lat}::numeric, ${d.data.lng}::numeric)`,
     );
   } catch (e) {
     return { campos, error: traducir(e) };
@@ -220,5 +237,8 @@ export async function eliminarZonaAccion(id: number, destino: number | null): Pr
     return { ok: false, error: traducir(e) };
   }
   invalidarTaxonomia();
-  return { ok: true, mensaje: destino ? "Zona fusionada: sus comercios y pedidos pasaron al destino." : "Zona eliminada." };
+  return {
+    ok: true,
+    mensaje: destino ? "Zona fusionada: sus comercios y pedidos pasaron al destino." : "Zona eliminada.",
+  };
 }

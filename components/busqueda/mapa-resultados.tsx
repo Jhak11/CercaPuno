@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { ArrowUpDown, Footprints, LayoutGrid, LocateFixed, MapPinOff, Store } from "lucide-react";
+import { InsigniaOferta } from "@/components/producto/precio-producto";
 import { InsigniaDisponibilidad } from "@/components/producto/insignia-disponibilidad";
 import { EstadoApertura } from "@/components/tienda/estado-apertura";
 import { clasesBoton } from "@/components/ui/boton";
@@ -287,6 +288,7 @@ function ListaTiendas({
                     </Link>
                     <span className="flex shrink-0 items-center gap-2">
                       <span className="font-medium">{formatearPrecio(p.precio)}</span>
+                      {p.descuento !== null && <InsigniaOferta descuento={p.descuento} />}
                       <InsigniaDisponibilidad estado={p.disponibilidad} className="px-2 py-0.5" />
                     </span>
                   </li>

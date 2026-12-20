@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE_SESION, verificarSesion } from "@/lib/jwt";
-import { COOKIE_MODO, MODO_COMPRADOR, PARAM_PREVIA, esRutaDeComprador, panelDe } from "@/lib/modo";
+import { COOKIE_MODO, MODO_COMPRADOR, PARAM_CAMBIO, PARAM_PREVIA, esRutaDeComprador, panelDe } from "@/lib/modo";
 
 /**
  * Comprobación optimista de acceso (la autorización real está en el
@@ -26,8 +26,25 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/cuenta/perfil?aviso=solo-administradores", request.url));
   }
 
-  // Comerciante o administrador fuera de su panel: solo en modo comprador o como vista previa.
+  // Un enlace al panel desde el perfil de comprador ("Responder desde Negocios"…) cambia de perfil.
+  // Nunca en silencio: la llegada lleva ?cambio=panel y el panel lo anuncia.
+  // Solo en navegaciones GET reales: un prefetch no debe cambiar el perfil.
   const panel = panelDe(sesion.rol);
+  const enSuPanel = panel !== null && (pathname === panel || pathname.startsWith(`${panel}/`));
+  if (
+    enSuPanel &&
+    request.method === "GET" &&
+    !request.headers.has("next-router-prefetch") &&
+    request.cookies.get(COOKIE_MODO)?.value === MODO_COMPRADOR
+  ) {
+    const url = request.nextUrl.clone();
+    url.searchParams.set(PARAM_CAMBIO, "panel");
+    const r = NextResponse.redirect(url);
+    r.cookies.delete(COOKIE_MODO);
+    return r;
+  }
+
+  // Comerciante o administrador fuera de su panel: solo en su perfil de comprador o como vista previa.
   if (
     panel &&
     esRutaDeComprador(pathname) &&

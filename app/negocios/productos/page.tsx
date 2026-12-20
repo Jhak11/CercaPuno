@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
+import { InsigniaOferta, PrecioProducto } from "@/components/producto/precio-producto";
 import { Suspense } from "react";
 import { EyeOff, Package, Pencil, Plus, Search, ShieldAlert } from "lucide-react";
 import { AccionesProducto, ControlStock } from "@/components/negocios/control-stock";
@@ -11,10 +12,11 @@ import { AvisoUrl } from "@/components/ui/aviso-url";
 import { clasesBoton } from "@/components/ui/boton";
 import { clasesInput } from "@/components/ui/campo";
 import { Esqueleto, EstadoVacio } from "@/components/ui/varios";
-import { miTienda, misProductos } from "@/lib/datos-negocios";
+import { miPlan, miTienda, misProductos, type Plan } from "@/lib/datos-negocios";
 import { exigirComerciante } from "@/lib/sesion";
-import { DISPONIBILIDAD, LIMITE_PRODUCTOS, MENSAJE_LIMITE, type Disponibilidad } from "@/lib/taxonomia";
-import { cn, estaDesactualizado, formatearPrecio, plural } from "@/lib/utils";
+import { DISPONIBILIDAD, mensajeLimiteProductos, type Disponibilidad } from "@/lib/taxonomia";
+import { CupoPlan } from "@/components/negocios/cupo-plan";
+import { cn, estaDesactualizado, plural } from "@/lib/utils";
 import { TituloPanel } from "@/components/panel/panel";
 
 export const metadata: Metadata = { title: "Mis productos" };
@@ -49,8 +51,7 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/negocios/prod
   const disp = (typeof sp.disp === "string" && sp.disp in DISPONIBILIDAD ? sp.disp : null) as Disponibilidad | null;
   const q = typeof sp.q === "string" ? sp.q : "";
   const [productos, todos] = await Promise.all([misProductos(sesion.id, { disp, q }), misProductos(sesion.id)]);
-  const publicados = todos.filter((p) => p.activo).length;
-  const lleno = publicados >= LIMITE_PRODUCTOS;
+  const plan = await miPlan(sesion.id);
 
   const filtro = (d: Disponibilidad | null) => {
     const p = new URLSearchParams();
@@ -61,7 +62,7 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/negocios/prod
 
   return (
     <>
-      <Cupo publicados={publicados} lleno={lleno} />
+      <Cupo total={todos.length} plan={plan} />
       <AvisoUrl
         aviso={sp.aviso}
         mensajes={{
@@ -164,8 +165,13 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/negocios/prod
                           className="size-3.5 shrink-0 text-piedra-400 interactivo group-hover/editar:-rotate-12 group-hover/editar:text-lago-700"
                         />
                       </Link>
-                      <p className="text-sm text-piedra-700">
-                        {formatearPrecio(p.precio)} · {p.categoria}
+                      <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-piedra-700">
+                        <PrecioProducto precio={p.precio} oferta={p} variante="linea" /> · {p.categoria}
+                        {p.descuento !== null && (
+                          <Link href={`/negocios/productos/${p.id}#oferta`} className="rounded-full">
+                            <InsigniaOferta descuento={p.descuento} />
+                          </Link>
+                        )}
                       </p>
                       <div className="flex flex-wrap items-center gap-2">
                         <MarcaFrescura fecha={p.actualizado_en} />
@@ -200,34 +206,23 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/negocios/prod
   );
 }
 
-/** Cupo de publicación: visibilidad del estado antes de chocar con el límite. */
-function Cupo({ publicados, lleno }: { publicados: number; lleno: boolean }) {
-  const pct = Math.min(100, Math.round((publicados / LIMITE_PRODUCTOS) * 100));
+/** Cupo del plan: todos los productos cuentan (también los ocultos), para no sorprender al llegar al límite. */
+function Cupo({ total, plan }: { total: number; plan: Plan }) {
+  const lleno = total >= plan.max_productos;
   return (
-    <div className="border-y animar-entrada mb-5 flex flex-wrap items-center justify-between gap-4 border-borde py-4 sm:py-5">
-      <div className="min-w-56 flex-1">
-        <p className="text-sm font-medium text-piedra-800">
-          {publicados} de {LIMITE_PRODUCTOS} productos publicados
-          <span className="font-normal text-piedra-600"> · los ocultos no cuentan</span>
+    <CupoPlan
+      className="mb-5"
+      usados={total}
+      maximo={plan.max_productos}
+      plan={plan.nombre}
+      unidad={["producto", "productos"]}
+      detalle="cuentan también los ocultos"
+    >
+      {lleno && (
+        <p className="w-full text-sm text-error-700 sm:order-last">
+          {mensajeLimiteProductos(plan.max_productos, plan.nombre)}
         </p>
-        <div
-          className="mt-2 h-2 overflow-hidden rounded-full bg-piedra-100"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={LIMITE_PRODUCTOS}
-          aria-valuenow={publicados}
-          aria-label="Cupo de productos publicados"
-        >
-          <div
-            className={cn(
-              "barra-crece h-full rounded-full",
-              lleno ? "bg-error-700" : pct >= 80 ? "bg-aviso-700" : "bg-lago-700",
-            )}
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-        {lleno && <p className="mt-2 text-sm text-error-700">{MENSAJE_LIMITE}</p>}
-      </div>
+      )}
       {lleno ? (
         <span aria-disabled="true" className={clasesBoton("primario", "md", "pointer-events-none opacity-50")}>
           <Plus /> Publicar producto
@@ -237,6 +232,6 @@ function Cupo({ publicados, lleno }: { publicados: number; lleno: boolean }) {
           <Plus /> Publicar producto
         </Link>
       )}
-    </div>
+    </CupoPlan>
   );
 }

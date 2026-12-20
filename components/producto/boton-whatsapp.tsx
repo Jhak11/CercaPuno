@@ -126,12 +126,13 @@ export function BotonWhatsApp({
                 aria-disabled={vacio || undefined}
                 onClick={(e) => {
                   if (vacio) return void e.preventDefault();
-                  if (tienda)
+                  if (tienda) {
                     registrarContacto({
                       tiendaId: tienda.id,
                       slug: tienda.slug,
                       nombre: destinatario ?? "el comercio",
                     });
+                  }
                 }}
                 className={clasesBoton("whatsapp", "md", vacio ? "pointer-events-none opacity-50" : undefined)}
               >

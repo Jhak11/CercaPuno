@@ -318,6 +318,7 @@ export async function ZonaComerciante({
       {existente?.oculto_en && (
         <AvisoModeracion
           className="mt-3"
+          ayuda="/negocios/ayuda#moderacion"
           titulo="Ocultamos tu respuesta: el comprador ya no la ve."
           motivo={existente.oculto_motivo}
         />

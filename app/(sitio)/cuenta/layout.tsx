@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { contarNoLeidas } from "@/lib/datos-notificaciones";
+import { perfilDeAvisos } from "@/lib/modo";
 import { obtenerSesion } from "@/lib/sesion";
 import { MigasCuenta, NavCuenta } from "./nav-cuenta";
 
@@ -18,5 +19,5 @@ export default function LayoutCuenta({ children }: LayoutProps<"/cuenta">) {
 
 async function NavConConteo() {
   const s = await obtenerSesion();
-  return <NavCuenta conteo={s ? await contarNoLeidas(s.id) : undefined} />;
+  return <NavCuenta conteo={s ? await contarNoLeidas(s.id, perfilDeAvisos(s.rol, false)) : undefined} />;
 }

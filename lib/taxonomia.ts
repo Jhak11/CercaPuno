@@ -30,6 +30,7 @@ export const ORDENES = {
   precio_asc: "Precio: menor a mayor",
   precio_desc: "Precio: mayor a menor",
   cercania: "Más cerca de mí",
+  descuento: "Mayor descuento",
 } as const;
 export type Orden = keyof typeof ORDENES;
 
@@ -41,7 +42,13 @@ export const DIAS_FRESCURA = 15;
 /** Máximo de productos publicados (activos) por tienda. También lo impone la BD (migración 0005). */
 export const LIMITE_PRODUCTOS = 20;
 export const POR_PAGINA_TIENDA = 8;
-export const MENSAJE_LIMITE = `Llegaste al límite de ${LIMITE_PRODUCTOS} productos publicados. Oculta o elimina uno para publicar otro.`;
+/** Límites del plan «Básico» (la fuente de verdad es la tabla «planes»; esto es el valor por defecto). */
+export const LIMITE_COMERCIOS = 2;
+export const mensajeLimiteProductos = (max = LIMITE_PRODUCTOS, plan = "Básico") =>
+  `Llegaste al límite de ${max} productos de tu plan ${plan}. Cuentan también los ocultos: elimina uno que ya no vendas para publicar otro.`;
+export const mensajeLimiteComercios = (max = LIMITE_COMERCIOS, plan = "Básico") =>
+  `Tu plan ${plan} permite hasta ${max} comercios por cuenta. Pronto habrá planes con más capacidad.`;
+export const MENSAJE_LIMITE = mensajeLimiteProductos();
 
 export const TERMINOS = {
   solicitud: "Pedido",
@@ -65,13 +72,14 @@ export const ROLES: Record<RolCuenta, string> = {
   administrador: "Administrador",
 };
 
-export type TipoObjetivo = "producto" | "tienda" | "solicitud" | "respuesta";
+export type TipoObjetivo = "producto" | "tienda" | "solicitud" | "respuesta" | "valoracion";
 
 export const TIPOS_OBJETIVO: Record<TipoObjetivo, { etiqueta: string; plural: string }> = {
   producto: { etiqueta: "Producto", plural: "Productos" },
   tienda: { etiqueta: "Comercio", plural: "Comercios" },
   solicitud: { etiqueta: "Pedido", plural: "Pedidos" },
   respuesta: { etiqueta: "Respuesta", plural: "Respuestas" },
+  valoracion: { etiqueta: "Reseña", plural: "Reseñas" },
 };
 
 export type MotivoReporte =

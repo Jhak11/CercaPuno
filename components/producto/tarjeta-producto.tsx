@@ -1,9 +1,10 @@
 import { MapPin, Store } from "lucide-react";
 import type { ProductoResumen } from "@/lib/datos";
-import { cn, formatearDistancia, formatearPrecio } from "@/lib/utils";
+import { cn, formatearDistancia } from "@/lib/utils";
 import { ImagenProducto } from "./imagen-producto";
 import { InsigniaDisponibilidad } from "./insignia-disponibilidad";
 import { MarcaFrescura } from "./marca-frescura";
+import { PrecioProducto } from "./precio-producto";
 import { BotonComparar } from "@/components/comparador/boton-comparar";
 import { EnlaceTarjeta, SignificanteTarjeta, TarjetaEnlace } from "@/components/ui/tarjeta-enlace";
 
@@ -31,15 +32,8 @@ export function TarjetaProducto({
           {/* El enlace cubre toda la tarjeta (foto incluida): un solo destino, un solo tabulador */}
           <EnlaceTarjeta href={`/producto/${p.id}`}>{p.nombre}</EnlaceTarjeta>
         </h3>
-        <div className="flex items-center justify-between gap-2">
-          <p
-            className={cn(
-              "font-bold tabular-nums",
-              p.precio === null ? "text-base text-piedra-700" : "text-xl tracking-tight text-piedra-900",
-            )}
-          >
-            {formatearPrecio(p.precio)}
-          </p>
+        <div className="flex items-start justify-between gap-2">
+          <PrecioProducto precio={p.precio} oferta={p} />
           <BotonComparar variante="icono" item={{ id: p.id, nombre: p.nombre, foto_url: p.foto_url }} />
         </div>
 
@@ -68,5 +62,9 @@ export function TarjetaProducto({
 }
 
 export function RejillaProductos({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-8">{children}</div>;
+  return (
+    <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-8">
+      {children}
+    </div>
+  );
 }

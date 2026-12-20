@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { comoServicio } from "@/lib/db";
-import { COOKIE_MODO, MODO_COMPRADOR, panelDe } from "@/lib/modo";
+import { COOKIE_MODO, MODO_COMPRADOR, conAvisoCambio, destinoDePanel, esRutaDeComprador, panelDe } from "@/lib/modo";
 import { cerrarSesion, iniciarSesion, obtenerSesionVigente } from "@/lib/sesion";
 import type { Rol } from "@/lib/jwt";
 
@@ -106,15 +106,21 @@ export async function salir() {
  * Cambio explícito de entorno para comerciantes y administradores:
  * "comprador" abre el sitio público; "panel" vuelve a Negocios o Admin.
  */
-export async function cambiarModoAccion(modo: "comprador" | "panel") {
+/**
+ * Cambia entre los dos perfiles de la cuenta (comprador ⇄ Negocios/Admin).
+ * `destino` es opcional y solo se acepta si pertenece al entorno de llegada.
+ * La llegada lleva ?cambio=… para que la interfaz confirme en qué perfil se está.
+ */
+export async function cambiarModoAccion(modo: "comprador" | "panel", destino?: string) {
   const sesion = await obtenerSesionVigente();
   const panel = sesion ? panelDe(sesion.rol) : null;
   if (!sesion || !panel) redirect("/");
   const c = await cookies();
   if (modo === "comprador") {
     c.set(COOKIE_MODO, MODO_COMPRADOR, { sameSite: "lax", path: "/", secure: process.env.NODE_ENV === "production" });
-    redirect("/");
+    const ruta = typeof destino === "string" && destino.startsWith("/") && !destino.startsWith("//") && esRutaDeComprador(destino.split(/[?#]/)[0]) ? destino : "/";
+    redirect(conAvisoCambio(ruta, "comprador"));
   }
   c.delete(COOKIE_MODO);
-  redirect(panel);
+  redirect(conAvisoCambio(destinoDePanel(sesion.rol, destino) ?? panel, "panel"));
 }

@@ -42,6 +42,11 @@ const ICONOS: Record<TipoNotificacion, { Icono: typeof Megaphone; tono: string; 
     tono: "bg-cielo-50 text-cielo-700",
     etiqueta: "Novedad de un comercio que sigues",
   },
+  valoracion_respondida: {
+    Icono: MessageSquareReply,
+    tono: "bg-cielo-50 text-cielo-700",
+    etiqueta: "Respuesta a tu reseña",
+  },
   moderacion: {
     Icono: ShieldAlert,
     tono: "bg-aviso-50 text-aviso-700",

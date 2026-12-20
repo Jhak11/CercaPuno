@@ -8,6 +8,8 @@ import { clasesBoton } from "@/components/ui/boton";
 import { Tiempo } from "@/components/ui/tiempo";
 import { Esqueleto, EstadoVacio } from "@/components/ui/varios";
 import { misRespuestas } from "@/lib/datos-solicitudes";
+import { miTienda } from "@/lib/datos-negocios";
+import { SinTienda } from "@/components/negocios/sin-tienda";
 import { exigirComerciante } from "@/lib/sesion";
 import { formatearPrecio, plural } from "@/lib/utils";
 import { TituloPanel } from "@/components/panel/panel";
@@ -39,7 +41,9 @@ export default function PaginaMisRespuestas() {
 
 async function Lista() {
   const sesion = await exigirComerciante("/negocios/respuestas");
-  const respuestas = await misRespuestas(sesion.id);
+  const tienda = await miTienda(sesion.id);
+  if (!tienda) return <SinTienda />;
+  const respuestas = await misRespuestas(sesion.id, tienda.id);
   if (respuestas.length === 0) {
     return (
       <EstadoVacio

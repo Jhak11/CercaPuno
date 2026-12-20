@@ -1,8 +1,9 @@
-import Link from "next/link";
 import { Info, ShieldCheck, Store } from "lucide-react";
+import { BotonCambiarPerfil } from "@/components/navegacion/cambio-perfil";
 import { ROLES } from "@/lib/taxonomia";
 import { salir } from "@/app/acciones/auth";
 import { Boton, clasesBoton } from "@/components/ui/boton";
+import { miTienda } from "@/lib/datos-negocios";
 import { obtenerPerfil } from "@/lib/datos";
 import { exigirSesion } from "@/lib/sesion";
 import { fechaLarga } from "@/lib/utils";
@@ -24,6 +25,9 @@ export async function PerfilCuenta({
   const [sesion, sp] = await Promise.all([exigirSesion(volverA), searchParams]);
   const perfil = await obtenerPerfil(sesion.id);
   if (!perfil) return null;
+  // En el sitio, un comerciante o administrador está en su perfil de comprador: se le muestran sus dos perfiles
+  const conPanel = !enPanel && (perfil.rol === "comerciante" || perfil.rol === "administrador");
+  const tienda = conPanel && perfil.rol === "comerciante" ? await miTienda(sesion.id) : null;
 
   return (
     <div className="grid max-w-3xl gap-6">
@@ -42,32 +46,30 @@ export async function PerfilCuenta({
       <section className="border-t border-borde py-6">
         <h2 className="text-xl font-semibold">Datos personales</h2>
         <p className="mt-1 text-sm text-piedra-600">
-          Cuenta de {ROLES[perfil.rol].toLowerCase()} · creada el {fechaLarga(perfil.creado_en)}
+          {conPanel ? "Perfil de comprador" : `Cuenta de ${ROLES[perfil.rol].toLowerCase()}`} · creada el{" "}
+          {fechaLarga(perfil.creado_en)}
         </p>
         <FormularioPerfil nombre={perfil.nombre} telefono={perfil.telefono ?? ""} />
       </section>
 
-      {!enPanel && perfil.rol === "comerciante" && (
+      {conPanel && (
         <section className="flex flex-wrap items-center justify-between gap-4 border-t border-borde py-6 last:border-b">
-          <div>
-            <h2 className="text-xl font-semibold">Tu comercio</h2>
-            <p className="text-piedra-700">Administra productos y responde pedidos.</p>
+          <div className="max-w-md">
+            <h2 className="text-xl font-semibold">Tus perfiles</h2>
+            <p className="text-piedra-700">
+              {perfil.rol === "comerciante"
+                ? `Estás usando tu perfil de comprador. ${tienda?.nombre ?? "Tu comercio"} se gestiona en CercaPuno Negocios: productos, pedidos de tu rubro y reseñas.`
+                : "Estás usando tu perfil de comprador. La moderación de reportes, comercios y usuarios está en CercaPuno Admin."}
+            </p>
           </div>
-          <Link href="/negocios" className={clasesBoton("primario")}>
-            <Store /> Ir a CercaPuno Negocios
-          </Link>
-        </section>
-      )}
-
-      {!enPanel && perfil.rol === "administrador" && (
-        <section className="flex flex-wrap items-center justify-between gap-4 border-t border-borde py-6 last:border-b">
-          <div>
-            <h2 className="text-xl font-semibold">Administración</h2>
-            <p className="text-piedra-700">Revisa reportes, modera contenido y mantén las categorías y zonas.</p>
-          </div>
-          <Link href="/admin" className={clasesBoton("primario")}>
-            <ShieldCheck /> Ir a CercaPuno Admin
-          </Link>
+          <BotonCambiarPerfil
+            perfil="panel"
+            entorno={perfil.rol === "administrador" ? "admin" : "negocios"}
+            className={clasesBoton("primario")}
+          >
+            {perfil.rol === "administrador" ? <ShieldCheck /> : <Store />} Cambiar a{" "}
+            {perfil.rol === "administrador" ? "CercaPuno Admin" : "CercaPuno Negocios"}
+          </BotonCambiarPerfil>
         </section>
       )}
 

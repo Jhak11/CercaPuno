@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Store } from "lucide-react";
+import { BotonCambiarPerfil } from "@/components/navegacion/cambio-perfil";
 import { AvisoModeracion } from "@/components/moderacion/aviso-moderacion";
 import { Reportar } from "@/components/moderacion/reportar";
 import { MarcarLeidas } from "@/components/notificaciones/marcar-leidas";
@@ -90,12 +90,15 @@ async function Detalle({
           ) : (
             <div className="mt-5 flex flex-wrap items-center gap-2">
               {esComerciante ? (
-                <Link
-                  href={`/negocios/pedidos/${s.id}`}
+                // Responder es del perfil de comercio: se cambia de perfil de forma explícita
+                <BotonCambiarPerfil
+                  perfil="panel"
+                  entorno="negocios"
+                  ruta={`/negocios/pedidos/${s.id}`}
                   className={clasesBoton("primario")}
                 >
-                  <Store /> Responder desde Negocios
-                </Link>
+                  <Store /> Responder como comercio
+                </BotonCambiarPerfil>
               ) : (
                 s.estado === "abierta" && (
                   <BotonInteres

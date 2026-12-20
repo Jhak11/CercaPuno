@@ -20,7 +20,7 @@ import { distanciaKm } from "@/lib/mapa";
 import { describirApertura } from "@/lib/horario";
 import { plural } from "@/lib/utils";
 import { idsTiendasFavoritas } from "@/lib/datos-tiendas-favoritas";
-import { miTienda } from "@/lib/datos-negocios";
+import { misTiendas } from "@/lib/datos-negocios";
 import { obtenerSesion } from "@/lib/sesion";
 
 export const metadata: Metadata = {
@@ -76,7 +76,9 @@ async function Directorio({ searchParams }: { searchParams: PageProps<"/comercio
       abierta: f.abierto,
     }),
     sesion ? idsTiendasFavoritas(sesion.id) : new Set<string>(),
-    sesion?.rol === "comerciante" ? miTienda(sesion.id).then((m) => m?.id ?? null) : null,
+    sesion?.rol === "comerciante"
+      ? misTiendas(sesion.id).then((ts) => new Set(ts.map((x) => x.id)))
+      : new Set<string>(),
   ]);
 
   const punto = f.lat !== null && f.lng !== null ? { lat: f.lat, lng: f.lng } : null;
@@ -171,7 +173,7 @@ async function Directorio({ searchParams }: { searchParams: PageProps<"/comercio
               distanciaKm={t.distancia}
               prioridad={i < 3}
               className="animar-entrada"
-              misTiendas={t.id === propia ? undefined : { favorita: favoritas.has(t.id), conSesion: !!sesion }}
+              misTiendas={propia.has(t.id) ? undefined : { favorita: favoritas.has(t.id), conSesion: !!sesion }}
             />
           ))}
         </div>

@@ -5,14 +5,19 @@ import { IconoNotificacion, etiquetaTipo } from "@/components/notificaciones/ico
 import { Tiempo } from "@/components/ui/tiempo";
 import { EstadoVacio } from "@/components/ui/varios";
 import { listarNotificaciones } from "@/lib/datos-notificaciones";
-import { enlaceEnPanel } from "@/lib/modo";
+import { enlaceEnPanel, perfilDeAvisos } from "@/lib/modo";
 import { exigirSesion } from "@/lib/sesion";
 import { cn } from "@/lib/utils";
 
 /** Lista completa de avisos, compartida por el sitio y los paneles. */
 export async function ListaNotificaciones({ volverA, enPanel = false }: { volverA: string; enPanel?: boolean }) {
   const sesion = await exigirSesion(volverA);
-  const notificaciones = await listarNotificaciones(sesion.id, { limite: 100 });
+  const notificaciones = await listarNotificaciones(sesion.id, {
+    limite: 100,
+    perfil: perfilDeAvisos(sesion.rol, enPanel),
+  });
+  // En el sitio, un comerciante está en su perfil de comprador: el texto es el del comprador
+  const comoComercio = enPanel && sesion.rol === "comerciante";
   const noLeidas = notificaciones.filter((n) => !n.leida).length;
 
   return (
@@ -20,15 +25,15 @@ export async function ListaNotificaciones({ volverA, enPanel = false }: { volver
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-piedra-700" aria-live="polite">
           {noLeidas > 0 ? `Tienes ${noLeidas} sin leer.` : "Estás al día."}{" "}
-          {sesion.rol === "comerciante"
+          {comoComercio
             ? "Te avisamos cuando un comprador pide algo de tu rubro o cierra un pedido que respondiste."
             : "Te avisamos cuando un comercio responde a tus pedidos."}
         </p>
-        {notificaciones.length > 0 && <AccionesLista noLeidas={noLeidas} leidas={notificaciones.length - noLeidas} />}
+        {notificaciones.length > 0 && <AccionesLista noLeidas={noLeidas} leidas={notificaciones.length - noLeidas} enPanel={enPanel} />}
       </div>
       {notificaciones.length === 0 ? (
         <EstadoVacio icono={<Bell />} titulo="No tienes notificaciones">
-          {sesion.rol === "comerciante"
+          {comoComercio
             ? "Aquí verás los pedidos nuevos de tu rubro."
             : "Publica un pedido y aquí verás cuando un comercio te responda."}
         </EstadoVacio>

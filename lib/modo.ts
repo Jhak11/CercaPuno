@@ -42,3 +42,33 @@ export function urlPrevia(enlace: string): string {
   const [ruta, ancla = ""] = enlace.split("#");
   return `${ruta}${ruta.includes("?") ? "&" : "?"}${PARAM_PREVIA}=previa${ancla ? `#${ancla}` : ""}`;
 }
+
+/** Parámetro de llegada tras cambiar de perfil: muestra el aviso "Ahora estás en…". */
+export const PARAM_CAMBIO = "cambio";
+export type Perfil = "comprador" | "panel";
+
+/**
+ * Cada perfil tiene sus propios avisos (como las cuentas de TikTok o Instagram):
+ * el comprador ve lo de sus pedidos, guardados y comercios que sigue; el panel, lo del comercio o la moderación.
+ * Los de moderación y reportes llegan a ambos: pueden tocar a cualquiera de los dos perfiles.
+ */
+export const TIPOS_SOLO_COMPRADOR = ["respuesta_nueva", "respuesta_actualizada", "tienda_novedad", "valoracion_respondida"];
+
+/** Destino de "Volver a mi panel": solo rutas internas del panel del rol (evita redirecciones abiertas). */
+export function destinoDePanel(rol: Rol, destino?: string | null): string | null {
+  const panel = panelDe(rol);
+  if (!panel) return null;
+  if (destino && (destino === panel || destino.startsWith(`${panel}/`) || destino.startsWith(`${panel}?`))) return destino;
+  return panel;
+}
+
+/** Añade ?cambio=… a una ruta interna, conservando su consulta y su ancla. */
+export function conAvisoCambio(ruta: string, perfil: Perfil): string {
+  const [base, ancla = ""] = ruta.split("#");
+  return `${base}${base.includes("?") ? "&" : "?"}${PARAM_CAMBIO}=${perfil}${ancla ? `#${ancla}` : ""}`;
+}
+
+/** Qué avisos ve una sesión en un entorno: solo los roles con panel separan sus perfiles. */
+export function perfilDeAvisos(rol: Rol, enPanel: boolean): Perfil | undefined {
+  return panelDe(rol) ? (enPanel ? "panel" : "comprador") : undefined;
+}

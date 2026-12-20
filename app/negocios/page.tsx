@@ -11,6 +11,8 @@ import {
   Plus,
   ExternalLink,
   Heart,
+  ChartColumn,
+  Star,
 } from "lucide-react";
 import { SinTienda } from "@/components/negocios/sin-tienda";
 import { PerfilCompleto } from "@/components/negocios/perfil-completo";
@@ -29,10 +31,13 @@ import {
   VacioPanel,
 } from "@/components/panel/panel";
 import { miTienda, resumenNegocio } from "@/lib/datos-negocios";
+import { estadisticasComercio } from "@/lib/datos-estadisticas";
+import { resenasDeTienda } from "@/lib/datos-valoraciones";
 import { seguidoresDeMiTienda } from "@/lib/datos-tiendas-favoritas";
 import { listarSolicitudesAbiertas } from "@/lib/datos-solicitudes";
 import { exigirComerciante } from "@/lib/sesion";
 import { urlPrevia } from "@/lib/modo";
+import { plural } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "CercaPuno Negocios" };
 
@@ -55,11 +60,15 @@ async function Resumen() {
       </>
     );
   }
-  const [r, solicitudes, seguidores] = await Promise.all([
+  const [r, solicitudes, seguidores, semana, sinResponder] = await Promise.all([
     resumenNegocio(sesion.id, tienda.id),
     listarSolicitudesAbiertas({ cat: tienda.rubro_id, excluirRespondidasPor: tienda.id }, sesion.id),
     seguidoresDeMiTienda(sesion.id, tienda.id),
+    estadisticasComercio(sesion.id, tienda.id, 7),
+    resenasDeTienda(tienda.id, { sinResponder: true, limite: 1, usuarioId: sesion.id }),
   ]);
+  const visitasSemana = semana.actual.visita_comercio + semana.actual.visita_producto;
+  const comoLlegarSemana = semana.actual.como_llegar;
   const pendientes = solicitudes.filter((s) => !s.respondida);
 
   const tarjetas = [
@@ -140,6 +149,7 @@ async function Resumen() {
       {tienda.suspendida_en && (
         <AvisoModeracion
           className="mb-6"
+          ayuda="/negocios/ayuda#moderacion"
           titulo="Tu comercio está suspendido: ni él ni sus productos se ven en CercaPuno."
           motivo={tienda.suspendida_motivo ?? null}
         />
@@ -192,7 +202,32 @@ async function Resumen() {
         </SeccionPanel>
       </div>
 
-      <p className="mt-8 flex items-start gap-2.5 text-sm text-piedra-600">
+      <ul className="mt-10 divide-y divide-borde border-y border-borde">
+        <li className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3">
+          <p className="flex items-center gap-2.5 text-piedra-800">
+            <ChartColumn aria-hidden className="size-4.5 shrink-0 text-piedra-500" />
+            {visitasSemana === 0
+              ? "Esta semana aún no hay visitas a tu comercio ni a tus productos."
+              : `Esta semana: ${plural(visitasSemana, "visita", "visitas")}; ${plural(comoLlegarSemana, "persona pidió", "personas pidieron")} cómo llegar.`}
+          </p>
+          <Link href="/negocios/estadisticas" className="text-sm font-medium text-lago-700 enlace">
+            Ver estadísticas
+          </Link>
+        </li>
+        <li className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3">
+          <p className="flex items-center gap-2.5 text-piedra-800">
+            <Star aria-hidden className="size-4.5 shrink-0 text-piedra-500" />
+            {sinResponder.total > 0
+              ? `${plural(sinResponder.total, "reseña espera", "reseñas esperan")} tu respuesta.`
+              : "No tienes reseñas por responder."}
+          </p>
+          <Link href="/negocios/valoraciones" className="text-sm font-medium text-lago-700 enlace">
+            {sinResponder.total > 0 ? "Responder" : "Ver valoraciones"}
+          </Link>
+        </li>
+      </ul>
+
+      <p className="mt-6 flex items-start gap-2.5 text-sm text-piedra-600">
         <Heart aria-hidden className="mt-0.5 size-4 shrink-0 text-cielo-600" />
         {seguidores > 0
           ? `${seguidores === 1 ? "1 persona sigue" : `${seguidores} personas siguen`} a tu comercio. Reciben un aviso cuando publicas un producto o uno vuelve a tener stock.`

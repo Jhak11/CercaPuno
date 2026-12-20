@@ -11,6 +11,8 @@ import { Estrellas } from "@/components/valoraciones/estrellas";
 import { GaleriaProducto } from "@/components/producto/galeria-producto";
 import { InsigniaDisponibilidad } from "@/components/producto/insignia-disponibilidad";
 import { MarcaFrescura } from "@/components/producto/marca-frescura";
+import { PrecioProducto } from "@/components/producto/precio-producto";
+import { RegistrarVisita } from "@/components/analitica/registrar-visita";
 import { RejillaProductos, TarjetaProducto } from "@/components/producto/tarjeta-producto";
 import { MapaTienda } from "@/components/tienda/mapa-tienda";
 import { clasesBoton } from "@/components/ui/boton";
@@ -44,11 +46,12 @@ async function Ficha({ params }: { params: PageProps<"/producto/[id]">["params"]
   const p = await obtenerProducto(id);
   if (!p) notFound();
 
-  const mensaje = `Hola, vi "${p.nombre}" (${formatearPrecio(p.precio)}) en CercaPuno. ¿Lo tienen disponible?`;
+  const mensaje = `Hola, vi "${p.nombre}" (${formatearPrecio(p.precio_oferta ?? p.precio)}${p.precio_oferta !== null ? ", en oferta" : ""}) en CercaPuno. ¿Lo tienen disponible?`;
 
   return (
     <>
       <title>{`${p.nombre} · CercaPuno`}</title>
+      <RegistrarVisita tienda={p.tienda_id} producto={p.id} />
       <MigasDePan
         className="mb-5"
         migas={[
@@ -82,9 +85,7 @@ async function Ficha({ params }: { params: PageProps<"/producto/[id]">["params"]
             <div className="border-y border-borde py-5 sm:py-6">
               <InsigniaDisponibilidad estado={p.disponibilidad} completa className="text-sm" />
               <h1 className="mt-3 text-titulo font-semibold">{p.nombre}</h1>
-              <p className="mt-4 text-4xl font-bold tabular-nums tracking-tight text-piedra-900">
-                {formatearPrecio(p.precio)}
-              </p>
+              <PrecioProducto precio={p.precio} oferta={p} titulo={p.oferta_titulo} variante="ficha" className="mt-4" />
               <p className="mt-1 text-sm text-piedra-600">
                 Precio declarado por el comercio. Puede variar: confírmalo al consultar.
               </p>
@@ -103,6 +104,7 @@ async function Ficha({ params }: { params: PageProps<"/producto/[id]">["params"]
                   numero={p.tienda_whatsapp}
                   destinatario={p.tienda}
                   tienda={{ id: p.tienda_id, slug: p.tienda_slug }}
+
                   mensaje={mensaje}
                   className="flex-1"
                 />
@@ -154,6 +156,7 @@ async function Ficha({ params }: { params: PageProps<"/producto/[id]">["params"]
             numero={p.tienda_whatsapp}
             destinatario={p.tienda}
             tienda={{ id: p.tienda_id, slug: p.tienda_slug }}
+
             mensaje={mensaje}
             etiqueta="Consultar"
             tamano="md"
@@ -203,6 +206,8 @@ function Ubicacion({ p }: { p: ProductoDetalle }) {
         Ubicación del comercio
       </h2>
       <MapaTienda
+        tiendaId={p.tienda_id}
+        productoId={p.id}
         lat={p.tienda_lat}
         lng={p.tienda_lng}
         nombre={p.tienda}

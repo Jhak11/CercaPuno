@@ -29,6 +29,8 @@ export function ProgresoLectura({
     visible: false,
     actual: null as string | null,
     tope: 0,
+    // Secciones presentes en la página (una sección que llega vacía, p. ej. sin ofertas, no se lista)
+    presentes: "",
   });
 
   useEffect(() => {
@@ -40,19 +42,22 @@ export function ProgresoLectura({
       const portada = document.getElementById(alAsomar);
       const visible = portada ? portada.getBoundingClientRect().bottom < 0 : window.scrollY > window.innerHeight * 0.6;
       let actual: string | null = null;
+      const ids: string[] = [];
       for (const s of secciones) {
         const el = document.getElementById(s.id);
+        if (el) ids.push(s.id);
         if (el && el.getBoundingClientRect().top < window.innerHeight * 0.45) actual = s.id;
       }
+      const presentes = ids.join(" ");
       // La barra va pegada al borde inferior de la cabecera fija (que se compacta)
       const tope = Math.max(
         0,
         document.querySelector("body > header, header.sticky")?.getBoundingClientRect().bottom ?? 0,
       );
       setEstado((e) =>
-        e.pct === pct && e.visible === visible && e.actual === actual && e.tope === tope
+        e.pct === pct && e.visible === visible && e.actual === actual && e.tope === tope && e.presentes === presentes
           ? e
-          : { pct, visible, actual, tope },
+          : { pct, visible, actual, tope, presentes },
       );
     };
     const programar = () => {
@@ -168,27 +173,29 @@ export function ProgresoLectura({
               </button>
             </div>
             <ol>
-              {secciones.map((s) => (
-                <li key={s.id}>
-                  <button
-                    type="button"
-                    onClick={() => irA(s.id)}
-                    aria-current={actual === s.id ? "location" : undefined}
-                    className={cn(
-                      "interactivo flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-left text-sm",
-                      actual === s.id
-                        ? "bg-lago-50 font-semibold text-lago-800"
-                        : "text-piedra-700 hover:bg-piedra-100",
-                    )}
-                  >
-                    <span
-                      aria-hidden
-                      className={cn("size-1.5 rounded-full", actual === s.id ? "bg-cielo-500" : "bg-piedra-300")}
-                    />
-                    {s.etiqueta}
-                  </button>
-                </li>
-              ))}
+              {secciones
+                .filter((s) => !estado.presentes || estado.presentes.split(" ").includes(s.id))
+                .map((s) => (
+                  <li key={s.id}>
+                    <button
+                      type="button"
+                      onClick={() => irA(s.id)}
+                      aria-current={actual === s.id ? "location" : undefined}
+                      className={cn(
+                        "interactivo flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-left text-sm",
+                        actual === s.id
+                          ? "bg-lago-50 font-semibold text-lago-800"
+                          : "text-piedra-700 hover:bg-piedra-100",
+                      )}
+                    >
+                      <span
+                        aria-hidden
+                        className={cn("size-1.5 rounded-full", actual === s.id ? "bg-cielo-500" : "bg-piedra-300")}
+                      />
+                      {s.etiqueta}
+                    </button>
+                  </li>
+                ))}
             </ol>
           </nav>
         )}

@@ -5,6 +5,8 @@ import { Buscador, BuscadorEsqueleto } from "@/components/busqueda/buscador";
 import { Esqueleto } from "@/components/ui/varios";
 import { Campana } from "@/components/notificaciones/campana";
 import { contarNoLeidas, listarNotificaciones } from "@/lib/datos-notificaciones";
+import { miTienda } from "@/lib/datos-negocios";
+import { perfilDeAvisos } from "@/lib/modo";
 import { CabeceraFija } from "./cabecera-fija";
 import { MenuUsuario } from "./menu-usuario";
 import { NavGlobalEscritorio } from "./nav-global";
@@ -39,14 +41,17 @@ async function MenuConSesion() {
   // Vigente: refleja al instante un cambio de rol o una suspensión hechos por un administrador.
   const sesion = await obtenerSesionVigente();
   if (!sesion) return <MenuUsuario sesion={null} />;
-  const [conteo, recientes] = await Promise.all([
-    contarNoLeidas(sesion.id),
-    listarNotificaciones(sesion.id, { limite: 8 }),
+  // En el sitio, un comerciante o administrador usa su perfil de comprador: solo ve esos avisos
+  const perfil = perfilDeAvisos(sesion.rol, false);
+  const [conteo, recientes, tienda] = await Promise.all([
+    contarNoLeidas(sesion.id, perfil),
+    listarNotificaciones(sesion.id, { limite: 8, perfil }),
+    sesion.rol === "comerciante" ? miTienda(sesion.id) : null,
   ]);
   return (
     <div className="flex items-center gap-1">
       <Campana noLeidas={conteo.total} recientes={recientes} />
-      <MenuUsuario sesion={sesion} />
+      <MenuUsuario sesion={sesion} nombreComercio={tienda?.nombre} />
     </div>
   );
 }

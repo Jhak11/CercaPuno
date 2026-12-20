@@ -1,5 +1,19 @@
 import "server-only";
-import { comoUsuario, esUuid } from "./db";
+import { comoUsuario, esUuid, type Tx } from "./db";
+import { TIPOS_SOLO_COMPRADOR, type Perfil } from "./modo";
+
+/** Avisos negocio-only: pedidos del rubro, pedidos cerrados que respondí y valoraciones recibidas. */
+const TIPOS_SOLO_PANEL = ["solicitud_nueva", "solicitud_cerrada", "valoracion_nueva"];
+
+/**
+ * Filtro por perfil (comprador o panel) para comerciantes y administradores.
+ * Sin perfil (consumidores) se ven todos los avisos.
+ */
+function filtroPerfil(tx: Tx, perfil?: Perfil) {
+  if (perfil === "comprador") return tx`and not (tipo = any(${TIPOS_SOLO_PANEL}::text[]))`;
+  if (perfil === "panel") return tx`and not (tipo = any(${TIPOS_SOLO_COMPRADOR}::text[]))`;
+  return tx``;
+}
 
 export type TipoNotificacion =
   | "respuesta_nueva"
@@ -9,7 +23,8 @@ export type TipoNotificacion =
   | "valoracion_nueva"
   | "tienda_novedad"
   | "moderacion"
-  | "reporte_resuelto";
+  | "reporte_resuelto"
+  | "valoracion_respondida";
 
 export type Notificacion = {
   id: string;
@@ -29,9 +44,14 @@ export type ConteoNotificaciones = {
   negocio_respuestas: number; // solicitudes cerradas que respondí (comerciante)
 };
 
-export const SIN_NOTIFICACIONES: ConteoNotificaciones = { total: 0, solicitudes: 0, negocio_solicitudes: 0, negocio_respuestas: 0 };
+export const SIN_NOTIFICACIONES: ConteoNotificaciones = {
+  total: 0,
+  solicitudes: 0,
+  negocio_solicitudes: 0,
+  negocio_respuestas: 0,
+};
 
-export async function contarNoLeidas(usuarioId: string): Promise<ConteoNotificaciones> {
+export async function contarNoLeidas(usuarioId: string, perfil?: Perfil): Promise<ConteoNotificaciones> {
   const [f] = await comoUsuario(
     usuarioId,
     (tx) => tx<{ total: number; solicitudes: number; negocio_solicitudes: number; negocio_respuestas: number }[]>`
@@ -39,18 +59,21 @@ export async function contarNoLeidas(usuarioId: string): Promise<ConteoNotificac
              count(*) filter (where tipo in ('respuesta_nueva', 'respuesta_actualizada'))::int as solicitudes,
              count(*) filter (where tipo = 'solicitud_nueva')::int as negocio_solicitudes,
              count(*) filter (where tipo = 'solicitud_cerrada')::int as negocio_respuestas
-      from notificaciones where usuario_id = ${usuarioId}::uuid and not leida`,
+      from notificaciones where usuario_id = ${usuarioId}::uuid and not leida ${filtroPerfil(tx, perfil)}`,
   );
   return f ?? SIN_NOTIFICACIONES;
 }
 
-export async function listarNotificaciones(usuarioId: string, opciones: { limite?: number; soloNoLeidas?: boolean } = {}) {
+export async function listarNotificaciones(
+  usuarioId: string,
+  opciones: { limite?: number; soloNoLeidas?: boolean; perfil?: Perfil } = {},
+) {
   return comoUsuario(
     usuarioId,
     (tx) => tx<Notificacion[]>`
       select id, tipo, titulo, cuerpo, enlace, leida, creado_en
       from notificaciones
-      where usuario_id = ${usuarioId}::uuid ${opciones.soloNoLeidas ? tx`and not leida` : tx``}
+      where usuario_id = ${usuarioId}::uuid ${opciones.soloNoLeidas ? tx`and not leida` : tx``} ${filtroPerfil(tx, opciones.perfil)}
       order by creado_en desc
       limit ${opciones.limite ?? 50}`,
   );
@@ -70,10 +93,17 @@ export async function marcarLeidasPorEnlace(usuarioId: string, enlace: string) {
   return filas.length;
 }
 
-export async function marcarTodasLeidas(usuarioId: string) {
-  await comoUsuario(usuarioId, (tx) => tx`update notificaciones set leida = true where usuario_id = ${usuarioId}::uuid and not leida`);
+export async function marcarTodasLeidas(usuarioId: string, perfil?: Perfil) {
+  await comoUsuario(
+    usuarioId,
+    (tx) =>
+      tx`update notificaciones set leida = true where usuario_id = ${usuarioId}::uuid and not leida ${filtroPerfil(tx, perfil)}`,
+  );
 }
 
-export async function borrarLeidas(usuarioId: string) {
-  await comoUsuario(usuarioId, (tx) => tx`delete from notificaciones where usuario_id = ${usuarioId}::uuid and leida`);
+export async function borrarLeidas(usuarioId: string, perfil?: Perfil) {
+  await comoUsuario(
+    usuarioId,
+    (tx) => tx`delete from notificaciones where usuario_id = ${usuarioId}::uuid and leida ${filtroPerfil(tx, perfil)}`,
+  );
 }

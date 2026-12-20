@@ -4,7 +4,11 @@ import { FormularioTienda } from "@/components/negocios/formulario-tienda";
 import { Esqueleto } from "@/components/ui/varios";
 import { PerfilCompleto } from "@/components/negocios/perfil-completo";
 import { horariosDeTienda, obtenerCategorias, obtenerZonas } from "@/lib/datos";
-import { miTienda } from "@/lib/datos-negocios";
+import Link from "next/link";
+import { Plus } from "lucide-react";
+import { CupoPlan } from "@/components/negocios/cupo-plan";
+import { clasesBoton } from "@/components/ui/boton";
+import { miPlan, miTienda, misTiendas } from "@/lib/datos-negocios";
 import { exigirComerciante } from "@/lib/sesion";
 import { TituloPanel } from "@/components/panel/panel";
 
@@ -20,7 +24,13 @@ export default function PaginaMiTienda() {
 
 async function Contenido() {
   const sesion = await exigirComerciante("/negocios/tienda");
-  const [tienda, categorias, zonas] = await Promise.all([miTienda(sesion.id), obtenerCategorias(), obtenerZonas()]);
+  const [tienda, categorias, zonas, comercios, plan] = await Promise.all([
+    miTienda(sesion.id),
+    obtenerCategorias(),
+    obtenerZonas(),
+    misTiendas(sesion.id),
+    miPlan(sesion.id),
+  ]);
   const horarios = tienda ? await horariosDeTienda(tienda.id) : [];
   return (
     <>
@@ -37,6 +47,24 @@ async function Contenido() {
       <div className="border-y animar-entrada max-w-3xl border-borde py-5 sm:py-8">
         <FormularioTienda tienda={tienda} categorias={categorias} zonas={zonas} horarios={horarios} />
       </div>
+      {tienda && (
+        <CupoPlan
+          className="mt-10 max-w-3xl"
+          usados={comercios.length}
+          maximo={plan.max_comercios}
+          plan={plan.nombre}
+          unidad={["comercio", "comercios"]}
+          detalle="por cuenta"
+        >
+          {comercios.length < plan.max_comercios ? (
+            <Link href="/negocios/tienda/nuevo" className={clasesBoton("secundario")}>
+              <Plus /> Agregar otro comercio
+            </Link>
+          ) : (
+            <p className="text-sm text-piedra-600">Cambia de comercio desde el selector de la cabecera.</p>
+          )}
+        </CupoPlan>
+      )}
     </>
   );
 }

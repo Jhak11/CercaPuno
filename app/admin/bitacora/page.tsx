@@ -25,6 +25,7 @@ function enlace(b: EntradaBitacora) {
     case "producto":
     case "solicitud":
     case "respuesta":
+    case "valoracion":
       return `/admin/reportes/${b.objetivo_tipo}/${b.objetivo_id}`;
     case "categoria":
       return "/admin/taxonomia/categorias";

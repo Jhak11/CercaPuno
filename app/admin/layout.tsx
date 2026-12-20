@@ -1,4 +1,5 @@
 import { EncabezadoPanel } from "@/components/navegacion/encabezado-panel";
+import { AvisoCambioPerfil } from "@/components/navegacion/cambio-perfil";
 import { Suspense } from "react";
 import { ProgresoNavegacion } from "@/components/navegacion/progreso-navegacion";
 import { RastreadorHistorial } from "@/components/navegacion/boton-volver";
@@ -11,6 +12,7 @@ export default function LayoutAdmin({ children }: LayoutProps<"/admin">) {
     <>
       <Suspense fallback={null}>
         <RastreadorHistorial />
+        <AvisoCambioPerfil entorno="admin" />
         <ProgresoNavegacion className="bg-lago-200" />
       </Suspense>
       <EncabezadoPanel entorno="admin" />

@@ -49,7 +49,7 @@ function popup(t: TiendaMapa) {
     .slice(0, 3)
     .map(
       (p) =>
-        `<li><a data-interno href="/producto/${p.id}">${esc(p.nombre)}</a><span class="popup-precio">${esc(formatearPrecio(p.precio))}</span><span class="popup-disp popup-disp--${p.disponibilidad}">${DISPONIBILIDAD[p.disponibilidad].corta}</span></li>`,
+        `<li><a data-interno href="/producto/${p.id}">${esc(p.nombre)}</a><span class="popup-precio">${esc(formatearPrecio(p.precio))}${p.descuento !== null ? ` · −${p.descuento} %` : ""}</span><span class="popup-disp popup-disp--${p.disponibilidad}">${DISPONIBILIDAD[p.disponibilidad].corta}</span></li>`,
     )
     .join("");
   const mas =

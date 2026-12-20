@@ -9,7 +9,7 @@ export function SelectorOrden({ filtros }: { filtros: FiltrosBusqueda }) {
   const router = useRouter();
   const conUbicacion = filtros.lat !== null;
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2 max-sm:min-w-0 max-sm:flex-1">
       <label htmlFor="orden" className="hidden text-sm text-piedra-700 sm:block">
         Ordenar por
       </label>
@@ -17,7 +17,7 @@ export function SelectorOrden({ filtros }: { filtros: FiltrosBusqueda }) {
         id="orden"
         value={filtros.orden}
         onChange={(e) => router.push(urlBusqueda(filtros, { orden: e.target.value as Orden, pag: 1 }))}
-        className={clasesInput(false, "w-auto pr-8 text-sm")}
+        className={clasesInput(false, "w-auto pr-8 text-sm max-sm:w-full max-sm:min-w-0")}
         aria-label="Ordenar resultados"
       >
         {(Object.keys(ORDENES) as Orden[])

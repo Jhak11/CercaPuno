@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useTransition } from "react";
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { Bookmark, ChevronDown, LogOut, Megaphone, ShieldCheck, Store, UserCheck, UserRound } from "lucide-react";
-import { cambiarModoAccion, salir } from "@/app/acciones/auth";
+import { Bookmark, ChevronDown, LogOut, Megaphone, UserCheck, UserRound } from "lucide-react";
+import { salir } from "@/app/acciones/auth";
+import { PerfilesEnMenu, useCambiarPerfil } from "./cambio-perfil";
 import { clasesBoton } from "@/components/ui/boton";
 import type { Sesion } from "@/lib/jwt";
 import { ROLES } from "@/lib/taxonomia";
@@ -13,9 +14,11 @@ const item =
   "flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2.5 text-[0.9375rem] text-piedra-800 outline-none data-[highlighted]:bg-piedra-100 [&_svg]:size-4 [&_svg]:text-piedra-500";
 
 /** Navegación de utilidad: ingresar o menú de la cuenta. */
-export function MenuUsuario({ sesion }: { sesion: Sesion | null }) {
+export function MenuUsuario({ sesion, nombreComercio }: { sesion: Sesion | null; nombreComercio?: string }) {
   // Sin <form>: Radix desmonta el menú al elegir y el navegador cancelaría el envío.
   const [saliendo, iniciar] = useTransition();
+  const entorno = sesion?.rol === "administrador" ? "admin" : "negocios";
+  const cambio = useCambiarPerfil(entorno);
   if (!sesion) {
     return (
       <div className="flex items-center gap-2">
@@ -30,7 +33,10 @@ export function MenuUsuario({ sesion }: { sesion: Sesion | null }) {
   }
 
   const inicial = sesion.nombre.trim().charAt(0).toUpperCase() || "?";
+  const conPanel = sesion.rol === "administrador" || sesion.rol === "comerciante";
   return (
+    <>
+    {cambio.pantalla}
     <Menu.Root modal={false}>
       <Menu.Trigger
         className="flex h-11 items-center gap-2 rounded-xl pl-1.5 pr-2.5 text-piedra-800 hover:bg-piedra-100 data-[state=open]:bg-piedra-100"
@@ -50,20 +56,21 @@ export function MenuUsuario({ sesion }: { sesion: Sesion | null }) {
         >
           <div className="px-3 pb-2 pt-1.5">
             <p className="truncate font-semibold">{sesion.nombre}</p>
-            <p className="text-sm text-piedra-600">{ROLES[sesion.rol]}</p>
+            <p className="text-sm text-piedra-600">{conPanel ? "Perfil de comprador" : ROLES[sesion.rol]}</p>
           </div>
           <Menu.Separator className="my-1 h-px bg-piedra-200" />
-          {/* Un rol con panel está aquí en modo comprador: la vuelta a su entorno va primero */}
-          {(sesion.rol === "administrador" || sesion.rol === "comerciante") && (
+          {/* Un rol con panel está aquí en su perfil de comprador: el cambio de perfil va primero */}
+          {conPanel && (
             <>
-              <Menu.Item
-                className={`${item} font-semibold text-lago-800`}
-                disabled={saliendo}
-                onSelect={() => iniciar(() => cambiarModoAccion("panel"))}
-              >
-                {sesion.rol === "administrador" ? <ShieldCheck /> : <Store />}
-                Volver a CercaPuno {sesion.rol === "administrador" ? "Admin" : "Negocios"}
-              </Menu.Item>
+              <PerfilesEnMenu
+                activo="comprador"
+                entorno={entorno}
+                nombre={sesion.nombre}
+                nombrePanel={entorno === "admin" ? "CercaPuno Admin" : (nombreComercio ?? "Mi comercio")}
+                claseItem={item}
+                pendiente={cambio.pendiente || saliendo}
+                onCambiar={(p) => cambio.cambiar(p)}
+              />
               <Menu.Separator className="my-1 h-px bg-piedra-200" />
             </>
           )}
@@ -94,5 +101,6 @@ export function MenuUsuario({ sesion }: { sesion: Sesion | null }) {
         </Menu.Content>
       </Menu.Portal>
     </Menu.Root>
+    </>
   );
 }

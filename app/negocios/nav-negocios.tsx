@@ -2,7 +2,17 @@
 
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, MessageSquareReply, Megaphone, Package, Store } from "lucide-react";
+import {
+  BadgePercent,
+  ChartColumn,
+  LayoutDashboard,
+  MessageSquareReply,
+  Megaphone,
+  Package,
+  QrCode,
+  Star,
+  Store,
+} from "lucide-react";
 import { RielPanel, type ItemRiel } from "@/components/panel/riel-panel";
 import type { ConteoNotificaciones } from "@/lib/datos-notificaciones";
 
@@ -24,11 +34,23 @@ const ITEMS: {
     exacto: true,
   },
   {
+    href: "/negocios/estadisticas",
+    etiqueta: "Estadísticas",
+    descripcion: "Visitas y seguidores",
+    Icono: ChartColumn,
+  },
+  {
     href: "/negocios/productos",
     etiqueta: "Mis productos",
     descripcion: "Publica y actualiza el stock",
     Icono: Package,
     grupo: "Catálogo",
+  },
+  {
+    href: "/negocios/ofertas",
+    etiqueta: "Ofertas",
+    descripcion: "Descuentos con fecha de fin",
+    Icono: BadgePercent,
   },
   {
     href: "/negocios/pedidos",
@@ -48,11 +70,23 @@ const ITEMS: {
     aviso: "novedades",
   },
   {
+    href: "/negocios/valoraciones",
+    etiqueta: "Valoraciones",
+    descripcion: "Reseñas y tus respuestas",
+    Icono: Star,
+  },
+  {
     href: "/negocios/tienda",
     etiqueta: "Mi comercio",
     descripcion: "Perfil, horario y ubicación",
     Icono: Store,
     grupo: "Comercio",
+  },
+  {
+    href: "/negocios/compartir",
+    etiqueta: "Compartir",
+    descripcion: "QR para el mostrador y enlace",
+    Icono: QrCode,
   },
 ];
 

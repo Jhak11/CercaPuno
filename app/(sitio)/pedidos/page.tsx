@@ -7,7 +7,6 @@ import { TarjetaSolicitud } from "@/components/solicitud/tarjeta-solicitud";
 import { clasesBoton } from "@/components/ui/boton";
 import { Esqueleto, EstadoVacio, MigasDePan } from "@/components/ui/varios";
 import { obtenerCategorias, obtenerZonas } from "@/lib/datos";
-import { miTienda } from "@/lib/datos-negocios";
 import { estadisticasPedidos, listarSolicitudesAbiertas } from "@/lib/datos-solicitudes";
 import { hayFiltrosPedidos, leerFiltrosPedidos } from "@/lib/pedidos";
 import { obtenerSesion } from "@/lib/sesion";
@@ -98,11 +97,11 @@ async function Estadisticas() {
 async function Lista({ searchParams }: { searchParams: PageProps<"/pedidos">["searchParams"] }) {
   const f = leerFiltrosPedidos(await searchParams);
   const sesion = await obtenerSesion();
-  const tienda = sesion?.rol === "comerciante" ? await miTienda(sesion.id) : null;
   const [categorias, zonas, pedidos] = await Promise.all([
     obtenerCategorias(),
     obtenerZonas(),
-    listarSolicitudesAbiertas({ ...f, excluirRespondidasPor: tienda?.id }, sesion?.id),
+    // Sitio = perfil de comprador: no se mezcla la vista del comercio ("sin contar los que respondiste")
+    listarSolicitudesAbiertas(f, sesion?.id),
   ]);
 
   return (
@@ -121,7 +120,6 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/pedidos">["se
         <strong className="font-semibold text-piedra-900">
           {plural(pedidos.length, "pedido abierto", "pedidos abiertos")}
         </strong>
-        {tienda && <> · sin contar los que ya respondiste</>}
       </p>
       {pedidos.length === 0 ? (
         <EstadoVacio

@@ -2,7 +2,17 @@ import Form from "next/form";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowUpRight, Clock, Megaphone, Navigation, Package, PackageOpen, Search, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  BadgePercent,
+  Clock,
+  Megaphone,
+  Navigation,
+  Package,
+  PackageOpen,
+  Search,
+  X,
+} from "lucide-react";
 import { clasesBoton } from "@/components/ui/boton";
 import { clasesInput } from "@/components/ui/campo";
 import { Paginacion } from "@/components/ui/paginacion";
@@ -15,8 +25,10 @@ import { MapaTienda } from "@/components/tienda/mapa-tienda";
 import { EstadoApertura, HorarioSemanal } from "@/components/tienda/estado-apertura";
 import { CalificarTienda } from "@/components/valoraciones/calificar-tienda";
 import { Estrellas, FilaEstrellas } from "@/components/valoraciones/estrellas";
-import { miTienda } from "@/lib/datos-negocios";
-import { miValoracion } from "@/lib/datos-valoraciones";
+import { esMiComercio } from "@/lib/datos-negocios";
+import { miResena, resenasDeTienda } from "@/lib/datos-valoraciones";
+import { ComentarioResena } from "@/components/valoraciones/comentario-resena";
+import { ListaResenas } from "@/components/valoraciones/lista-resenas";
 import { obtenerSesion } from "@/lib/sesion";
 import { TarjetaTienda } from "@/components/tienda/tarjeta-tienda";
 import { CompartirComercio } from "@/components/tienda/compartir-comercio";
@@ -26,6 +38,7 @@ import { Esqueleto, EstadoVacio, MigasDePan, TituloSeccion } from "@/components/
 import { RejillaEsqueleto } from "@/components/ui/esqueletos";
 import {
   catalogoDeTienda,
+  campanasVigentes,
   distribucionValoraciones,
   horariosDeTienda,
   obtenerTienda,
@@ -33,7 +46,9 @@ import {
   type TiendaDetalle,
 } from "@/lib/datos";
 import { DISPONIBILIDAD, POR_PAGINA_TIENDA, type Disponibilidad } from "@/lib/taxonomia";
-import { cn, enlaceMapa, formatearTelefono, plural } from "@/lib/utils";
+import { cn, formatearDia, formatearTelefono, plural } from "@/lib/utils";
+import { EnlaceComoLlegar } from "@/components/analitica/enlace-como-llegar";
+import { RegistrarVisita } from "@/components/analitica/registrar-visita";
 
 export default function PaginaTienda({ params, searchParams }: PageProps<"/comercios/[slug]">) {
   return (
@@ -67,6 +82,7 @@ async function Perfil({ params, searchParams }: Pick<PageProps<"/comercios/[slug
   return (
     <>
       <title>{`${t.nombre} · CercaPuno`}</title>
+      <RegistrarVisita tienda={t.id} />
       <MigasDePan
         className="mb-5"
         migas={[
@@ -119,6 +135,9 @@ async function Perfil({ params, searchParams }: Pick<PageProps<"/comercios/[slug
                 </span>
               </p>
             )}
+            <Suspense fallback={null}>
+              <Campanas tiendaId={t.id} />
+            </Suspense>
             <EstadoApertura estado={t.apertura} className="mt-3 text-base" />
             <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-piedra-700">
               <li className="flex items-center gap-1.5">
@@ -160,6 +179,7 @@ async function Perfil({ params, searchParams }: Pick<PageProps<"/comercios/[slug
           <div id="ubicacion" className="scroll-mt-32 lg:pt-6">
             <h2 className="sr-only">Ubicación</h2>
             <MapaTienda
+              tiendaId={t.id}
               lat={t.lat}
               lng={t.lng}
               nombre={t.nombre}
@@ -194,15 +214,15 @@ async function Perfil({ params, searchParams }: Pick<PageProps<"/comercios/[slug
             className="flex-1"
           />
           {t.lat !== null && t.lng !== null && (
-            <a
-              href={enlaceMapa(t.lat, t.lng)}
-              target="_blank"
-              rel="noopener noreferrer"
+            <EnlaceComoLlegar
+              lat={t.lat}
+              lng={t.lng}
+              tienda={t.id}
               className={clasesBoton("secundario", "md", "flex-1")}
             >
               <Navigation /> Cómo llegar <ArrowUpRight aria-hidden className="-ml-1 opacity-70" />
               <span className="sr-only"> (se abre en otra pestaña)</span>
-            </a>
+            </EnlaceComoLlegar>
           )}
           <CompartirComercio nombre={t.nombre} ruta={`/comercios/${t.slug}`} soloIcono />
         </div>
@@ -267,7 +287,7 @@ async function Perfil({ params, searchParams }: Pick<PageProps<"/comercios/[slug
       </Suspense>
 
       <Suspense fallback={<Esqueleto className="mt-12 h-48" />}>
-        <Valoraciones tienda={t} />
+        <Valoraciones tienda={t} todas={sp.resenas === "todas"} />
       </Suspense>
 
       <Suspense fallback={null}>
@@ -396,12 +416,39 @@ async function BloqueHorario({ tiendaId, nota }: { tiendaId: string; nota: strin
   );
 }
 
-async function Valoraciones({ tienda: t }: { tienda: TiendaDetalle }) {
+/** Campañas vigentes del comercio: «−10 % en Moda · Campaña de frío · hasta el 24 dic». */
+async function Campanas({ tiendaId }: { tiendaId: string }) {
+  const campanas = await campanasVigentes(tiendaId);
+  if (campanas.length === 0) return null;
+  return (
+    <ul className="mt-3 flex max-w-2xl flex-col gap-1.5" aria-label="Ofertas vigentes del comercio">
+      {campanas.map((c) => (
+        <li
+          key={c.id}
+          className="flex items-start gap-2 rounded-xl border border-cielo-200 bg-cielo-50 px-3.5 py-2.5 text-cielo-800"
+        >
+          <BadgePercent aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span>
+            <strong className="font-semibold">
+              −{Math.round(c.valor)} % {c.categoria ? `en ${c.categoria}` : "en todo el comercio"}
+            </strong>
+            {c.titulo && <> · {c.titulo}</>} · hasta el {formatearDia(c.hasta)}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const RESENAS_VISIBLES = 5;
+
+async function Valoraciones({ tienda: t, todas }: { tienda: TiendaDetalle; todas: boolean }) {
   const sesion = await obtenerSesion();
-  const [distribucion, mia, propia] = await Promise.all([
+  const [distribucion, mia, propia, { resenas, total }] = await Promise.all([
     distribucionValoraciones(t.id),
-    sesion ? miValoracion(sesion.id, t.id) : null,
-    sesion?.rol === "comerciante" ? miTienda(sesion.id).then((m) => m?.id === t.id) : false,
+    sesion ? miResena(sesion.id, t.id) : null,
+    sesion?.rol === "comerciante" ? esMiComercio(sesion.id, t.id) : false,
+    resenasDeTienda(t.id, { limite: todas ? 50 : RESENAS_VISIBLES, usuarioId: sesion?.id }),
   ]);
   const max = Math.max(1, ...distribucion.map((d) => d.cantidad));
   return (
@@ -442,12 +489,61 @@ async function Valoraciones({ tienda: t }: { tienda: TiendaDetalle }) {
             <CalificarTienda
               tiendaId={t.id}
               tiendaNombre={t.nombre}
-              actual={mia}
+              actual={mia?.puntuacion ?? null}
               conSesion={!!sesion}
               volverA={`/comercios/${t.slug}#valoraciones`}
             />
           )}
         </div>
+      </div>
+
+      {/* El comentario es un paso opcional que aparece después de las estrellas */}
+      {mia && !propia && (
+        <div className="mt-6 max-w-2xl">
+          <ComentarioResena
+            key={mia.comentario ?? ""}
+            tiendaId={t.id}
+            tiendaNombre={t.nombre}
+            slug={t.slug}
+            comentario={mia.comentario}
+            oculto={mia.oculto}
+            respuesta={mia.respuesta}
+          />
+        </div>
+      )}
+
+      <div className="mt-8">
+        <div className="mb-1 flex flex-wrap items-end justify-between gap-2">
+          <h3 className="font-sans text-lg font-semibold">
+            {total > 0 ? `Lo que dicen los compradores (${total})` : "Lo que dicen los compradores"}
+          </h3>
+          {propia && total > 0 && (
+            <Link href="/negocios/valoraciones" className="text-sm font-medium text-lago-700 enlace">
+              Responder desde CercaPuno Negocios
+            </Link>
+          )}
+        </div>
+        {total === 0 ? (
+          <p className="border-y border-borde py-5 text-piedra-700">
+            Aún nadie dejó un comentario.{" "}
+            {propia
+              ? "Cuando un comprador comente, te avisaremos para que puedas responder."
+              : "Cuéntales a otros cómo te fue."}
+          </p>
+        ) : (
+          <>
+            <ListaResenas resenas={resenas} tiendaNombre={t.nombre} />
+            {!todas && total > RESENAS_VISIBLES && (
+              <Link
+                href={`/comercios/${t.slug}?resenas=todas#valoraciones`}
+                scroll={false}
+                className={clasesBoton("secundario", "md", "mt-4")}
+              >
+                Ver las {total} reseñas
+              </Link>
+            )}
+          </>
+        )}
       </div>
     </section>
   );

@@ -69,3 +69,24 @@ export function enlaceMapa(lat: number, lng: number) {
 export function hoyEnPuno() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(new Date());
 }
+
+/**
+ * Fecha sin hora (columna `date`): "24 dic". postgres.js la entrega como medianoche UTC,
+ * por eso se formatea en UTC y no en la hora de Puno (que la correría al día anterior).
+ */
+export function formatearDia(fecha: Date | string, conAnio = false): string {
+  const d = typeof fecha === "string" ? new Date(`${fecha.slice(0, 10)}T00:00:00Z`) : fecha;
+  return new Intl.DateTimeFormat("es-PE", {
+    day: "numeric",
+    month: "short",
+    ...(conAnio ? { year: "numeric" } : {}),
+    timeZone: "UTC",
+  })
+    .format(d)
+    .replace(".", "");
+}
+
+/** YYYY-MM-DD de una fecha sin hora (para inputs type="date"). */
+export function diaIso(fecha: Date | string): string {
+  return typeof fecha === "string" ? fecha.slice(0, 10) : fecha.toISOString().slice(0, 10);
+}

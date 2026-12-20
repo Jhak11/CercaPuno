@@ -83,6 +83,8 @@ const objetivoSql = `
     when 'respuesta' then (select 'Respuesta de ' || t.nombre || ' a «' || s.nombre || '»'
                            from respuestas x join tiendas t on t.id = x.tienda_id join solicitudes s on s.id = x.solicitud_id
                            where x.id = r.objetivo_id)
+    when 'valoracion' then (select 'Reseña sobre «' || t.nombre || '»'
+                            from valoraciones x join tiendas t on t.id = x.tienda_id where x.id = r.objetivo_id)
   end`;
 
 const ocultoSql = `
@@ -91,6 +93,7 @@ const ocultoSql = `
     when 'tienda'    then (select t.suspendida_en is not null from tiendas t where t.id = r.objetivo_id)
     when 'solicitud' then (select s.oculto_en is not null from solicitudes s where s.id = r.objetivo_id)
     when 'respuesta' then (select x.oculto_en is not null from respuestas x where x.id = r.objetivo_id)
+    when 'valoracion' then (select x.oculto_en is not null from valoraciones x where x.id = r.objetivo_id)
   end`;
 
 export type GrupoReportes = {
@@ -176,6 +179,13 @@ export async function obtenerObjetivo(adminId: string, tipo: TipoObjetivo, id: s
         select 'solicitud' as tipo, s.id, s.nombre, s.caracteristicas as descripcion, '/pedidos/' || s.id as enlace_publico,
                s.oculto_en, s.oculto_motivo, autor_de_solicitud(s.id) as dueno_id, pf.nombre as dueno, null as tienda, s.estado::text as extra
         from solicitudes s join perfiles pf on pf.id = autor_de_solicitud(s.id) where s.id = ${id}::uuid`;
+    } else if (tipo === "valoracion") {
+      [objetivo] = await tx<ObjetivoModerable[]>`
+        select 'valoracion' as tipo, v.id, 'Reseña sobre «' || t.nombre || '»' as nombre, v.comentario as descripcion,
+               '/comercios/' || t.slug || '#valoraciones' as enlace_publico, v.oculto_en, v.oculto_motivo,
+               v.usuario_id as dueno_id, pf.nombre as dueno, t.nombre as tienda, v.puntuacion || ' de 5 estrellas' as extra
+        from valoraciones v join tiendas t on t.id = v.tienda_id join perfiles pf on pf.id = v.usuario_id
+        where v.id = ${id}::uuid`;
     } else {
       [objetivo] = await tx<ObjetivoModerable[]>`
         select 'respuesta' as tipo, r.id, 'Respuesta a «' || s.nombre || '»' as nombre, r.mensaje as descripcion,

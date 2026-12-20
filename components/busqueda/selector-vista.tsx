@@ -44,7 +44,8 @@ export function SelectorVista({ filtros }: { filtros: FiltrosBusqueda }) {
             )}
           >
             <Icono aria-hidden className="size-4" />
-            {etiqueta}
+            {/* En pantallas angostas, solo el ícono: la barra fija de /buscar cabe en una fila */}
+            <span className="max-[479px]:sr-only">{etiqueta}</span>
           </Link>
         );
       })}

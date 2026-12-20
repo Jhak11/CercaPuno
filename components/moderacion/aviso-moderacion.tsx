@@ -10,10 +10,13 @@ export function AvisoModeracion({
   titulo,
   motivo,
   className,
+  ayuda = "/ayuda#moderacion",
 }: {
   titulo: string;
   motivo: string | null;
   className?: string;
+  /** En un panel, su propia ayuda: no se saca al usuario de su entorno. */
+  ayuda?: string;
 }) {
   return (
     <div role="status" className={cn("flex gap-3 rounded-xl border border-aviso-100 bg-aviso-50 p-4 text-aviso-700", className)}>
@@ -23,7 +26,7 @@ export function AvisoModeracion({
         {motivo && <p className="mt-0.5 text-sm">Motivo: {motivo}</p>}
         <p className="mt-1 text-sm">
           Solo tú lo ves. Si crees que es un error,{" "}
-          <Link href="/ayuda#moderacion" className="font-medium underline">
+          <Link href={ayuda} className="font-medium underline">
             cuéntanos desde Ayuda
           </Link>
           .

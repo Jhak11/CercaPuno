@@ -2,7 +2,7 @@ import { ORDENES, type Disponibilidad, type Orden } from "./taxonomia";
 
 /**
  * Estado de la búsqueda en la URL (compartible y navegable con "atrás").
- * /buscar?q=&cat=&disp=&zona=&min=&max=&orden=&lat=&lng=&radio=&abierto=&vista=&pag=
+ * /buscar?q=&cat=&disp=&zona=&min=&max=&orden=&lat=&lng=&radio=&abierto=&oferta=&vista=&pag=
  */
 export type FiltrosBusqueda = {
   q: string;
@@ -16,6 +16,8 @@ export type FiltrosBusqueda = {
   lng: number | null;
   radio: number | null;
   abierto: boolean;
+  /** Solo productos con oferta vigente */
+  oferta: boolean;
   vista: "lista" | "mapa";
   pag: number;
 };
@@ -48,16 +50,35 @@ export function leerFiltros(sp: ParamsUrl): FiltrosBusqueda {
     lng: tieneUbicacion ? lng : null,
     radio: tieneUbicacion ? decimal(uno(sp.radio)) : null,
     abierto: uno(sp.abierto) === "1",
+    oferta: uno(sp.oferta) === "1",
     vista: uno(sp.vista) === "mapa" ? "mapa" : "lista",
     pag: Math.max(1, entero(uno(sp.pag)) ?? 1),
   };
 }
 
 /** Construye la URL de /buscar con cambios sobre los filtros actuales. */
-export function urlBusqueda(f: Partial<FiltrosBusqueda>, cambios: Partial<Record<keyof FiltrosBusqueda, unknown>> = {}) {
+export function urlBusqueda(
+  f: Partial<FiltrosBusqueda>,
+  cambios: Partial<Record<keyof FiltrosBusqueda, unknown>> = {},
+) {
   const todo = { ...f, ...cambios } as Record<string, unknown>;
   const p = new URLSearchParams();
-  for (const clave of ["q", "cat", "disp", "zona", "min", "max", "orden", "lat", "lng", "radio", "abierto", "vista", "pag"]) {
+  for (const clave of [
+    "q",
+    "cat",
+    "disp",
+    "zona",
+    "min",
+    "max",
+    "orden",
+    "lat",
+    "lng",
+    "radio",
+    "abierto",
+    "oferta",
+    "vista",
+    "pag",
+  ]) {
     const v = todo[clave];
     if (v === null || v === undefined || v === "" || v === false) continue;
     if (v === true) {

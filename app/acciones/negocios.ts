@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { esUuid } from "@/lib/db";
@@ -11,15 +12,26 @@ import {
   confirmarVigencia,
   eliminarProducto,
   guardarProducto,
+  COOKIE_COMERCIO,
+  esMiComercio,
   guardarTienda,
+  miPlan,
   miProducto,
   miTienda,
   MAX_FOTOS_EXTRA,
 } from "@/lib/datos-negocios";
 import { ErrorImagen, guardarImagen } from "@/lib/imagenes";
-import { camposDe, disponibilidad, erroresDe, idOpcional, precioOpcional, textoOpcional, type EstadoForm } from "@/lib/formularios";
+import {
+  camposDe,
+  disponibilidad,
+  erroresDe,
+  idOpcional,
+  precioOpcional,
+  textoOpcional,
+  type EstadoForm,
+} from "@/lib/formularios";
 import { obtenerSesionVigente } from "@/lib/sesion";
-import { MENSAJE_LIMITE, type Disponibilidad } from "@/lib/taxonomia";
+import { mensajeLimiteComercios, mensajeLimiteProductos, type Disponibilidad } from "@/lib/taxonomia";
 
 const esLimite = (e: unknown) => e instanceof Error && e.message.includes("LIMITE_PRODUCTOS");
 
@@ -67,12 +79,14 @@ const esquemaHorarios = z
   .max(14)
   .superRefine((turnos, ctx) => {
     for (const t of turnos) {
-      if (t.abre >= t.cierra) ctx.addIssue({ code: "custom", message: "La hora de cierre debe ser posterior a la de apertura." });
+      if (t.abre >= t.cierra)
+        ctx.addIssue({ code: "custom", message: "La hora de cierre debe ser posterior a la de apertura." });
     }
     for (let d = 1; d <= 7; d++) {
       const delDia = turnos.filter((t) => t.dia === d).sort((a, b) => a.abre.localeCompare(b.abre));
       if (delDia.length > 2) ctx.addIssue({ code: "custom", message: "Máximo dos turnos por día." });
-      if (delDia.length === 2 && delDia[1].abre < delDia[0].cierra) ctx.addIssue({ code: "custom", message: "Los turnos de un mismo día no pueden cruzarse." });
+      if (delDia.length === 2 && delDia[1].abre < delDia[0].cierra)
+        ctx.addIssue({ code: "custom", message: "Los turnos de un mismo día no pueden cruzarse." });
     }
   });
 
@@ -80,7 +94,9 @@ function leerHorarios(valor: FormDataEntryValue | null) {
   if (typeof valor !== "string" || valor === "") return { ok: true as const, datos: undefined };
   try {
     const r = esquemaHorarios.safeParse(JSON.parse(valor));
-    return r.success ? { ok: true as const, datos: r.data } : { ok: false as const, error: r.error.issues[0]?.message ?? "Horario no válido" };
+    return r.success
+      ? { ok: true as const, datos: r.data }
+      : { ok: false as const, error: r.error.issues[0]?.message ?? "Horario no válido" };
   } catch {
     return { ok: false as const, error: "Horario no válido" };
   }
@@ -89,28 +105,86 @@ function leerHorarios(valor: FormDataEntryValue | null) {
 export async function guardarTiendaAccion(_prev: EstadoForm, form: FormData): Promise<EstadoForm> {
   const s = await comerciante();
   if (!s) return { error: "Necesitas una cuenta de comerciante." };
-  const campos = camposDe(form, ["nombre", "rubro_id", "zona_id", "direccion", "referencia", "whatsapp", "horario", "descripcion", "lat", "lng", "horarios", "aviso", "aviso_hasta"]);
+  const campos = camposDe(form, [
+    "nombre",
+    "rubro_id",
+    "zona_id",
+    "direccion",
+    "referencia",
+    "whatsapp",
+    "horario",
+    "descripcion",
+    "lat",
+    "lng",
+    "horarios",
+    "aviso",
+    "aviso_hasta",
+  ]);
   const datos = esquemaTienda.safeParse(campos);
   const horarios = leerHorarios(form.get("horarios"));
   if (!datos.success || !horarios.ok) {
-    return { campos, errores: { ...(datos.success ? {} : erroresDe(datos.error)), ...(horarios.ok ? {} : { horarios: horarios.error }) } };
+    return {
+      campos,
+      errores: {
+        ...(datos.success ? {} : erroresDe(datos.error)),
+        ...(horarios.ok ? {} : { horarios: horarios.error }),
+      },
+    };
   }
   let portada_url: string | null | undefined;
   let logo_url: string | null | undefined;
   try {
-    portada_url = (await guardarImagen(form.get("portada"), "comercios")) ?? (form.get("quitar_portada") === "1" ? null : undefined);
-    logo_url = (await guardarImagen(form.get("logo"), "comercios")) ?? (form.get("quitar_logo") === "1" ? null : undefined);
+    portada_url =
+      (await guardarImagen(form.get("portada"), "comercios")) ??
+      (form.get("quitar_portada") === "1" ? null : undefined);
+    logo_url =
+      (await guardarImagen(form.get("logo"), "comercios")) ?? (form.get("quitar_logo") === "1" ? null : undefined);
   } catch (e) {
     if (e instanceof ErrorImagen) return { campos, errores: { portada: e.message } };
     throw e;
   }
-  const nueva = !(await miTienda(s.id));
-  await guardarTienda(s.id, { ...datos.data, portada_url, logo_url }, horarios.datos);
+  // Nuevo: el primer comercio de la cuenta, u otro más desde «Agregar comercio»
+  const nueva = form.get("nuevo") === "1" || !(await miTienda(s.id));
+  let id: string;
+  try {
+    id = await guardarTienda(s.id, { ...datos.data, portada_url, logo_url }, horarios.datos, nueva);
+  } catch (e) {
+    if (e instanceof Error && e.message.includes("LIMITE_COMERCIOS")) {
+      const plan = await miPlan(s.id);
+      return { campos, error: mensajeLimiteComercios(plan.max_comercios, plan.nombre) };
+    }
+    throw e;
+  }
   updateTag(ETIQUETA_CATALOGO);
   revalidatePath("/negocios", "layout");
   revalidatePath("/comercios");
-  if (nueva) redirect("/negocios/productos/nuevo?aviso=tienda-creada");
+  if (nueva) {
+    await elegirComercio(id);
+    redirect("/negocios/productos/nuevo?aviso=tienda-creada");
+  }
   return { ok: true, campos };
+}
+
+async function elegirComercio(id: string) {
+  (await cookies()).set(COOKIE_COMERCIO, id, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365,
+  });
+}
+
+/** Cambiar el comercio que se gestiona en el panel (solo entre los propios). */
+export async function cambiarComercioAccion(form: FormData) {
+  const s = await comerciante();
+  const id = String(form.get("id") ?? "");
+  if (!s || !esUuid(id) || !(await esMiComercio(s.id, id))) return;
+  await elegirComercio(id);
+  revalidatePath("/negocios", "layout");
+  const volver = String(form.get("volver") ?? "/negocios");
+  // Las páginas de un producto u oferta concreta no existen en el otro comercio: se vuelve a la sección
+  redirect(volver.startsWith("/negocios") ? volver.split("/").slice(0, 3).join("/") : "/negocios");
 }
 
 const esquemaProducto = z.object({
@@ -119,9 +193,16 @@ const esquemaProducto = z.object({
   precio: precioOpcional,
   descripcion: textoOpcional(1000),
   disponibilidad,
-  etiquetas: z
-    .string()
-    .transform((v) => [...new Set(v.split(",").map((e) => e.trim().toLowerCase()).filter((e) => e.length > 1))].slice(0, 8)),
+  etiquetas: z.string().transform((v) =>
+    [
+      ...new Set(
+        v
+          .split(",")
+          .map((e) => e.trim().toLowerCase())
+          .filter((e) => e.length > 1),
+      ),
+    ].slice(0, 8),
+  ),
 });
 
 export async function guardarProductoAccion(_prev: EstadoForm, form: FormData): Promise<EstadoForm> {
@@ -140,7 +221,8 @@ export async function guardarProductoAccion(_prev: EstadoForm, form: FormData): 
   let foto_url: string | null | undefined;
   const fotos_extra: string[] = [];
   try {
-    foto_url = (await guardarImagen(form.get("foto"), "productos")) ?? (form.get("quitar_foto") === "1" ? null : undefined);
+    foto_url =
+      (await guardarImagen(form.get("foto"), "productos")) ?? (form.get("quitar_foto") === "1" ? null : undefined);
     // Galería: cada casilla conserva su foto, la reemplaza o la quita
     for (let i = 0; i < MAX_FOTOS_EXTRA; i++) {
       const nueva = await guardarImagen(form.get(`foto_extra_${i}`), "productos");
@@ -161,7 +243,10 @@ export async function guardarProductoAccion(_prev: EstadoForm, form: FormData): 
       fotos_extra,
     });
   } catch (e) {
-    if (esLimite(e)) return { campos, error: MENSAJE_LIMITE };
+    if (esLimite(e)) {
+      const plan = await miPlan(s.id);
+      return { campos, error: mensajeLimiteProductos(plan.max_productos, plan.nombre) };
+    }
     throw e;
   }
   if (!guardado) return { campos, error: "No se pudo guardar el producto." };
@@ -194,7 +279,7 @@ export async function cambiarActivoAccion(id: string, activo: boolean): Promise<
   try {
     await cambiarActivo(s.id, id, activo);
   } catch (e) {
-    if (esLimite(e)) return { ok: false, error: MENSAJE_LIMITE };
+    if (esLimite(e)) return { ok: false, error: mensajeLimiteProductos() };
     throw e;
   }
   updateTag(ETIQUETA_CATALOGO);

@@ -10,6 +10,7 @@ import {
 } from "@/components/comparador/acciones-comparar";
 import { BotonWhatsApp } from "@/components/producto/boton-whatsapp";
 import { ImagenProducto } from "@/components/producto/imagen-producto";
+import { PrecioProducto } from "@/components/producto/precio-producto";
 import { InsigniaDisponibilidad } from "@/components/producto/insignia-disponibilidad";
 import { MarcaFrescura } from "@/components/producto/marca-frescura";
 import { EstadoApertura } from "@/components/tienda/estado-apertura";
@@ -57,8 +58,10 @@ async function Comparacion({ searchParams }: { searchParams: PageProps<"/compara
     );
   }
 
-  const conPrecio = productos.filter((p) => p.precio !== null);
-  const minimo = conPrecio.length >= 2 ? Math.min(...conPrecio.map((p) => p.precio!)) : null;
+  // Se compara el precio vigente: si un producto está en oferta, cuenta su precio de oferta
+  const vigente = (p: ProductoComparado) => p.precio_oferta ?? p.precio;
+  const conPrecio = productos.filter((p) => vigente(p) !== null);
+  const minimo = conPrecio.length >= 2 ? Math.min(...conPrecio.map((p) => vigente(p)!)) : null;
   const idsValidos = productos.map((p) => p.id);
 
   const filas: {
@@ -69,17 +72,15 @@ async function Comparacion({ searchParams }: { searchParams: PageProps<"/compara
       titulo: "Precio",
       celda: (p) => (
         <div>
-          <p className={cn("text-2xl font-bold", p.precio === null && "text-base font-semibold text-piedra-700")}>
-            {formatearPrecio(p.precio)}
-          </p>
+          <PrecioProducto precio={p.precio} oferta={p} />
           {minimo !== null &&
-            p.precio !== null &&
-            (p.precio === minimo ? (
+            vigente(p) !== null &&
+            (vigente(p) === minimo ? (
               <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-exito-50 px-2 py-0.5 text-xs font-semibold text-exito-700">
                 <TrendingDown aria-hidden className="size-3.5" /> Más barato
               </p>
             ) : (
-              <p className="mt-1 text-sm text-piedra-600">+{formatearPrecio(p.precio - minimo)} que el más barato</p>
+              <p className="mt-1 text-sm text-piedra-600">+{formatearPrecio(vigente(p)! - minimo)} que el más barato</p>
             ))}
         </div>
       ),

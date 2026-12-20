@@ -229,7 +229,8 @@ export async function eliminarRespuesta(usuarioId: string, respuestaId: string) 
   await comoUsuario(usuarioId, (tx) => tx`delete from respuestas where id = ${respuestaId}::uuid`);
 }
 
-export async function misRespuestas(usuarioId: string) {
+/** Respuestas enviadas desde un comercio de la cuenta (el activo del panel). */
+export async function misRespuestas(usuarioId: string, tiendaId: string) {
   return comoUsuario(
     usuarioId,
     (tx) => tx<(Respuesta & { solicitud: string; solicitud_estado: EstadoSolicitud; solicitud_zona: string | null })[]>`
@@ -239,7 +240,7 @@ export async function misRespuestas(usuarioId: string) {
              s.nombre as solicitud, s.estado as solicitud_estado, z.nombre as solicitud_zona,
              r.oculto_en, r.oculto_motivo
       from respuestas r
-      join tiendas t on t.id = r.tienda_id and t.propietario = ${usuarioId}::uuid
+      join tiendas t on t.id = r.tienda_id and t.propietario = ${usuarioId}::uuid and t.id = ${tiendaId}::uuid
       join solicitudes s on s.id = r.solicitud_id
       left join zonas z on z.id = s.zona_id
       left join productos p on p.id = r.producto_id
@@ -252,7 +253,8 @@ export async function misRespuestas(usuarioId: string) {
 /** "Yo también lo busco": seguir o dejar de seguir un pedido ajeno. Devuelve el estado final. */
 export async function alternarInteres(usuarioId: string, solicitudId: string) {
   return comoUsuario(usuarioId, async (tx) => {
-    const borradas = await tx`delete from interesados_solicitud where solicitud_id = ${solicitudId}::uuid and usuario_id = ${usuarioId}::uuid returning 1`;
+    const borradas =
+      await tx`delete from interesados_solicitud where solicitud_id = ${solicitudId}::uuid and usuario_id = ${usuarioId}::uuid returning 1`;
     if (borradas.length) return false;
     await tx`insert into interesados_solicitud (solicitud_id, usuario_id) values (${solicitudId}::uuid, ${usuarioId}::uuid)`;
     return true;
@@ -262,14 +264,18 @@ export async function alternarInteres(usuarioId: string, solicitudId: string) {
 /** "No lo tenía": marca (o desmarca) una respuesta que resultó incorrecta. */
 export async function alternarNoTenia(usuarioId: string, respuestaId: string) {
   return comoUsuario(usuarioId, async (tx) => {
-    const borradas = await tx`delete from respuestas_no_tenia where respuesta_id = ${respuestaId}::uuid and usuario_id = ${usuarioId}::uuid returning 1`;
+    const borradas =
+      await tx`delete from respuestas_no_tenia where respuesta_id = ${respuestaId}::uuid and usuario_id = ${usuarioId}::uuid returning 1`;
     if (borradas.length) return false;
     await tx`insert into respuestas_no_tenia (respuesta_id, usuario_id) values (${respuestaId}::uuid, ${usuarioId}::uuid)`;
     return true;
   });
 }
 
-export type PedidoParecido = Pick<SolicitudResumen, "id" | "nombre" | "estado" | "creado_en" | "num_respuestas" | "zona"> & { lo_tienen: number };
+export type PedidoParecido = Pick<
+  SolicitudResumen,
+  "id" | "nombre" | "estado" | "creado_en" | "num_respuestas" | "zona"
+> & { lo_tienen: number };
 
 /**
  * Pedidos parecidos a un texto (abiertos, o cerrados/vencidos de los últimos 60 días con respuestas):

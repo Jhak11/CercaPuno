@@ -18,15 +18,19 @@ export function FormularioTienda({
   categorias,
   zonas,
   horarios,
+  nuevo = false,
 }: {
   tienda: TiendaDetalle | null;
   categorias: CategoriaConHijas[];
   zonas: Zona[];
   horarios: Turno[];
+  /** Registrar otro comercio en la misma cuenta (no editar el activo) */
+  nuevo?: boolean;
 }) {
   const [estado, accion, pendiente] = useActionState<EstadoForm, FormData>(async (prev, datos) => {
     const r = await guardarTiendaAccion(prev, datos);
-    if (r.ok) toast.success("Datos del comercio guardados");
+    // Nombrar el comercio evita dudas cuando la cuenta tiene más de uno
+    if (r.ok) toast.success(tienda ? `Guardado en «${tienda.nombre}»` : "Datos del comercio guardados");
     return r;
   }, {});
   const c = estado.campos;
@@ -151,6 +155,7 @@ export function FormularioTienda({
 
       <div className="rounded-xl border border-borde p-4">
         <p className="text-sm font-medium text-piedra-800">Ubicación en el mapa</p>
+        {nuevo && <input type="hidden" name="nuevo" value="1" />}
         <input type="hidden" name="lat" value={coords?.lat ?? ""} />
         <input type="hidden" name="lng" value={coords?.lng ?? ""} />
         <p className="mt-1 text-sm text-piedra-600">

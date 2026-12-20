@@ -36,6 +36,10 @@ export type ProductoResumen = {
   tienda_slug: string;
   zona: string | null;
   distancia_km: number | null;
+  /** Oferta vigente hoy (la mejor entre la del producto y las del comercio); null sin oferta. */
+  precio_oferta: number | null;
+  descuento: number | null;
+  oferta_hasta: Date | null;
 };
 
 export type ProductoDetalle = ProductoResumen & {
@@ -55,6 +59,8 @@ export type ProductoDetalle = ProductoResumen & {
   tienda_valoracion: number | null;
   tienda_valoraciones: number;
   apertura: EstadoApertura;
+  /** Nombre de la campaña del comercio, si la oferta viene de una ("Campaña de frío"). */
+  oferta_titulo: string | null;
 };
 
 /** Estado de apertura calculado en la BD con la hora de Puno (America/Lima). */
@@ -150,6 +156,7 @@ export async function buscarProductos(f: FiltrosBusqueda) {
         p_lng       => ${f.lng}::float8,
         p_radio_km  => ${f.radio}::float8,
         p_abierta   => ${f.abierto ? true : null}::boolean,
+        p_oferta    => ${f.oferta ? true : null}::boolean,
         p_orden     => ${f.orden},
         p_limite    => ${POR_PAGINA},
         p_offset    => ${(f.pag - 1) * POR_PAGINA}
@@ -160,7 +167,7 @@ export async function buscarProductos(f: FiltrosBusqueda) {
 
 // ---------------------------------------------------------------- Vista de mapa
 
-export type ProductoEnMapa = Pick<ProductoResumen, "id" | "nombre" | "precio" | "disponibilidad">;
+export type ProductoEnMapa = Pick<ProductoResumen, "id" | "nombre" | "precio" | "disponibilidad" | "descuento">;
 
 /** Un comercio con sus productos que coinciden con la búsqueda (un marcador). */
 export type TiendaEnMapa = {
@@ -212,6 +219,7 @@ export async function resultadosEnMapa(f: FiltrosBusqueda) {
         p_lng       => ${f.lng}::float8,
         p_radio_km  => ${f.radio}::float8,
         p_abierta   => ${f.abierto ? true : null}::boolean,
+        p_oferta    => ${f.oferta ? true : null}::boolean,
         p_orden     => ${f.orden},
         p_limite    => ${MAX_MAPA},
         p_offset    => 0
@@ -241,9 +249,10 @@ export async function resultadosEnMapa(f: FiltrosBusqueda) {
       };
       tiendas.set(r.tienda_id, t);
     }
-    t.productos.push({ id: r.id, nombre: r.nombre, precio: r.precio, disponibilidad: r.disponibilidad });
-    if (r.precio !== null && r.disponibilidad !== "agotado" && (t.desde === null || r.precio < t.desde))
-      t.desde = r.precio;
+    // En el mapa se muestra el precio vigente (con la oferta ya aplicada)
+    const precio = r.precio_oferta ?? r.precio;
+    t.productos.push({ id: r.id, nombre: r.nombre, precio, disponibilidad: r.disponibilidad, descuento: r.descuento });
+    if (precio !== null && r.disponibilidad !== "agotado" && (t.desde === null || precio < t.desde)) t.desde = precio;
     if (RANGO_DISP[r.disponibilidad] < RANGO_DISP[t.mejorDisp]) t.mejorDisp = r.disponibilidad;
   }
   // Si todo está agotado, el "desde" usa igual el precio más bajo
@@ -335,13 +344,15 @@ export async function obtenerProducto(id: string): Promise<ProductoDetalle | nul
              t.lat::float8 as tienda_lat, t.lng::float8 as tienda_lng,
              t.valoracion_promedio::float8 as tienda_valoracion, t.valoraciones_total as tienda_valoraciones,
              to_jsonb(ea) as apertura,
-             z.nombre as zona, null::float8 as distancia_km
+             z.nombre as zona, null::float8 as distancia_km,
+             o.precio_oferta, o.descuento, o.oferta_hasta, o.oferta_titulo
       from productos p
       join categorias c on c.id = p.categoria_id
       left join categorias cp on cp.id = c.padre_id
       join tiendas t on t.id = p.tienda_id
       left join zonas z on z.id = t.zona_id
       cross join lateral estado_apertura(t.id) ea
+      left join lateral oferta_vigente(p.id) o on true
       where p.id = ${id}::uuid and p.activo`,
   );
   return fila ?? null;
@@ -468,9 +479,11 @@ export async function listarGuardados(usuarioId: string) {
       select p.id, p.nombre, p.precio::float8 as precio, p.foto_url, p.disponibilidad, p.actualizado_en,
              c.id as categoria_id, c.nombre as categoria, c.icono as categoria_icono,
              t.id as tienda_id, t.nombre as tienda, t.slug as tienda_slug, z.nombre as zona,
-             null::float8 as distancia_km, g.creado_en as guardado_en
+             null::float8 as distancia_km, g.creado_en as guardado_en,
+             o.precio_oferta, o.descuento, o.oferta_hasta
       from guardados g
       join productos p on p.id = g.producto_id
+      left join lateral oferta_vigente(p.id) o on true
       join categorias c on c.id = p.categoria_id
       join tiendas t on t.id = p.tienda_id
       left join zonas z on z.id = t.zona_id
@@ -501,5 +514,31 @@ export async function actualizarPerfil(usuarioId: string, datos: { nombre: strin
     usuarioId,
     (tx) =>
       tx`update perfiles set nombre = ${datos.nombre}, telefono = ${datos.telefono} where id = ${usuarioId}::uuid`,
+  );
+}
+
+// ---------------------------------------------------------------- Ofertas públicas
+
+export type CampanaPublica = {
+  id: string;
+  titulo: string | null;
+  valor: number;
+  categoria: string | null;
+  hasta: Date;
+};
+
+/** Campañas vigentes hoy de un comercio (por categoría o de todo el comercio), para su perfil. */
+export async function campanasVigentes(tiendaId: string): Promise<CampanaPublica[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(ETIQUETA_CATALOGO);
+  if (!esUuid(tiendaId)) return [];
+  return comoAnon(
+    (tx) => tx<CampanaPublica[]>`
+      select o.id, o.titulo, o.valor::float8 as valor, c.nombre as categoria, o.hasta
+      from ofertas o left join categorias c on c.id = o.categoria_id
+      where o.tienda_id = ${tiendaId}::uuid and o.alcance <> 'producto'
+        and (now() at time zone 'America/Lima')::date between o.desde and o.hasta
+      order by o.valor desc`,
   );
 }

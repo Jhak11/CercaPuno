@@ -2,9 +2,10 @@
 
 import { useRef, useState } from "react";
 import Form from "next/form";
+import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
-import { LocateFixed, LoaderCircle, SlidersHorizontal, X } from "lucide-react";
-import type { FiltrosBusqueda } from "@/lib/busqueda";
+import { BadgePercent, LocateFixed, LoaderCircle, SlidersHorizontal, X } from "lucide-react";
+import { urlBusqueda, type FiltrosBusqueda } from "@/lib/busqueda";
 import type { CategoriaConHijas, Zona } from "@/lib/datos";
 import { DISPONIBILIDAD, RADIOS_KM, type Disponibilidad } from "@/lib/taxonomia";
 import { Boton, clasesBoton } from "@/components/ui/boton";
@@ -135,6 +136,21 @@ function FormularioFiltros({
           />
           <span className="flex items-center gap-1.5">
             <span aria-hidden className="size-2 rounded-full bg-exito-700" /> Abierto ahora
+          </span>
+        </label>
+      </Grupo>
+
+      <Grupo titulo="Ofertas">
+        <label className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-piedra-100">
+          <input
+            type="checkbox"
+            name="oferta"
+            value="1"
+            defaultChecked={f.oferta}
+            className="size-4.5 accent-lago-700"
+          />
+          <span className="flex items-center gap-1.5">
+            <BadgePercent aria-hidden className="size-4 text-cielo-700" /> Solo productos en oferta
           </span>
         </label>
       </Grupo>
@@ -293,11 +309,45 @@ function FormularioFiltros({
   );
 }
 
+/** Filtros aplicados (sin contar el término buscado, que tiene su propio chip). */
+function contarActivos(f: FiltrosBusqueda) {
+  return [f.cat, f.disp, f.zona, f.min ?? f.max, f.abierto || null, f.oferta || null, f.lat].filter((v) => v !== null)
+    .length;
+}
+
+/**
+ * Escritorio: columna de filtros fija bajo el encabezado mientras se recorren los productos
+ * (patrón de Mercari). Si los filtros no caben en la pantalla, la columna se desplaza por su cuenta,
+ * sin mover la página. El encabezado publica su altura en --alto-cabecera.
+ */
 export function PanelFiltros(props: Props) {
   const llave = JSON.stringify(props.filtros);
+  const f = props.filtros;
+  const activos = contarActivos(f);
   return (
-    <aside aria-label="Filtros" className="hidden lg:block">
-      <FormularioFiltros key={llave} {...props} />
+    <aside
+      aria-labelledby="t-filtros"
+      className="hidden lg:sticky lg:top-[calc(var(--alto-cabecera,4rem)_+_1.5rem)] lg:flex lg:max-h-[calc(100dvh_-_var(--alto-cabecera,4rem)_-_3rem)] lg:flex-col lg:self-start"
+    >
+      <div className="flex items-baseline justify-between gap-3 border-b border-borde pb-3">
+        <h2 id="t-filtros" className="flex items-center gap-2 font-sans text-base font-semibold">
+          <SlidersHorizontal aria-hidden className="size-4 text-piedra-600" /> Filtros
+          {activos > 0 && (
+            <span className="grid min-w-5 place-items-center rounded-full bg-lago-700 px-1.5 text-xs font-semibold text-white">
+              <span className="sr-only">aplicados: </span>
+              {activos}
+            </span>
+          )}
+        </h2>
+        {activos > 0 && (
+          <Link href={urlBusqueda({ q: f.q, vista: f.vista })} className="text-sm font-medium text-lago-700 hover:underline">
+            Limpiar
+          </Link>
+        )}
+      </div>
+      <div className="-mr-3 min-h-0 flex-1 overflow-y-auto overscroll-contain pr-3 pt-5 [scrollbar-gutter:stable] [scrollbar-width:thin]">
+        <FormularioFiltros key={llave} {...props} />
+      </div>
     </aside>
   );
 }

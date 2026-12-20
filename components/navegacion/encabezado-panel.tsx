@@ -4,7 +4,8 @@ import { ShieldCheck, Store } from "lucide-react";
 import { Campana } from "@/components/notificaciones/campana";
 import { Esqueleto } from "@/components/ui/varios";
 import { contarNoLeidas, listarNotificaciones } from "@/lib/datos-notificaciones";
-import { miTienda } from "@/lib/datos-negocios";
+import { miPlan, miTienda, misTiendas } from "@/lib/datos-negocios";
+import { SelectorComercio } from "@/components/negocios/selector-comercio";
 import { enlaceEnPanel } from "@/lib/modo";
 import { obtenerSesionVigente } from "@/lib/sesion";
 import { cn } from "@/lib/utils";
@@ -59,7 +60,8 @@ function Marca({ entorno }: { entorno: Entorno }) {
           e.tono,
         )}
       >
-        <e.Icono aria-hidden className="size-3.5" /> {e.nombre}
+        {/* En móvil, solo el ícono: deja sitio al selector de comercio y al menú */}
+        <e.Icono aria-hidden className="size-3.5" /> <span className="hidden sm:inline">{e.nombre}</span>
       </span>
     </Link>
   );
@@ -68,17 +70,23 @@ function Marca({ entorno }: { entorno: Entorno }) {
 async function Cuenta({ entorno }: { entorno: Entorno }) {
   const sesion = await obtenerSesionVigente();
   if (!sesion) return null;
-  const [conteo, recientes, tienda] = await Promise.all([
-    contarNoLeidas(sesion.id),
-    listarNotificaciones(sesion.id, { limite: 8 }),
-    entorno === "negocios" ? miTienda(sesion.id) : null,
+  const negocios = entorno === "negocios";
+  const [conteo, recientes, tienda, comercios, plan] = await Promise.all([
+    contarNoLeidas(sesion.id, "panel"),
+    listarNotificaciones(sesion.id, { limite: 8, perfil: "panel" }),
+    negocios ? miTienda(sesion.id) : null,
+    negocios ? misTiendas(sesion.id) : [],
+    negocios ? miPlan(sesion.id) : null,
   ]);
   return (
     <div className="flex items-center gap-1">
-      {tienda && (
-        <span className="mr-2 hidden max-w-56 truncate text-sm font-medium text-piedra-700 md:block">
-          {tienda.nombre}
-        </span>
+      {tienda && plan && (
+        <SelectorComercio
+          activo={{ id: tienda.id, nombre: tienda.nombre }}
+          comercios={comercios}
+          maximo={plan.max_comercios}
+          plan={plan.nombre}
+        />
       )}
       <BotonTema />
       <Campana
@@ -89,7 +97,7 @@ async function Cuenta({ entorno }: { entorno: Entorno }) {
         }))}
         verTodas={`${ENTORNOS[entorno].base}/avisos`}
       />
-      <MenuPanel nombre={sesion.nombre} base={ENTORNOS[entorno].base} />
+      <MenuPanel nombre={sesion.nombre} base={ENTORNOS[entorno].base} nombreComercio={tienda?.nombre} />
     </div>
   );
 }
