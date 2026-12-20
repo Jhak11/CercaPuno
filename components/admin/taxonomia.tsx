@@ -10,7 +10,7 @@ import {
   guardarCategoriaAccion,
   guardarZonaAccion,
 } from "@/app/acciones/admin";
-import { Alerta } from "@/components/formularios/controles";
+import { Alerta, SubirImagen } from "@/components/formularios/controles";
 import { Boton } from "@/components/ui/boton";
 import { Campo, clasesInput } from "@/components/ui/campo";
 import { NOMBRES_ICONOS } from "@/components/ui/icono-categoria";
@@ -48,11 +48,11 @@ function Modal({
       <Dialog.Trigger asChild>{disparador}</Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-piedra-950/40" />
-        <Dialog.Content
-          className="fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-white p-6 shadow-elevada focus:outline-none"
-        >
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-white p-6 shadow-elevada focus:outline-none">
           <Dialog.Title className="font-display text-xl font-semibold">{titulo}</Dialog.Title>
-          <Dialog.Description className="mt-2 text-piedra-700">{descripcion ?? "Los cambios se ven al instante en filtros y formularios."}</Dialog.Description>
+          <Dialog.Description className="mt-2 text-piedra-700">
+            {descripcion ?? "Los cambios se ven al instante en filtros y formularios."}
+          </Dialog.Description>
           {children}
         </Dialog.Content>
       </Dialog.Portal>
@@ -120,7 +120,11 @@ export function EditorCategoria({ categoria, padres }: { categoria?: CategoriaAd
         />
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium text-piedra-800">Categoría padre</span>
-          <select name="padre_id" defaultValue={c?.padre_id ?? categoria?.padre_id ?? ""} className={clasesInput(!!e.padre_id, "pr-8")}>
+          <select
+            name="padre_id"
+            defaultValue={c?.padre_id ?? categoria?.padre_id ?? ""}
+            className={clasesInput(!!e.padre_id, "pr-8")}
+          >
             <option value="">Ninguna (primer nivel)</option>
             {padres
               .filter((p) => p.id !== categoria?.id)
@@ -130,12 +134,18 @@ export function EditorCategoria({ categoria, padres }: { categoria?: CategoriaAd
                 </option>
               ))}
           </select>
-          <span className="mt-1.5 block text-sm text-piedra-600">La taxonomía tiene 2 niveles: categoría y subcategoría.</span>
+          <span className="mt-1.5 block text-sm text-piedra-600">
+            La taxonomía tiene 2 niveles: categoría y subcategoría.
+          </span>
         </label>
         <div className="grid grid-cols-2 gap-4">
           <label className="block">
             <span className="mb-1.5 block text-sm font-medium text-piedra-800">Ícono</span>
-            <select name="icono" defaultValue={c?.icono ?? categoria?.icono ?? "package"} className={clasesInput(!!e.icono, "pr-8")}>
+            <select
+              name="icono"
+              defaultValue={c?.icono ?? categoria?.icono ?? "package"}
+              className={clasesInput(!!e.icono, "pr-8")}
+            >
               {NOMBRES_ICONOS.map((n) => (
                 <option key={n} value={n}>
                   {n}
@@ -143,14 +153,30 @@ export function EditorCategoria({ categoria, padres }: { categoria?: CategoriaAd
               ))}
             </select>
           </label>
-          <Campo etiqueta="Orden" name="orden" inputMode="numeric" defaultValue={c?.orden ?? String(categoria?.orden ?? 0)} error={e.orden} />
+          <Campo
+            etiqueta="Orden"
+            name="orden"
+            inputMode="numeric"
+            defaultValue={c?.orden ?? String(categoria?.orden ?? 0)}
+            error={e.orden}
+          />
         </div>
+        {!categoria?.padre_id && (
+          <SubirImagen
+            etiqueta="Imagen en el inicio"
+            nombre="imagen"
+            ancha
+            actual={categoria?.imagen_url}
+            error={e.imagen}
+            ayuda="Se muestra en «Explora por categoría». Usa una foto horizontal y clara del tipo de producto. Sin foto se usa el ícono."
+          />
+        )}
         <div className="flex justify-end gap-3">
           <Dialog.Close asChild>
             <Boton variante="secundario">Cancelar</Boton>
           </Dialog.Close>
-          <Boton type="submit" disabled={pendiente}>
-            {pendiente ? "Guardando…" : "Guardar"}
+          <Boton type="submit" cargando={pendiente} textoCargando="Guardando…">
+            Guardar
           </Boton>
         </div>
       </form>
@@ -195,7 +221,12 @@ function EliminarOFusionar({
           : "No tiene contenido asociado. Queda registrado en la bitácora.")
       }
       disparador={
-        <Boton variante="fantasma" tamano="icono" aria-label={`${fusionar ? "Fusionar" : "Eliminar"} ${nombre}`} className="text-error-700">
+        <Boton
+          variante="fantasma"
+          tamano="icono"
+          aria-label={`${fusionar ? "Fusionar" : "Eliminar"} ${nombre}`}
+          className="text-error-700"
+        >
           {fusionar ? <Merge /> : <Trash2 />}
         </Boton>
       }
@@ -322,16 +353,32 @@ export function EditorZona({ zona }: { zona?: ZonaAdmin }) {
           error={e.slug}
         />
         <div className="grid grid-cols-2 gap-4">
-          <Campo etiqueta="Latitud" name="lat" inputMode="decimal" placeholder="-15.8402" defaultValue={c?.lat ?? (zona?.lat ?? "")} error={e.lat} />
-          <Campo etiqueta="Longitud" name="lng" inputMode="decimal" placeholder="-70.0280" defaultValue={c?.lng ?? (zona?.lng ?? "")} error={e.lng} />
+          <Campo
+            etiqueta="Latitud"
+            name="lat"
+            inputMode="decimal"
+            placeholder="-15.8402"
+            defaultValue={c?.lat ?? zona?.lat ?? ""}
+            error={e.lat}
+          />
+          <Campo
+            etiqueta="Longitud"
+            name="lng"
+            inputMode="decimal"
+            placeholder="-70.0280"
+            defaultValue={c?.lng ?? zona?.lng ?? ""}
+            error={e.lng}
+          />
         </div>
-        <p className="-mt-2 text-sm text-piedra-600">Opcional. Cópialas desde OpenStreetMap (clic derecho → «Mostrar dirección»).</p>
+        <p className="-mt-2 text-sm text-piedra-600">
+          Opcional. Cópialas desde OpenStreetMap (clic derecho → «Mostrar dirección»).
+        </p>
         <div className="flex justify-end gap-3">
           <Dialog.Close asChild>
             <Boton variante="secundario">Cancelar</Boton>
           </Dialog.Close>
-          <Boton type="submit" disabled={pendiente}>
-            {pendiente ? "Guardando…" : "Guardar"}
+          <Boton type="submit" cargando={pendiente} textoCargando="Guardando…">
+            Guardar
           </Boton>
         </div>
       </form>
@@ -340,7 +387,10 @@ export function EditorZona({ zona }: { zona?: ZonaAdmin }) {
 }
 
 export function EliminarZona({ zona, todas }: { zona: ZonaAdmin; todas: ZonaAdmin[] }) {
-  const partes = [zona.tiendas && `${zona.tiendas} comercios`, zona.solicitudes && `${zona.solicitudes} solicitudes`].filter(Boolean);
+  const partes = [
+    zona.tiendas && `${zona.tiendas} comercios`,
+    zona.solicitudes && `${zona.solicitudes} solicitudes`,
+  ].filter(Boolean);
   return (
     <EliminarOFusionar
       nombre={zona.nombre}

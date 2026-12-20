@@ -38,7 +38,10 @@ export function BotonReportar({
   const disparador = (
     <button
       type="button"
-      className={cn("inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm text-piedra-600 hover:bg-piedra-100 hover:text-piedra-900", className)}
+      className={cn(
+        "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm text-piedra-600 hover:bg-piedra-100 hover:text-piedra-900",
+        className,
+      )}
       onClick={
         conSesion
           ? undefined
@@ -46,7 +49,10 @@ export function BotonReportar({
               e.preventDefault();
               toast("Ingresa para reportar", {
                 description: "Así evitamos reportes falsos y te avisamos cuando lo revisemos.",
-                action: { label: "Ingresar", onClick: () => router.push(`/ingresar?siguiente=${encodeURIComponent(ruta)}`) },
+                action: {
+                  label: "Ingresar",
+                  onClick: () => router.push(`/ingresar?siguiente=${encodeURIComponent(ruta)}`),
+                },
               });
             }
       }
@@ -62,7 +68,9 @@ export function BotonReportar({
     iniciar(async () => {
       const r = await reportarAccion({ tipo, id, motivo, detalle });
       if (!r.ok) return setError(r.error);
-      toast.success("Gracias, revisaremos tu reporte", { description: "Te avisaremos en Notificaciones cuando lo resolvamos." });
+      toast.success("Gracias, revisaremos tu reporte", {
+        description: "Te avisaremos en Notificaciones cuando lo resolvamos.",
+      });
       setAbierto(false);
       setMotivo("");
       setDetalle("");
@@ -88,31 +96,33 @@ export function BotonReportar({
           <fieldset className="mt-4">
             <legend className="mb-2 text-sm font-medium text-piedra-800">¿Qué pasa?</legend>
             <div className="grid gap-2">
-              {(Object.entries(MOTIVOS_REPORTE) as [MotivoReporte, { etiqueta: string; descripcion: string }][]).map(([v, m]) => (
-                <label
-                  key={v}
-                  className={cn(
-                    "flex cursor-pointer gap-3 rounded-xl border p-3 hover:bg-piedra-50",
-                    motivo === v ? "border-lago-600 bg-lago-50" : "border-piedra-200",
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name="motivo"
-                    value={v}
-                    checked={motivo === v}
-                    onChange={() => {
-                      setMotivo(v);
-                      setError(undefined);
-                    }}
-                    className="mt-1 size-4 accent-lago-700"
-                  />
-                  <span>
-                    <span className="block font-medium">{m.etiqueta}</span>
-                    <span className="block text-sm text-piedra-600">{m.descripcion}</span>
-                  </span>
-                </label>
-              ))}
+              {(Object.entries(MOTIVOS_REPORTE) as [MotivoReporte, { etiqueta: string; descripcion: string }][]).map(
+                ([v, m]) => (
+                  <label
+                    key={v}
+                    className={cn(
+                      "flex cursor-pointer gap-3 rounded-xl border p-3 hover:bg-piedra-50",
+                      motivo === v ? "border-lago-600 bg-lago-50" : "border-borde",
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="motivo"
+                      value={v}
+                      checked={motivo === v}
+                      onChange={() => {
+                        setMotivo(v);
+                        setError(undefined);
+                      }}
+                      className="mt-1 size-4 accent-lago-700"
+                    />
+                    <span>
+                      <span className="block font-medium">{m.etiqueta}</span>
+                      <span className="block text-sm text-piedra-600">{m.descripcion}</span>
+                    </span>
+                  </label>
+                ),
+              )}
             </div>
           </fieldset>
           <AreaTexto

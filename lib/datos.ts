@@ -14,6 +14,8 @@ export type Categoria = {
   slug: string;
   icono: string;
   padre_id: number | null;
+  /** Foto para el inicio (la elige el administrador). */
+  imagen_url: string | null;
 };
 export type CategoriaConHijas = Categoria & { hijas: Categoria[] };
 
@@ -104,7 +106,8 @@ export async function obtenerCategorias(): Promise<CategoriaConHijas[]> {
   cacheLife("hours");
   cacheTag("categorias");
   const filas = await comoAnon(
-    (tx) => tx<Categoria[]>`select id, nombre, slug, icono, padre_id from categorias order by orden, nombre`,
+    (tx) =>
+      tx<Categoria[]>`select id, nombre, slug, icono, padre_id, imagen_url from categorias order by orden, nombre`,
   );
   const padres = filas.filter((c) => c.padre_id === null);
   return padres.map((p) => ({ ...p, hijas: filas.filter((c) => c.padre_id === p.id) }));
@@ -222,14 +225,25 @@ export async function resultadosEnMapa(f: FiltrosBusqueda) {
     let t = tiendas.get(r.tienda_id);
     if (!t) {
       t = {
-        id: r.tienda_id, nombre: r.tienda, slug: r.tienda_slug, zona: r.zona, lat: r.lat, lng: r.lng,
-        distancia_km: r.distancia_km, valoracion_promedio: r.valoracion_promedio, valoraciones_total: r.valoraciones_total,
-        apertura: r.apertura, desde: null, mejorDisp: r.disponibilidad, productos: [],
+        id: r.tienda_id,
+        nombre: r.tienda,
+        slug: r.tienda_slug,
+        zona: r.zona,
+        lat: r.lat,
+        lng: r.lng,
+        distancia_km: r.distancia_km,
+        valoracion_promedio: r.valoracion_promedio,
+        valoraciones_total: r.valoraciones_total,
+        apertura: r.apertura,
+        desde: null,
+        mejorDisp: r.disponibilidad,
+        productos: [],
       };
       tiendas.set(r.tienda_id, t);
     }
     t.productos.push({ id: r.id, nombre: r.nombre, precio: r.precio, disponibilidad: r.disponibilidad });
-    if (r.precio !== null && r.disponibilidad !== "agotado" && (t.desde === null || r.precio < t.desde)) t.desde = r.precio;
+    if (r.precio !== null && r.disponibilidad !== "agotado" && (t.desde === null || r.precio < t.desde))
+      t.desde = r.precio;
     if (RANGO_DISP[r.disponibilidad] < RANGO_DISP[t.mejorDisp]) t.mejorDisp = r.disponibilidad;
   }
   // Si todo está agotado, el "desde" usa igual el precio más bajo
@@ -259,7 +273,10 @@ export async function productosRecientes(limite = 8) {
   );
 }
 
-export async function productosDeTienda(tiendaId: string, opciones: { excluir?: string; limite?: number; disp?: Disponibilidad | null } = {}) {
+export async function productosDeTienda(
+  tiendaId: string,
+  opciones: { excluir?: string; limite?: number; disp?: Disponibilidad | null } = {},
+) {
   "use cache";
   cacheLife("minutes");
   cacheTag(ETIQUETA_CATALOGO);
@@ -273,7 +290,10 @@ export async function productosDeTienda(tiendaId: string, opciones: { excluir?: 
 }
 
 /** Catálogo público de un comercio con búsqueda y paginación. */
-export async function catalogoDeTienda(tiendaId: string, f: { q?: string; disp?: Disponibilidad | null; pagina: number; porPagina: number }) {
+export async function catalogoDeTienda(
+  tiendaId: string,
+  f: { q?: string; disp?: Disponibilidad | null; pagina: number; porPagina: number },
+) {
   "use cache";
   cacheLife("minutes");
   cacheTag(ETIQUETA_CATALOGO);
@@ -418,7 +438,9 @@ export async function distribucionValoraciones(tiendaId: string) {
   "use cache";
   cacheLife("minutes");
   cacheTag(ETIQUETA_CATALOGO);
-  return comoAnon((tx) => tx<{ estrellas: number; cantidad: number }[]>`select * from distribucion_valoraciones(${tiendaId}::uuid)`);
+  return comoAnon(
+    (tx) => tx<{ estrellas: number; cantidad: number }[]>`select * from distribucion_valoraciones(${tiendaId}::uuid)`,
+  );
 }
 
 // ---------------------------------------------------------------- Comparador
@@ -477,6 +499,7 @@ export async function obtenerPerfil(usuarioId: string) {
 export async function actualizarPerfil(usuarioId: string, datos: { nombre: string; telefono: string | null }) {
   await comoUsuario(
     usuarioId,
-    (tx) => tx`update perfiles set nombre = ${datos.nombre}, telefono = ${datos.telefono} where id = ${usuarioId}::uuid`,
+    (tx) =>
+      tx`update perfiles set nombre = ${datos.nombre}, telefono = ${datos.telefono} where id = ${usuarioId}::uuid`,
   );
 }

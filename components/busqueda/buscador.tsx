@@ -5,7 +5,11 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { History, LayoutGrid, Package, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type Sugerencia = { texto: string; tipo: "producto" | "categoria" | "reciente"; ref: string };
+type Sugerencia = {
+  texto: string;
+  tipo: "producto" | "categoria" | "reciente";
+  ref: string;
+};
 
 const CLAVE_RECIENTES = "cp_busquedas_recientes";
 
@@ -26,7 +30,13 @@ function guardarReciente(q: string) {
  * Muestra búsquedas recientes (reconocer antes que recordar) y sugerencias.
  * Atajo de teclado: "/" enfoca el buscador.
  */
-export function Buscador({ variante = "encabezado", autoFocus = false }: { variante?: "encabezado" | "portada"; autoFocus?: boolean }) {
+export function Buscador({
+  variante = "encabezado",
+  autoFocus = false,
+}: {
+  variante?: "encabezado" | "portada";
+  autoFocus?: boolean;
+}) {
   const router = useRouter();
   const ruta = usePathname();
   const params = useSearchParams();
@@ -53,7 +63,9 @@ export function Buscador({ variante = "encabezado", autoFocus = false }: { varia
     const control = new AbortController();
     const temporizador = setTimeout(async () => {
       try {
-        const r = await fetch(`/api/sugerencias?q=${encodeURIComponent(t)}`, { signal: control.signal });
+        const r = await fetch(`/api/sugerencias?q=${encodeURIComponent(t)}`, {
+          signal: control.signal,
+        });
         if (r.ok) setSugerencias(await r.json());
       } catch {
         /* sin conexión o cancelada: se ignora */
@@ -81,7 +93,11 @@ export function Buscador({ variante = "encabezado", autoFocus = false }: { varia
 
   const opciones: Sugerencia[] =
     texto.trim().length < 2
-      ? (abierto ? leerRecientesSeguro() : []).map((r) => ({ texto: r, tipo: "reciente", ref: r }))
+      ? (abierto ? leerRecientesSeguro() : []).map((r) => ({
+          texto: r,
+          tipo: "reciente",
+          ref: r,
+        }))
       : sugerencias;
   const mostrarLista = abierto && opciones.length > 0;
 
@@ -145,8 +161,8 @@ export function Buscador({ variante = "encabezado", autoFocus = false }: { varia
       </label>
       <div
         className={cn(
-          "flex items-center rounded-2xl border bg-white transition focus-within:border-lago-600 focus-within:ring-3 focus-within:ring-lago-100",
-          portada ? "h-14 border-piedra-300 pl-4 shadow-elevada sm:h-16" : "h-11 border-piedra-300 pl-3",
+          "flex items-center rounded-2xl border bg-white interactivo focus-within:border-lago-600 focus-within:ring-3 focus-within:ring-lago-100",
+          portada ? "h-14 border-borde-fuerte pl-4 shadow-elevada sm:h-16" : "h-11 border-borde-fuerte pl-3",
         )}
       >
         <Search aria-hidden className={cn("shrink-0 text-piedra-500", portada ? "size-5" : "size-4.5")} />
@@ -199,7 +215,7 @@ export function Buscador({ variante = "encabezado", autoFocus = false }: { varia
             Buscar
           </button>
         ) : (
-          <kbd className="mr-2 hidden rounded-md border border-piedra-200 px-1.5 py-0.5 font-sans text-xs text-piedra-600 lg:block">
+          <kbd className="mr-2 hidden rounded-md border border-borde px-1.5 py-0.5 font-sans text-xs text-piedra-600 lg:block">
             /
           </kbd>
         )}
@@ -210,10 +226,13 @@ export function Buscador({ variante = "encabezado", autoFocus = false }: { varia
           id={idLista}
           role="listbox"
           aria-label={texto.trim().length < 2 ? "Búsquedas recientes" : "Sugerencias"}
-          className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-piedra-200 bg-white py-1.5 shadow-elevada"
+          className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-borde bg-white py-1.5 shadow-elevada"
         >
           {texto.trim().length < 2 && (
-            <li role="presentation" className="px-4 pb-1 pt-1.5 text-xs font-semibold uppercase tracking-wide text-piedra-600">
+            <li
+              role="presentation"
+              className="px-4 pb-1 pt-1.5 text-xs font-semibold uppercase tracking-wide text-piedra-600"
+            >
               Búsquedas recientes
             </li>
           )}
@@ -256,7 +275,7 @@ export function BuscadorEsqueleto({ variante = "encabezado" }: { variante?: "enc
     <form role="search" action="/buscar" className="w-full">
       <div
         className={cn(
-          "flex items-center rounded-2xl border border-piedra-300 bg-white",
+          "flex items-center rounded-2xl border border-borde-fuerte bg-white",
           portada ? "h-14 pl-4 shadow-elevada sm:h-16" : "h-11 pl-3",
         )}
       >
@@ -266,7 +285,10 @@ export function BuscadorEsqueleto({ variante = "encabezado" }: { variante?: "enc
           type="search"
           aria-label="¿Qué producto buscas?"
           placeholder={portada ? "Ej.: cargador tipo C, chompa de alpaca, terma…" : "Buscar productos en Puno…"}
-          className={cn("h-full flex-1 bg-transparent px-2.5 placeholder:text-piedra-500 focus:outline-none", portada && "text-lg")}
+          className={cn(
+            "h-full flex-1 bg-transparent px-2.5 placeholder:text-piedra-500 focus:outline-none",
+            portada && "text-lg",
+          )}
         />
       </div>
     </form>

@@ -7,7 +7,12 @@ import { Megaphone, Search, Store, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NAV_CUENTA, NAV_GLOBAL, estaActivo } from "./enlaces";
 
-const ICONOS = { search: Search, store: Store, megaphone: Megaphone, user: UserRound };
+const ICONOS = {
+  search: Search,
+  store: Store,
+  megaphone: Megaphone,
+  user: UserRound,
+};
 
 /** Navegación global de escritorio (en el encabezado). */
 function NavEscritorioConRuta() {
@@ -35,8 +40,9 @@ function NavEscritorioBase({ ruta }: { ruta: string }) {
                 href={e.href}
                 aria-current={activo ? "page" : undefined}
                 className={cn(
-                  "relative whitespace-nowrap rounded-lg px-3 py-2 text-[0.9375rem] font-medium text-piedra-700 transition-colors hover:bg-piedra-100 hover:text-piedra-900",
-                  activo && "text-lago-800 after:absolute after:inset-x-3 after:-bottom-[13px] after:h-0.5 after:rounded-full after:bg-lago-700",
+                  "relative whitespace-nowrap rounded-lg px-3 py-2 text-[0.9375rem] font-medium text-piedra-700 interactivo hover:bg-piedra-100 hover:text-piedra-900",
+                  activo &&
+                    "text-lago-800 after:absolute after:inset-x-3 after:-bottom-[13px] after:h-0.5 after:rounded-full after:bg-lago-700",
                 )}
               >
                 {"corta" in e ? (
@@ -74,7 +80,7 @@ function BarraInferiorBase({ ruta }: { ruta: string }) {
   return (
     <nav
       aria-label="Principal"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-piedra-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-borde bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
       <ul className="grid grid-cols-4">
         {items.map((e) => {
@@ -90,7 +96,9 @@ function BarraInferiorBase({ ruta }: { ruta: string }) {
                   activo && "text-lago-800",
                 )}
               >
-                <span className={cn("grid h-7 w-12 place-items-center rounded-full transition-colors", activo && "bg-lago-100")}>
+                <span
+                  className={cn("grid h-7 w-12 place-items-center rounded-full interactivo", activo && "bg-lago-100")}
+                >
                   <Icono aria-hidden className="size-5" />
                 </span>
                 {"corta" in e ? e.corta : e.etiqueta}

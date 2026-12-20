@@ -30,7 +30,10 @@ export function BotonInteres({
 
   if (!conSesion) {
     return (
-      <Link href={`/ingresar?siguiente=${encodeURIComponent(`/pedidos/${solicitudId}`)}`} className={clasesBoton("acento", "md", className)}>
+      <Link
+        href={`/ingresar?siguiente=${encodeURIComponent(`/pedidos/${solicitudId}`)}`}
+        className={clasesBoton("acento", "md", className)}
+      >
         <Hand /> Yo también lo busco
       </Link>
     );
@@ -38,10 +41,17 @@ export function BotonInteres({
 
   const alternar = () =>
     iniciar(async () => {
-      setEstado((e) => ({ sigo: !e.sigo, interesados: e.interesados + (e.sigo ? -1 : 1) }));
+      setEstado((e) => ({
+        sigo: !e.sigo,
+        interesados: e.interesados + (e.sigo ? -1 : 1),
+      }));
       const r = await alternarInteresAccion(solicitudId);
       if (!r.ok) {
-        toast.error(r.motivo === "propio" ? "Este pedido es tuyo: ya recibes sus respuestas." : "No pudimos guardar tu interés. Inténtalo otra vez.");
+        toast.error(
+          r.motivo === "propio"
+            ? "Este pedido es tuyo: ya recibes sus respuestas."
+            : "No pudimos guardar tu interés. Inténtalo otra vez.",
+        );
         return;
       }
       toast.success(r.sigo ? "Te avisaremos cuando un comercio responda" : "Ya no sigues este pedido");
@@ -62,7 +72,15 @@ export function BotonInteres({
 }
 
 /** "No lo tenía": quien fue al comercio avisa que la respuesta no era cierta. */
-export function BotonNoTenia({ respuestaId, solicitudId, marcada }: { respuestaId: string; solicitudId: string; marcada: boolean }) {
+export function BotonNoTenia({
+  respuestaId,
+  solicitudId,
+  marcada,
+}: {
+  respuestaId: string;
+  solicitudId: string;
+  marcada: boolean;
+}) {
   const [pendiente, iniciar] = useTransition();
   const [activa, setActiva] = useOptimistic(marcada);
   return (
@@ -79,7 +97,7 @@ export function BotonNoTenia({ respuestaId, solicitudId, marcada }: { respuestaI
         })
       }
       className={cn(
-        "inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium transition",
+        "inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium interactivo",
         activa ? "bg-error-50 text-error-700" : "text-piedra-600 hover:bg-piedra-100",
       )}
     >

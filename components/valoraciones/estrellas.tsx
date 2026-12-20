@@ -1,10 +1,24 @@
 import { Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const formato = (n: number) => n.toLocaleString("es-PE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const formato = (n: number) =>
+  n.toLocaleString("es-PE", {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
 
 /** Promedio de valoraciones (solo lectura). */
-export function Estrellas({ promedio, total, className, mostrarTotal = true }: { promedio: number | null; total: number; className?: string; mostrarTotal?: boolean }) {
+export function Estrellas({
+  promedio,
+  total,
+  className,
+  mostrarTotal = true,
+}: {
+  promedio: number | null;
+  total: number;
+  className?: string;
+  mostrarTotal?: boolean;
+}) {
   if (!total || promedio === null) {
     return <span className={cn("text-sm text-piedra-600", className)}>Sin valoraciones</span>;
   }

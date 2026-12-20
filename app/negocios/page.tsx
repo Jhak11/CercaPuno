@@ -1,25 +1,44 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowRight, CircleX, Clock, HelpCircle, MessageSquareReply, Package, Plus, Heart } from "lucide-react";
+import {
+  CircleX,
+  Megaphone,
+  Clock,
+  HelpCircle,
+  MessageSquareReply,
+  Package,
+  Plus,
+  ExternalLink,
+  Heart,
+} from "lucide-react";
 import { SinTienda } from "@/components/negocios/sin-tienda";
 import { PerfilCompleto } from "@/components/negocios/perfil-completo";
 import { AvisoModeracion } from "@/components/moderacion/aviso-moderacion";
 import { TarjetaSolicitud } from "@/components/solicitud/tarjeta-solicitud";
-import { clasesBoton } from "@/components/ui/boton";
-import { Esqueleto, TituloSeccion } from "@/components/ui/varios";
+import { EstadoApertura } from "@/components/tienda/estado-apertura";
+import {
+  EsqueletoResumen,
+  TituloPanel,
+  BandaPanel,
+  clasesBotonBanda,
+  clasesBotonBandaSecundario,
+  Metrica,
+  RejillaMetricas,
+  SeccionPanel,
+  VacioPanel,
+} from "@/components/panel/panel";
 import { miTienda, resumenNegocio } from "@/lib/datos-negocios";
 import { seguidoresDeMiTienda } from "@/lib/datos-tiendas-favoritas";
 import { listarSolicitudesAbiertas } from "@/lib/datos-solicitudes";
 import { exigirComerciante } from "@/lib/sesion";
-import { cn } from "@/lib/utils";
 import { urlPrevia } from "@/lib/modo";
 
 export const metadata: Metadata = { title: "CercaPuno Negocios" };
 
 export default function PaginaNegocios() {
   return (
-    <Suspense fallback={<Esqueleto className="h-96" />}>
+    <Suspense fallback={<EsqueletoResumen metricas={5} />}>
       <Resumen />
     </Suspense>
   );
@@ -31,7 +50,7 @@ async function Resumen() {
   if (!tienda) {
     return (
       <>
-        <h1 className="mb-6 text-3xl font-semibold">Hola, {sesion.nombre.split(" ")[0]}</h1>
+        <TituloPanel antetitulo="CercaPuno Negocios" titulo={`Hola, ${sesion.nombre.split(" ")[0]}`} />
         <SinTienda />
       </>
     );
@@ -44,24 +63,79 @@ async function Resumen() {
   const pendientes = solicitudes.filter((s) => !s.respondida);
 
   const tarjetas = [
-    { etiqueta: "Productos publicados", valor: r.activos, Icono: Package, href: "/negocios/productos", tono: "text-lago-700 bg-lago-50" },
-    { etiqueta: "Agotados", valor: r.agotados, Icono: CircleX, href: "/negocios/productos?disp=agotado", tono: "text-error-700 bg-error-50" },
-    { etiqueta: "Por confirmar", valor: r.por_confirmar, Icono: HelpCircle, href: "/negocios/productos?disp=por_confirmar", tono: "text-aviso-700 bg-aviso-50" },
-    { etiqueta: "Sin actualizar +15 días", valor: r.desactualizados, Icono: Clock, href: "/negocios/productos", tono: "text-aviso-700 bg-aviso-50" },
-    { etiqueta: "Respuestas enviadas", valor: r.respuestas, Icono: MessageSquareReply, href: "/negocios/respuestas", tono: "text-exito-700 bg-exito-50" },
+    {
+      etiqueta: "Productos publicados",
+      valor: r.activos,
+      Icono: Package,
+      href: "/negocios/productos",
+      tono: "lago" as const,
+    },
+    {
+      etiqueta: "Agotados",
+      valor: r.agotados,
+      Icono: CircleX,
+      href: "/negocios/productos?disp=agotado",
+      tono: "error" as const,
+    },
+    {
+      etiqueta: "Por confirmar",
+      valor: r.por_confirmar,
+      Icono: HelpCircle,
+      href: "/negocios/productos?disp=por_confirmar",
+      tono: "aviso" as const,
+    },
+    {
+      etiqueta: "Sin actualizar +15 días",
+      valor: r.desactualizados,
+      Icono: Clock,
+      href: "/negocios/productos",
+      tono: "aviso" as const,
+      destacada: r.desactualizados > 0,
+    },
+    {
+      etiqueta: "Respuestas enviadas",
+      valor: r.respuestas,
+      Icono: MessageSquareReply,
+      href: "/negocios/respuestas",
+      tono: "exito" as const,
+    },
   ];
 
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-semibold">{tienda.nombre}</h1>
-          <Link href={urlPrevia(`/comercios/${tienda.slug}`)} target="_blank" className="text-sm font-medium text-lago-700 hover:underline">Ver mi perfil público</Link>
-        </div>
-        <Link href="/negocios/productos/nuevo" className={clasesBoton("primario")}>
-          <Plus /> Publicar producto
-        </Link>
-      </div>
+      <BandaPanel
+        tono="adobe"
+        antetitulo={`Hola, ${sesion.nombre.split(" ")[0]}`}
+        titulo={tienda.nombre}
+        descripcion={
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-sm">
+              <EstadoApertura estado={tienda.apertura} className="text-sm" />
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-sm">
+              <Heart aria-hidden className="size-4 fill-white/90 text-white/90" />
+              {seguidores === 0 ? "Aún sin seguidores" : seguidores === 1 ? "1 seguidor" : `${seguidores} seguidores`}
+            </span>
+            {pendientes.length > 0 && (
+              <span className="inline-flex items-center gap-1.5 text-sm">
+                <Megaphone aria-hidden className="size-4" />
+                {pendientes.length === 1 ? "1 pedido por responder" : `${pendientes.length} pedidos por responder`}
+              </span>
+            )}
+          </span>
+        }
+        acciones={
+          <>
+            <Link href="/negocios/productos/nuevo" className={clasesBotonBanda}>
+              <Plus /> Publicar producto
+            </Link>
+            <Link href={urlPrevia(`/comercios/${tienda.slug}`)} target="_blank" className={clasesBotonBandaSecundario}>
+              Ver mi perfil público <ExternalLink aria-hidden />
+              <span className="sr-only"> (se abre en otra pestaña)</span>
+            </Link>
+          </>
+        }
+      />
 
       {tienda.suspendida_en && (
         <AvisoModeracion
@@ -71,55 +145,59 @@ async function Resumen() {
         />
       )}
 
-      <PerfilCompleto tienda={tienda} className="mb-6" />
-
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-        {tarjetas.map(({ etiqueta, valor, Icono, href, tono }) => (
-          <li key={etiqueta}>
-            <Link href={href} className="block h-full rounded-tarjeta border border-piedra-200 bg-white p-4 transition hover:border-piedra-300 hover:shadow-tarjeta">
-              <span className={cn("grid size-9 place-items-center rounded-lg", tono)}>
-                <Icono aria-hidden className="size-4.5" />
-              </span>
-              <p className="mt-3 text-3xl font-bold">{valor}</p>
-              <p className="text-sm text-piedra-700">{etiqueta}</p>
-            </Link>
-          </li>
+      <RejillaMetricas className="xl:grid-cols-5">
+        {tarjetas.map((t, i) => (
+          <Metrica key={t.etiqueta} {...t} indice={i} />
         ))}
-      </ul>
+      </RejillaMetricas>
 
-      <p className="mt-4 flex items-start gap-2 rounded-xl border border-adobe-100 bg-adobe-50 p-3.5 text-sm text-adobe-800">
-        <Heart aria-hidden className="mt-0.5 size-4 shrink-0 fill-adobe-600 text-adobe-600" />
+      {r.desactualizados > 0 && (
+        <p className="animar-entrada mt-4 flex items-start gap-3 rounded-tarjeta border border-aviso-600/20 bg-aviso-50 p-4 text-sm text-aviso-700">
+          <Clock aria-hidden className="mt-0.5 size-4.5 shrink-0" />
+          <span>
+            Tienes {r.desactualizados} producto(s) sin actualizar hace más de 15 días. Los compradores verán un aviso.{" "}
+            <Link href="/negocios/productos" className="enlace font-semibold">
+              Confírmalos en Mis productos
+            </Link>
+          </span>
+        </p>
+      )}
+
+      <div className="mt-8 grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+        <PerfilCompleto tienda={tienda} className="self-start" />
+
+        <SeccionPanel
+          id="t-pend"
+          titulo="Compradores buscando en tu rubro"
+          descripcion={pendientes.length ? "Pedidos que aún no respondiste." : undefined}
+          enlace={{ href: "/negocios/pedidos", etiqueta: "Ver todos" }}
+          sinMarco={pendientes.length > 0}
+        >
+          {pendientes.length === 0 ? (
+            <VacioPanel>
+              <span>
+                No hay pedidos nuevos de {tienda.rubro ?? "tu rubro"}.{" "}
+                <Link href="/negocios/pedidos" className="enlace font-medium text-lago-700">
+                  Revisa otras categorías
+                </Link>
+              </span>
+            </VacioPanel>
+          ) : (
+            <div className="grid gap-3">
+              {pendientes.slice(0, 3).map((s) => (
+                <TarjetaSolicitud key={s.id} solicitud={s} href={`/negocios/pedidos/${s.id}`} />
+              ))}
+            </div>
+          )}
+        </SeccionPanel>
+      </div>
+
+      <p className="mt-8 flex items-start gap-2.5 text-sm text-piedra-600">
+        <Heart aria-hidden className="mt-0.5 size-4 shrink-0 text-adobe-600" />
         {seguidores > 0
           ? `${seguidores === 1 ? "1 persona tiene" : `${seguidores} personas tienen`} tu comercio en «Mis comercios». Reciben un aviso cuando publicas un producto o uno vuelve a tener stock.`
           : "Aún nadie guardó tu comercio en «Mis comercios». Un catálogo al día y un buen trato hacen que los compradores vuelvan."}
       </p>
-
-      {r.desactualizados > 0 && (
-        <p className="mt-4 rounded-xl bg-aviso-50 p-3.5 text-sm text-aviso-700">
-          Tienes {r.desactualizados} producto(s) sin actualizar hace más de 15 días. Los compradores verán un aviso: confirma su disponibilidad en Mis productos.
-        </p>
-      )}
-
-      <section className="mt-10" aria-labelledby="t-pend">
-        <TituloSeccion
-          id="t-pend"
-          titulo="Compradores buscando en tu rubro"
-          descripcion={pendientes.length ? "Pedidos que aún no respondiste." : undefined}
-          enlace={{ href: "/negocios/pedidos", etiqueta: "Ver todas" }}
-        />
-        {pendientes.length === 0 ? (
-          <p className="rounded-tarjeta border border-dashed border-piedra-300 p-5 text-piedra-700">
-            No hay pedidos nuevos de {tienda.rubro ?? "tu rubro"}.{" "}
-            <Link href="/negocios/pedidos" className="inline-flex items-center gap-1 font-medium text-lago-700 hover:underline">
-              Revisa otras categorías <ArrowRight className="size-4" />
-            </Link>
-          </p>
-        ) : (
-          <div className="grid gap-3 xl:grid-cols-2">
-            {pendientes.slice(0, 4).map((s) => <TarjetaSolicitud key={s.id} solicitud={s} />)}
-          </div>
-        )}
-      </section>
     </>
   );
 }

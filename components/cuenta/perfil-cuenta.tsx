@@ -39,7 +39,7 @@ export async function PerfilCuenta({
           CercaPuno Admin es solo para el equipo que administra la plataforma.
         </p>
       )}
-      <section className="rounded-tarjeta border border-piedra-200 bg-white p-6">
+      <section className="rounded-tarjeta border border-borde bg-white p-6">
         <h2 className="text-xl font-semibold">Datos personales</h2>
         <p className="mt-1 text-sm text-piedra-600">
           Cuenta de {ROLES[perfil.rol].toLowerCase()} · creada el {fechaLarga(perfil.creado_en)}
@@ -48,7 +48,7 @@ export async function PerfilCuenta({
       </section>
 
       {!enPanel && perfil.rol === "comerciante" && (
-        <section className="flex flex-wrap items-center justify-between gap-4 rounded-tarjeta border border-piedra-200 bg-white p-6">
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-tarjeta border border-borde bg-white p-6">
           <div>
             <h2 className="text-xl font-semibold">Tu comercio</h2>
             <p className="text-piedra-700">Administra productos y responde pedidos.</p>
@@ -60,7 +60,7 @@ export async function PerfilCuenta({
       )}
 
       {!enPanel && perfil.rol === "administrador" && (
-        <section className="flex flex-wrap items-center justify-between gap-4 rounded-tarjeta border border-piedra-200 bg-white p-6">
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-tarjeta border border-borde bg-white p-6">
           <div>
             <h2 className="text-xl font-semibold">Administración</h2>
             <p className="text-piedra-700">Revisa reportes, modera contenido y mantén las categorías y zonas.</p>
@@ -72,7 +72,9 @@ export async function PerfilCuenta({
       )}
 
       <form action={salir}>
-        <Boton type="submit" variante="secundario">Cerrar sesión</Boton>
+        <Boton type="submit" variante="secundario">
+          Cerrar sesión
+        </Boton>
       </form>
     </div>
   );

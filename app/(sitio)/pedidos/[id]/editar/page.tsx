@@ -22,16 +22,24 @@ export default function PaginaEditarSolicitud({ params }: PageProps<"/pedidos/[i
 async function Contenido({ params }: { params: PageProps<"/pedidos/[id]/editar">["params"] }) {
   const { id } = await params;
   const sesion = await exigirSesion(`/pedidos/${id}/editar`);
-  const [s, categorias, zonas] = await Promise.all([obtenerSolicitud(id, sesion.id), obtenerCategorias(), obtenerZonas()]);
+  const [s, categorias, zonas] = await Promise.all([
+    obtenerSolicitud(id, sesion.id),
+    obtenerCategorias(),
+    obtenerZonas(),
+  ]);
   if (!s || !s.mia) notFound();
   return (
     <>
       <MigasDePan
         className="mb-4"
-        migas={[{ etiqueta: "Mis pedidos", href: "/cuenta/pedidos" }, { etiqueta: s.nombre, href: `/pedidos/${s.id}` }, { etiqueta: "Editar" }]}
+        migas={[
+          { etiqueta: "Mis pedidos", href: "/cuenta/pedidos" },
+          { etiqueta: s.nombre, href: `/pedidos/${s.id}` },
+          { etiqueta: "Editar" },
+        ]}
       />
-      <h1 className="mb-6 text-3xl font-semibold">Editar pedido</h1>
-      <div className="rounded-3xl border border-piedra-200 bg-white p-5 sm:p-7">
+      <h1 className="mb-6 text-titulo font-semibold">Editar pedido</h1>
+      <div className="rounded-3xl border border-borde bg-white p-5 sm:p-7">
         <FormularioSolicitud categorias={categorias} zonas={zonas} inicial={{ ...s, contacto_whatsapp: s.contacto }} />
       </div>
     </>

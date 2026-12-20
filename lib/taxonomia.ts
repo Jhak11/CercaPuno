@@ -74,10 +74,14 @@ export const TIPOS_OBJETIVO: Record<TipoObjetivo, { etiqueta: string; plural: st
   respuesta: { etiqueta: "Respuesta", plural: "Respuestas" },
 };
 
-export type MotivoReporte = "informacion_falsa" | "precio_enganoso" | "contenido_inapropiado" | "spam" | "posible_estafa" | "otro";
+export type MotivoReporte =
+  "informacion_falsa" | "precio_enganoso" | "contenido_inapropiado" | "spam" | "posible_estafa" | "otro";
 
 export const MOTIVOS_REPORTE: Record<MotivoReporte, { etiqueta: string; descripcion: string }> = {
-  informacion_falsa: { etiqueta: "Información falsa o desactualizada", descripcion: "No coincide con lo que hay en el comercio." },
+  informacion_falsa: {
+    etiqueta: "Información falsa o desactualizada",
+    descripcion: "No coincide con lo que hay en el comercio.",
+  },
   precio_enganoso: { etiqueta: "Precio engañoso", descripcion: "El precio publicado no es el que cobran." },
   contenido_inapropiado: { etiqueta: "Contenido inapropiado", descripcion: "Ofensivo, ilegal o que no corresponde." },
   spam: { etiqueta: "Spam o repetido", descripcion: "Publicado varias veces o sin relación con Puno." },
@@ -105,6 +109,8 @@ export const ACCIONES_BITACORA: Record<string, string> = {
   descartar_reporte: "Descartó reportes",
   crear_categoria: "Creó una categoría",
   editar_categoria: "Editó una categoría",
+  imagen_categoria: "Cambió la imagen de una categoría",
+  quitar_imagen_categoria: "Quitó la imagen de una categoría",
   eliminar_categoria: "Eliminó una categoría",
   fusionar_categoria: "Fusionó una categoría",
   crear_zona: "Creó una zona",

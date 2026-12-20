@@ -4,7 +4,17 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ExternalLink, Shapes, ShieldAlert } from "lucide-react";
 import { BotonModerar } from "@/components/admin/acciones";
-import { BarraFiltros, InsigniaEstado, InsigniaReportes, Pestanas, SelectFiltro, TituloAdmin, hrefCon, leerPagina, leerTexto } from "@/components/admin/varios";
+import {
+  BarraFiltros,
+  InsigniaEstado,
+  InsigniaReportes,
+  Pestanas,
+  SelectFiltro,
+  TituloAdmin,
+  hrefCon,
+  leerPagina,
+  leerTexto,
+} from "@/components/admin/varios";
 import { Paginacion } from "@/components/ui/paginacion";
 import { Tiempo } from "@/components/ui/tiempo";
 import { Esqueleto, EstadoVacio } from "@/components/ui/varios";
@@ -15,9 +25,24 @@ import { urlPrevia } from "@/lib/modo";
 export const metadata: Metadata = { title: "Contenido · CercaPuno Admin" };
 
 const APARTADOS = {
-  productos: { etiqueta: "Productos", tipo: "producto", listar: listarProductosAdmin, buscar: "Producto o comercio" },
-  solicitudes: { etiqueta: "Pedidos", tipo: "solicitud", listar: listarSolicitudesAdmin, buscar: "Solicitud o autor" },
-  respuestas: { etiqueta: "Respuestas", tipo: "respuesta", listar: listarRespuestasAdmin, buscar: "Solicitud, comercio o mensaje" },
+  productos: {
+    etiqueta: "Productos",
+    tipo: "producto",
+    listar: listarProductosAdmin,
+    buscar: "Producto o comercio",
+  },
+  solicitudes: {
+    etiqueta: "Pedidos",
+    tipo: "solicitud",
+    listar: listarSolicitudesAdmin,
+    buscar: "Solicitud o autor",
+  },
+  respuestas: {
+    etiqueta: "Respuestas",
+    tipo: "respuesta",
+    listar: listarRespuestasAdmin,
+    buscar: "Solicitud, comercio o mensaje",
+  },
 } as const;
 
 export default function PaginaContenido(props: PageProps<"/admin/contenido/[tipo]">) {
@@ -42,18 +67,35 @@ async function Lista({ params, searchParams }: PageProps<"/admin/contenido/[tipo
 
   return (
     <>
-      <TituloAdmin titulo="Contenido" descripcion="Oculta lo que incumple las normas. Nada se borra: puedes restaurarlo y su autor recibe un aviso con el motivo." />
-      <Pestanas activa={base} items={Object.entries(APARTADOS).map(([k, v]) => ({ href: `/admin/contenido/${k}`, etiqueta: v.etiqueta }))} />
+      <TituloAdmin
+        titulo="Contenido"
+        descripcion="Oculta lo que incumple las normas. Nada se borra: puedes restaurarlo y su autor recibe un aviso con el motivo."
+      />
+      <Pestanas
+        activa={base}
+        items={Object.entries(APARTADOS).map(([k, v]) => ({
+          href: `/admin/contenido/${k}`,
+          etiqueta: v.etiqueta,
+        }))}
+      />
       <BarraFiltros accion={base} q={q} placeholder={conf.buscar} hayFiltros={!!(q || estado)}>
-        <SelectFiltro name="estado" etiqueta="Estado" valor={estado} opciones={[["visible", "Visible"], ["oculto", "Oculto"]]} />
+        <SelectFiltro
+          name="estado"
+          etiqueta="Estado"
+          valor={estado}
+          opciones={[
+            ["visible", "Visible"],
+            ["oculto", "Oculto"],
+          ]}
+        />
       </BarraFiltros>
 
       {r.filas.length === 0 ? (
         <EstadoVacio icono={<Shapes />} titulo="No hay resultados con esos filtros" />
       ) : (
-        <ul className="divide-y divide-piedra-200 rounded-tarjeta border border-piedra-200 bg-white">
+        <ul className="divide-y divide-borde rounded-tarjeta border border-borde bg-white animar-entrada shadow-tarjeta overflow-hidden">
           {r.filas.map((c) => (
-            <li key={c.id} className="flex flex-wrap items-center gap-3 p-4 sm:flex-nowrap">
+            <li key={c.id} className="flex flex-wrap items-center gap-3 p-4 sm:flex-nowrap interactivo hover:bg-piedra-50/70">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <Link href={`/admin/reportes/${conf.tipo}/${c.id}`} className="font-semibold hover:underline">
@@ -62,8 +104,8 @@ async function Lista({ params, searchParams }: PageProps<"/admin/contenido/[tipo
                   <Link
                     href={urlPrevia(c.enlace_publico)}
                     target="_blank"
-                    aria-label={`Vista previa de ${c.nombre} en el sitio`}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-lago-700 hover:underline"
+                    aria-label={`Vista previa de ${c.nombre} en el sitio (se abre en otra pestaña)`}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-lago-700 enlace"
                   >
                     Vista previa <ExternalLink aria-hidden className="size-3.5" />
                   </Link>
@@ -73,7 +115,9 @@ async function Lista({ params, searchParams }: PageProps<"/admin/contenido/[tipo
                 {c.detalle && <p className="line-clamp-2 text-sm text-piedra-700">{c.detalle}</p>}
                 <p className="text-xs text-piedra-600">
                   {c.contexto && c.contexto_href && (
-                    <Link href={c.contexto_href} className="text-lago-700 hover:underline">{c.contexto}</Link>
+                    <Link href={c.contexto_href} className="text-lago-700 enlace">
+                      {c.contexto}
+                    </Link>
                   )}{" "}
                   · <Tiempo fecha={c.fecha} />
                 </p>

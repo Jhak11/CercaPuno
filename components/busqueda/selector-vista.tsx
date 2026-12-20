@@ -23,7 +23,10 @@ export function SelectorVista({ filtros }: { filtros: FiltrosBusqueda }) {
     { vista: "mapa" as const, etiqueta: "Mapa", Icono: Map },
   ];
   return (
-    <nav aria-label="Forma de ver los resultados" className="inline-flex rounded-xl border border-piedra-300 bg-white p-1">
+    <nav
+      aria-label="Forma de ver los resultados"
+      className="inline-flex rounded-xl border border-borde-fuerte bg-white p-1"
+    >
       {opciones.map(({ vista, etiqueta, Icono }) => {
         const activa = filtros.vista === vista;
         return (
@@ -36,7 +39,7 @@ export function SelectorVista({ filtros }: { filtros: FiltrosBusqueda }) {
             onPointerEnter={vista === "mapa" ? precargarMapa : undefined}
             onFocus={vista === "mapa" ? precargarMapa : undefined}
             className={cn(
-              "inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition",
+              "inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium interactivo",
               activa ? "bg-lago-700 text-white" : "text-piedra-700 hover:bg-piedra-100",
             )}
           >

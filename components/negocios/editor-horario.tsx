@@ -19,14 +19,24 @@ function desdeTurnos(turnos: { dia: number; abre: string; cierra: string }[]): S
 }
 
 /** Editor de horario semanal: hasta dos turnos por día (refrigerio). */
-export function EditorHorario({ inicial, error }: { inicial: { dia: number; abre: string; cierra: string }[]; error?: string }) {
+export function EditorHorario({
+  inicial,
+  error,
+}: {
+  inicial: { dia: number; abre: string; cierra: string }[];
+  error?: string;
+}) {
   const [semana, setSemana] = useState<Semana>(() => desdeTurnos(inicial));
   const serializado = JSON.stringify(semana.flatMap((rangos, i) => rangos.map((r) => ({ dia: i + 1, ...r }))));
 
-  const cambiar = (dia: number, fn: (r: Rango[]) => Rango[]) => setSemana((s) => s.map((r, i) => (i === dia ? fn(r) : r)));
+  const cambiar = (dia: number, fn: (r: Rango[]) => Rango[]) =>
+    setSemana((s) => s.map((r, i) => (i === dia ? fn(r) : r)));
 
   return (
-    <fieldset className="rounded-xl border border-piedra-200 p-4" aria-describedby={error ? "horario-error" : "horario-ayuda"}>
+    <fieldset
+      className="rounded-xl border border-borde p-4"
+      aria-describedby={error ? "horario-error" : "horario-ayuda"}
+    >
       <legend className="px-1 text-sm font-medium text-piedra-800">Horario de atención</legend>
       <input type="hidden" name="horarios" value={serializado} />
       <p id="horario-ayuda" className="mb-3 text-sm text-piedra-600">
@@ -56,15 +66,21 @@ export function EditorHorario({ inicial, error }: { inicial: { dia: number; abre
                         type="time"
                         value={r.abre}
                         aria-label={`${nombre}, turno ${j + 1}: abre`}
-                        onChange={(e) => cambiar(i, (rs) => rs.map((x, k) => (k === j ? { ...x, abre: e.target.value } : x)))}
+                        onChange={(e) =>
+                          cambiar(i, (rs) => rs.map((x, k) => (k === j ? { ...x, abre: e.target.value } : x)))
+                        }
                         className={cn(clasesInput(r.abre >= r.cierra), "h-10 w-[7.5rem]")}
                       />
-                      <span aria-hidden className="text-piedra-500">–</span>
+                      <span aria-hidden className="text-piedra-500">
+                        –
+                      </span>
                       <input
                         type="time"
                         value={r.cierra}
                         aria-label={`${nombre}, turno ${j + 1}: cierra`}
-                        onChange={(e) => cambiar(i, (rs) => rs.map((x, k) => (k === j ? { ...x, cierra: e.target.value } : x)))}
+                        onChange={(e) =>
+                          cambiar(i, (rs) => rs.map((x, k) => (k === j ? { ...x, cierra: e.target.value } : x)))
+                        }
                         className={cn(clasesInput(r.abre >= r.cierra), "h-10 w-[7.5rem]")}
                       />
                       {j === 1 && (
@@ -82,7 +98,15 @@ export function EditorHorario({ inicial, error }: { inicial: { dia: number; abre
                   {rangos.length === 1 && (
                     <button
                       type="button"
-                      onClick={() => cambiar(i, (rs) => [{ ...rs[0], cierra: "13:00" }, { abre: "15:00", cierra: rs[0].cierra > "15:00" ? rs[0].cierra : "19:00" }])}
+                      onClick={() =>
+                        cambiar(i, (rs) => [
+                          { ...rs[0], cierra: "13:00" },
+                          {
+                            abre: "15:00",
+                            cierra: rs[0].cierra > "15:00" ? rs[0].cierra : "19:00",
+                          },
+                        ])
+                      }
                       className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm font-medium text-lago-700 hover:bg-lago-50"
                     >
                       <Plus aria-hidden className="size-4" /> Turno

@@ -27,7 +27,12 @@ export function SelectorEstrellas({
   const foco = valor ?? 1;
 
   function teclado(e: React.KeyboardEvent, n: number) {
-    const sig = e.key === "ArrowRight" || e.key === "ArrowUp" ? Math.min(5, n + 1) : e.key === "ArrowLeft" || e.key === "ArrowDown" ? Math.max(1, n - 1) : null;
+    const sig =
+      e.key === "ArrowRight" || e.key === "ArrowUp"
+        ? Math.min(5, n + 1)
+        : e.key === "ArrowLeft" || e.key === "ArrowDown"
+          ? Math.max(1, n - 1)
+          : null;
     if (sig === null) return;
     e.preventDefault();
     refs.current[sig - 1]?.focus();
@@ -53,11 +58,17 @@ export function SelectorEstrellas({
             onClick={() => alCambiar(n)}
             onKeyDown={(e) => teclado(e, n)}
             className={cn(
-              "grid place-items-center rounded-lg transition hover:scale-110 disabled:opacity-60",
+              "grid place-items-center rounded-lg interactivo hover:scale-110 disabled:opacity-60",
               tamano === "lg" ? "size-11" : "size-9",
             )}
           >
-            <Star aria-hidden className={cn(tamano === "lg" ? "size-8" : "size-6", lleno ? "fill-estrella text-estrella" : "text-piedra-400")} />
+            <Star
+              aria-hidden
+              className={cn(
+                tamano === "lg" ? "size-8" : "size-6",
+                lleno ? "fill-estrella text-estrella" : "text-piedra-400",
+              )}
+            />
           </button>
         );
       })}
@@ -85,7 +96,10 @@ export function CalificarTienda({
   if (!conSesion) {
     return (
       <p className="text-sm text-piedra-700">
-        <Link href={`/ingresar?siguiente=${encodeURIComponent(volverA)}`} className="font-semibold text-lago-700 hover:underline">
+        <Link
+          href={`/ingresar?siguiente=${encodeURIComponent(volverA)}`}
+          className="font-semibold text-lago-700 hover:underline"
+        >
           Ingresa
         </Link>{" "}
         para calificar este comercio.
@@ -98,18 +112,34 @@ export function CalificarTienda({
       setOptimista(n);
       const r = await valorarTiendaAccion(tiendaId, n);
       if (!r.ok) toast.error(r.error);
-      else toast.success(n ? `Calificaste a ${tiendaNombre} con ${n} ${n === 1 ? "estrella" : "estrellas"}` : "Quitaste tu valoración");
+      else
+        toast.success(
+          n ? `Calificaste a ${tiendaNombre} con ${n} ${n === 1 ? "estrella" : "estrellas"}` : "Quitaste tu valoración",
+        );
     });
 
   return (
     <div>
       <p className="mb-1 text-sm font-medium text-piedra-800">{optimista ? "Tu valoración" : "¿Cómo te atendieron?"}</p>
       <div className="flex flex-wrap items-center gap-3">
-        <SelectorEstrellas valor={optimista} alCambiar={guardar} etiqueta={`Calificar ${tiendaNombre}`} tamano="lg" deshabilitado={pendiente} />
+        <SelectorEstrellas
+          valor={optimista}
+          alCambiar={guardar}
+          etiqueta={`Calificar ${tiendaNombre}`}
+          tamano="lg"
+          deshabilitado={pendiente}
+        />
         {optimista && (
           <>
-            <span className="text-sm font-medium text-piedra-700" aria-live="polite">{TEXTOS[optimista]}</span>
-            <button type="button" onClick={() => guardar(null)} disabled={pendiente} className="text-sm font-medium text-piedra-600 underline-offset-2 hover:underline">
+            <span className="text-sm font-medium text-piedra-700" aria-live="polite">
+              {TEXTOS[optimista]}
+            </span>
+            <button
+              type="button"
+              onClick={() => guardar(null)}
+              disabled={pendiente}
+              className="text-sm font-medium text-piedra-600 underline-offset-2 hover:underline"
+            >
               Quitar
             </button>
           </>

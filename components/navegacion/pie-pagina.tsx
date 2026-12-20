@@ -13,7 +13,10 @@ const GRUPOS = [
   {
     titulo: "Para comercios",
     enlaces: [
-      { href: "/registro?rol=comerciante", etiqueta: "¿Tienes un comercio? Únete" },
+      {
+        href: "/registro?rol=comerciante",
+        etiqueta: "¿Tienes un comercio? Únete",
+      },
       { href: "/negocios", etiqueta: "CercaPuno Negocios" },
     ],
   },
@@ -31,8 +34,8 @@ const GRUPOS = [
 
 export function PiePagina() {
   return (
-    <footer className="mt-16 border-t border-piedra-200 bg-piedra-100 pb-24 md:pb-0">
-      <div className="contenedor grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4">
+    <footer className="mt-16 border-t border-borde bg-piedra-100 pb-24 md:pb-0">
+      <div className="contenedor-ancho grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Logo />
           <p className="mt-3 max-w-xs text-sm text-piedra-700">
@@ -54,8 +57,8 @@ export function PiePagina() {
           </nav>
         ))}
       </div>
-      <div className="border-t border-piedra-200">
-        <p className="contenedor py-4 text-xs text-piedra-600">
+      <div className="border-t border-borde">
+        <p className="contenedor-ancho py-4 text-xs text-piedra-600">
           CercaPuno · Proyecto académico de Interacción Humano Computador · Puno, Perú
         </p>
       </div>

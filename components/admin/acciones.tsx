@@ -2,19 +2,23 @@
 
 import { useState } from "react";
 import { Ban, Eye, EyeOff, RotateCcw, ShieldX, UserCog } from "lucide-react";
-import {
-  cambiarRolAccion,
-  descartarReportesAccion,
-  moderarAccion,
-  suspenderUsuarioAccion,
-} from "@/app/acciones/admin";
+import { cambiarRolAccion, descartarReportesAccion, moderarAccion, suspenderUsuarioAccion } from "@/app/acciones/admin";
 import { Boton, type TamanoBoton } from "@/components/ui/boton";
 import { clasesInput } from "@/components/ui/campo";
 import { ROLES, TIPOS_OBJETIVO, type RolCuenta, type TipoObjetivo } from "@/lib/taxonomia";
 import { DialogoMotivo } from "./dialogo-motivo";
 
-const SUGERENCIAS_OCULTAR = ["Información falsa o engañosa", "Precio engañoso confirmado", "Contenido inapropiado", "Publicación repetida (spam)"];
-const SUGERENCIAS_SUSPENDER = ["Reportes repetidos de estafa", "Incumplimiento reiterado de las normas", "Suplantación de identidad"];
+const SUGERENCIAS_OCULTAR = [
+  "Información falsa o engañosa",
+  "Precio engañoso confirmado",
+  "Contenido inapropiado",
+  "Publicación repetida (spam)",
+];
+const SUGERENCIAS_SUSPENDER = [
+  "Reportes repetidos de estafa",
+  "Incumplimiento reiterado de las normas",
+  "Suplantación de identidad",
+];
 
 /** Ocultar / restaurar contenido; en comercios: suspender / reactivar. */
 export function BotonModerar({
@@ -42,7 +46,11 @@ export function BotonModerar({
           </Boton>
         }
         titulo={esTienda ? `¿Reactivar «${nombre}»?` : `¿Restaurar este ${etiqueta}?`}
-        descripcion={esTienda ? "El comercio y su catálogo volverán a ser visibles para todos." : `«${nombre}» volverá a ser visible para todos.`}
+        descripcion={
+          esTienda
+            ? "El comercio y su catálogo volverán a ser visibles para todos."
+            : `«${nombre}» volverá a ser visible para todos.`
+        }
         textoConfirmar={esTienda ? "Reactivar comercio" : "Restaurar"}
         sugerencias={["Revisado: cumple las normas", "El comercio corrigió la información"]}
         alConfirmar={(m) => moderarAccion(tipo, id, false, m)}
@@ -134,7 +142,17 @@ export function BotonSuspenderUsuario({
   );
 }
 
-export function SelectorRol({ id, nombre, rol, tieneTienda }: { id: string; nombre: string; rol: RolCuenta; tieneTienda: boolean }) {
+export function SelectorRol({
+  id,
+  nombre,
+  rol,
+  tieneTienda,
+}: {
+  id: string;
+  nombre: string;
+  rol: RolCuenta;
+  tieneTienda: boolean;
+}) {
   const [nuevo, setNuevo] = useState<RolCuenta>(rol);
   const opciones = Object.entries(ROLES) as [RolCuenta, string][];
   return (
@@ -150,12 +168,21 @@ export function SelectorRol({ id, nombre, rol, tieneTienda }: { id: string; nomb
       textoConfirmar="Cambiar rol"
       sugerencias={["Abrió un comercio en Puno", "Ya no tiene comercio", "Se une al equipo de CercaPuno"]}
       alConfirmar={(m) =>
-        nuevo === rol ? Promise.resolve({ ok: false, error: "Elige un rol distinto al actual." }) : cambiarRolAccion(id, nuevo, m)
+        nuevo === rol
+          ? Promise.resolve({
+              ok: false,
+              error: "Elige un rol distinto al actual.",
+            })
+          : cambiarRolAccion(id, nuevo, m)
       }
     >
       <label className="mt-4 block">
         <span className="mb-1.5 block text-sm font-medium text-piedra-800">Nuevo rol</span>
-        <select value={nuevo} onChange={(e) => setNuevo(e.target.value as RolCuenta)} className={clasesInput(false, "pr-8")}>
+        <select
+          value={nuevo}
+          onChange={(e) => setNuevo(e.target.value as RolCuenta)}
+          className={clasesInput(false, "pr-8")}
+        >
           {opciones.map(([v, e]) => (
             <option key={v} value={v}>
               {e}

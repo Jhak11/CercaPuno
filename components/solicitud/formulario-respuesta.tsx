@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useTransition } from "react";
-import { Eye, LoaderCircle, Lock, Send, Trash2 } from "lucide-react";
+import { Eye, Lock, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { eliminarRespuestaAccion, responderSolicitudAccion } from "@/app/acciones/solicitudes";
 import { AreaTexto, Alerta } from "@/components/formularios/controles";
@@ -58,11 +58,20 @@ export function FormularioRespuesta({
         />
         {productos.length > 0 && (
           <div>
-            <label htmlFor="r-producto" className="mb-1.5 block text-sm font-medium text-piedra-800">Vincular un producto de tu catálogo</label>
-            <select id="r-producto" name="producto_id" defaultValue={c?.producto_id ?? existente?.producto_id ?? ""} className={clasesInput(false, "pr-8")}>
+            <label htmlFor="r-producto" className="mb-1.5 block text-sm font-medium text-piedra-800">
+              Vincular un producto de tu catálogo
+            </label>
+            <select
+              id="r-producto"
+              name="producto_id"
+              defaultValue={c?.producto_id ?? existente?.producto_id ?? ""}
+              className={clasesInput(false, "pr-8")}
+            >
               <option value="">Ninguno</option>
               {productos.map((p) => (
-                <option key={p.id} value={p.id}>{p.nombre}</option>
+                <option key={p.id} value={p.id}>
+                  {p.nombre}
+                </option>
               ))}
             </select>
           </div>
@@ -78,7 +87,9 @@ export function FormularioRespuesta({
         />
         <span>
           <span className="font-medium text-piedra-900">Mostrar mi precio a otras personas que buscan esto</span>
-          <span className="block text-piedra-600">Así te pueden escribir directamente quienes buscan lo mismo, sin otro pedido.</span>
+          <span className="block text-piedra-600">
+            Así te pueden escribir directamente quienes buscan lo mismo, sin otro pedido.
+          </span>
         </span>
       </label>
       <fieldset>
@@ -87,9 +98,15 @@ export function FormularioRespuesta({
           {(["disponible", "por_confirmar"] as Disponibilidad[]).map((d) => (
             <label
               key={d}
-              className="cursor-pointer rounded-xl border-2 border-piedra-200 px-3.5 py-2 text-sm font-medium has-[:checked]:border-lago-700 has-[:checked]:bg-lago-50 has-[:checked]:text-lago-900 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-lago-600"
+              className="cursor-pointer rounded-xl border-2 border-borde px-3.5 py-2 text-sm font-medium has-[:checked]:border-lago-700 has-[:checked]:bg-lago-50 has-[:checked]:text-lago-900 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-lago-600"
             >
-              <input type="radio" name="disponibilidad" value={d} defaultChecked={dispInicial === d} className="sr-only" />
+              <input
+                type="radio"
+                name="disponibilidad"
+                value={d}
+                defaultChecked={dispInicial === d}
+                className="sr-only"
+              />
               {d === "disponible" ? "Lo tengo disponible" : "Puedo conseguirlo (por confirmar)"}
             </label>
           ))}
@@ -99,19 +116,21 @@ export function FormularioRespuesta({
         <p className="flex gap-2">
           <Eye aria-hidden className="mt-0.5 size-4 shrink-0 text-piedra-600" />
           <span>
-            <strong className="font-semibold text-piedra-900">Lo ve cualquiera:</strong> tu comercio, la disponibilidad y el producto vinculado.
+            <strong className="font-semibold text-piedra-900">Lo ve cualquiera:</strong> tu comercio, la disponibilidad
+            y el producto vinculado.
           </span>
         </p>
         <p className="flex gap-2">
           <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-piedra-600" />
           <span>
-            <strong className="font-semibold text-piedra-900">Solo el comprador:</strong> tu mensaje y el precio (salvo que lo muestres).
+            <strong className="font-semibold text-piedra-900">Solo el comprador:</strong> tu mensaje y el precio (salvo
+            que lo muestres).
           </span>
         </p>
       </div>
       <div className={cn("flex flex-wrap items-center gap-3")}>
-        <Boton type="submit" disabled={pendiente}>
-          {pendiente ? <LoaderCircle className="animate-spin" /> : <Send />}
+        <Boton type="submit" cargando={pendiente} textoCargando="Enviando…">
+          <Send />
           {existente ? "Actualizar respuesta" : "Enviar respuesta"}
         </Boton>
         {existente && (

@@ -19,12 +19,18 @@ export function MenuPanel({ nombre, base }: { nombre: string; base: "/negocios" 
         className="flex h-11 items-center gap-2 rounded-xl pl-1.5 pr-2.5 text-piedra-800 hover:bg-piedra-100 data-[state=open]:bg-piedra-100"
         aria-label={`Menú de ${nombre}`}
       >
-        <span className="grid size-8 place-items-center rounded-full bg-piedra-200 font-semibold text-piedra-800">{inicial}</span>
+        <span className="grid size-8 place-items-center rounded-full bg-piedra-200 font-semibold text-piedra-800">
+          {inicial}
+        </span>
         <span className="hidden max-w-32 truncate text-sm font-medium lg:block">{nombre.split(" ")[0]}</span>
-        <ChevronDown aria-hidden className="size-4 text-piedra-500" />
+        <ChevronDown aria-hidden className="hidden size-4 text-piedra-500 min-[400px]:block" />
       </Menu.Trigger>
       <Menu.Portal>
-        <Menu.Content align="end" sideOffset={8} className="z-50 w-64 rounded-xl border border-piedra-200 bg-white p-1.5 shadow-elevada">
+        <Menu.Content
+          align="end"
+          sideOffset={8}
+          className="z-50 w-64 rounded-xl border border-borde bg-white p-1.5 shadow-elevada"
+        >
           <p className="truncate px-3 pb-2 pt-1.5 font-semibold">{nombre}</p>
           <Menu.Separator className="my-1 h-px bg-piedra-200" />
           <Menu.Item asChild>
@@ -38,7 +44,11 @@ export function MenuPanel({ nombre, base }: { nombre: string; base: "/negocios" 
             </Link>
           </Menu.Item>
           <Menu.Separator className="my-1 h-px bg-piedra-200" />
-          <Menu.Item className={item} disabled={pendiente} onSelect={() => iniciar(() => cambiarModoAccion("comprador"))}>
+          <Menu.Item
+            className={item}
+            disabled={pendiente}
+            onSelect={() => iniciar(() => cambiarModoAccion("comprador"))}
+          >
             <ShoppingBag />
             <span>
               Explorar como comprador

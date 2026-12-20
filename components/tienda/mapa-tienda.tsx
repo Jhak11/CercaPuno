@@ -1,13 +1,13 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { MapPin, Navigation } from "lucide-react";
+import { ArrowUpRight, MapPin, Navigation } from "lucide-react";
 import { clasesBoton } from "@/components/ui/boton";
 import { cn, enlaceMapa } from "@/lib/utils";
 
 const MapaLeaflet = dynamic(() => import("./mapa-leaflet"), {
   ssr: false,
-  loading: () => <div className="h-full w-full animate-pulse bg-piedra-100" />,
+  loading: () => <div className="h-full w-full esqueleto" />,
 });
 
 /** Mapa con alternativa textual siempre visible (dirección + referencia). */
@@ -29,7 +29,7 @@ export function MapaTienda({
   className?: string;
 }) {
   return (
-    <div className={cn("overflow-hidden rounded-tarjeta border border-piedra-200 bg-white", className)}>
+    <div className={cn("overflow-hidden rounded-tarjeta border border-borde bg-white", className)}>
       {lat !== null && lng !== null && (
         <div className="relative z-0 h-52" aria-label={`Mapa con la ubicación de ${nombre}`} role="region">
           <MapaLeaflet lat={lat} lng={lng} nombre={nombre} />
@@ -46,9 +46,15 @@ export function MapaTienda({
           </div>
         </div>
         {lat !== null && lng !== null && (
-          <a href={enlaceMapa(lat, lng)} target="_blank" rel="noopener noreferrer" className={clasesBoton("secundario", "sm")}>
+          <a
+            href={enlaceMapa(lat, lng)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={clasesBoton("secundario", "sm")}
+          >
             <Navigation />
             Cómo llegar
+            <ArrowUpRight aria-hidden className="-ml-0.5 opacity-70" />
             <span className="sr-only"> (se abre en otra pestaña)</span>
           </a>
         )}

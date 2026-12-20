@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Heart } from "lucide-react";
 import { toast } from "sonner";
@@ -30,20 +30,30 @@ export function BotonMisTiendas({
   const ruta = usePathname();
   const [pendiente, iniciar] = useTransition();
   const [favorita, setFavoritaOptimista] = useOptimistic(inicial);
+  // Solo late tras una acción del usuario (retroalimentación), no al cargar la página
+  const [tocado, setTocado] = useState(false);
 
   function alternar(deshaciendo = false) {
     if (!conSesion) {
       toast("Ingresa para guardar tus comercios", {
         description: "Tendrás a mano los comercios de confianza y te avisaremos de sus novedades.",
-        action: { label: "Ingresar", onClick: () => router.push(`/ingresar?siguiente=${encodeURIComponent(ruta)}`) },
+        action: {
+          label: "Ingresar",
+          onClick: () => router.push(`/ingresar?siguiente=${encodeURIComponent(ruta)}`),
+        },
       });
       return;
     }
+    setTocado(true);
     iniciar(async () => {
       setFavoritaOptimista(!favorita);
       const r = await alternarTiendaFavoritaAccion(tiendaId);
       if (!r.ok) {
-        toast.error(r.motivo === "propia" ? "No puedes agregar tu propio comercio." : "No pudimos actualizar Mis comercios. Inténtalo otra vez.");
+        toast.error(
+          r.motivo === "propia"
+            ? "No puedes agregar tu propio comercio."
+            : "No pudimos actualizar Mis comercios. Inténtalo otra vez.",
+        );
         return;
       }
       if (!deshaciendo) {
@@ -71,12 +81,19 @@ export function BotonMisTiendas({
         cn(favorita && "border-adobe-300 bg-adobe-50 text-adobe-700 hover:bg-adobe-100", className),
       )}
     >
-      <Heart className={cn(favorita && "fill-adobe-600 text-adobe-600")} />
+      <Heart
+        key={String(favorita)}
+        className={cn(favorita && "fill-adobe-600 text-adobe-600", tocado && favorita && "animar-latido")}
+      />
       {!soloIcono && (
         // Ambos textos ocupan la misma celda: el botón reserva el ancho del más largo y no salta de fila
         <span className="grid">
-          <span className={cn("col-start-1 row-start-1", favorita && "invisible")} aria-hidden={favorita}>Agregar a Mis comercios</span>
-          <span className={cn("col-start-1 row-start-1 text-center", !favorita && "invisible")} aria-hidden={!favorita}>En Mis comercios</span>
+          <span className={cn("col-start-1 row-start-1", favorita && "invisible")} aria-hidden={favorita}>
+            Agregar a Mis comercios
+          </span>
+          <span className={cn("col-start-1 row-start-1 text-center", !favorita && "invisible")} aria-hidden={!favorita}>
+            En Mis comercios
+          </span>
         </span>
       )}
     </button>

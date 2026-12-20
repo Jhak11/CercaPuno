@@ -21,16 +21,24 @@ export const metadata: Metadata = { title: "Pedidos" };
  */
 export default function PaginaPedidos({ searchParams }: PageProps<"/pedidos">) {
   return (
-    <div className="contenedor py-6">
+    <div className="contenedor-ancho py-8">
       <header className="fondo-directorio relative overflow-hidden rounded-3xl bg-adobe-800 px-5 py-7 text-white sm:px-8 sm:py-9">
         <div className="relative grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-adobe-100">Pedidos de la comunidad</p>
-            <h1 className="mt-1.5 text-3xl font-semibold leading-tight text-white sm:text-4xl">Lo que se busca en Puno</h1>
+            <h1 className="mt-1.5 text-titulo font-semibold text-white">Lo que se busca en Puno</h1>
             <p className="mt-2 max-w-xl text-adobe-50">
-              Productos que alguien no encontró en los comercios. Mira qué comercios ya respondieron o súmate si buscas lo mismo.
+              Productos que alguien no encontró en los comercios. Mira qué comercios ya respondieron o súmate si buscas
+              lo mismo.
             </p>
-            <Link href="/pedidos/nuevo" className={clasesBoton("secundario", "lg", "mt-5 hidden border-transparent text-adobe-800 sm:inline-flex")}>
+            <Link
+              href="/pedidos/nuevo"
+              className={clasesBoton(
+                "secundario",
+                "lg",
+                "mt-5 hidden border-transparent text-adobe-800 sm:inline-flex",
+              )}
+            >
               <Megaphone /> Hacer un pedido
             </Link>
           </div>
@@ -40,7 +48,15 @@ export default function PaginaPedidos({ searchParams }: PageProps<"/pedidos">) {
         </div>
       </header>
 
-      <Suspense fallback={<div className="mt-6 space-y-3">{[0, 1, 2, 3].map((i) => <Esqueleto key={i} className="h-28" />)}</div>}>
+      <Suspense
+        fallback={
+          <div className="mt-6 space-y-3">
+            {[0, 1, 2, 3].map((i) => (
+              <Esqueleto key={i} className="h-28" />
+            ))}
+          </div>
+        }
+      >
         <Lista searchParams={searchParams} />
       </Suspense>
 
@@ -88,12 +104,18 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/pedidos">["se
     <>
       <FiltrosPedidos
         filtros={f}
-        rubros={categorias.map((c) => ({ id: c.id, nombre: c.nombre, icono: c.icono }))}
+        rubros={categorias.map((c) => ({
+          id: c.id,
+          nombre: c.nombre,
+          icono: c.icono,
+        }))}
         zonas={zonas.map((z) => ({ id: z.id, nombre: z.nombre }))}
       />
       <h2 className="sr-only">Pedidos abiertos</h2>
       <p className="mt-4 text-piedra-700" aria-live="polite">
-        <strong className="font-semibold text-piedra-900">{plural(pedidos.length, "pedido abierto", "pedidos abiertos")}</strong>
+        <strong className="font-semibold text-piedra-900">
+          {plural(pedidos.length, "pedido abierto", "pedidos abiertos")}
+        </strong>
         {tienda && <> · sin contar los que ya respondiste</>}
       </p>
       {pedidos.length === 0 ? (
@@ -102,7 +124,10 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/pedidos">["se
           icono={<Megaphone />}
           titulo={hayFiltrosPedidos(f) ? "Nadie ha pedido esto todavía" : "Aún no hay pedidos abiertos"}
           acciones={
-            <Link href={f.q ? `/pedidos/nuevo?nombre=${encodeURIComponent(f.q)}` : "/pedidos/nuevo"} className={clasesBoton("acento")}>
+            <Link
+              href={f.q ? `/pedidos/nuevo?nombre=${encodeURIComponent(f.q)}` : "/pedidos/nuevo"}
+              className={clasesBoton("acento")}
+            >
               <Megaphone /> {f.q ? `Pedir «${f.q}»` : "Hacer un pedido"}
             </Link>
           }
@@ -110,8 +135,10 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/pedidos">["se
           Publícalo y los comercios de Puno que lo tengan te responderán.
         </EstadoVacio>
       ) : (
-        <div className="mt-3 grid gap-3 pb-20 sm:pb-0 lg:grid-cols-2">
-          {pedidos.map((s) => <TarjetaSolicitud key={s.id} solicitud={s} respondida={s.respondida} />)}
+        <div data-lista className="mt-3 grid gap-4 pb-20 sm:pb-0 lg:grid-cols-2">
+          {pedidos.map((s) => (
+            <TarjetaSolicitud key={s.id} solicitud={s} respondida={s.respondida} />
+          ))}
         </div>
       )}
     </>

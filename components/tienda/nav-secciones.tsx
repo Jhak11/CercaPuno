@@ -32,7 +32,10 @@ export function NavSecciones({ secciones }: { secciones: { id: string; etiqueta:
   }, [secciones]);
 
   return (
-    <nav aria-label="Secciones del comercio" className="z-30 -mx-4 mt-6 border-y border-piedra-200 bg-piedra-50/95 px-4 backdrop-blur sm:sticky sm:top-16 sm:mx-0 sm:rounded-xl sm:border sm:px-2">
+    <nav
+      aria-label="Secciones del comercio"
+      className="z-30 -mx-4 mt-6 border-y border-borde bg-piedra-50/95 px-4 backdrop-blur sm:sticky sm:top-16 sm:mx-0 sm:rounded-xl sm:border sm:px-2"
+    >
       <ul className="flex gap-1 overflow-x-auto py-1.5">
         {secciones.map((s) => (
           <li key={s.id}>
@@ -40,7 +43,7 @@ export function NavSecciones({ secciones }: { secciones: { id: string; etiqueta:
               href={`#${s.id}`}
               aria-current={actual === s.id ? "location" : undefined}
               className={cn(
-                "inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-3.5 text-sm font-medium transition motion-reduce:transition-none",
+                "inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-3.5 text-sm font-medium interactivo motion-reduce:transition-none",
                 actual === s.id ? "bg-lago-700 text-white" : "text-piedra-700 hover:bg-piedra-100",
               )}
             >

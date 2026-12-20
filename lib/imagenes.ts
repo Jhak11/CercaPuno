@@ -12,7 +12,7 @@ const SUPABASE_URL = process.env.SUPABASE_URL?.replace(/\/$/, "");
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 export const BUCKET = "imagenes";
 export const DIR_SUBIDAS = join(process.cwd(), "storage", "uploads");
-export const CARPETAS = ["productos", "solicitudes", "comercios"] as const;
+export const CARPETAS = ["productos", "solicitudes", "comercios", "categorias"] as const;
 export type Carpeta = (typeof CARPETAS)[number];
 
 const TIPOS: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
@@ -28,7 +28,9 @@ async function limpiar(datos: Buffer, ext: string): Promise<Buffer> {
   const { default: sharp } = await import("sharp");
   let img;
   try {
-    img = sharp(datos, { failOn: "error" }).rotate().resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true });
+    img = sharp(datos, { failOn: "error" })
+      .rotate()
+      .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true });
     if (ext === "png") return await img.png({ compressionLevel: 9 }).toBuffer();
     if (ext === "webp") return await img.webp({ quality: 82 }).toBuffer();
     return await img.jpeg({ quality: 82, mozjpeg: true }).toBuffer();
@@ -48,7 +50,12 @@ export async function guardarImagen(valor: FormDataEntryValue | null, carpeta: C
   if (SUPABASE_URL && SUPABASE_KEY) {
     const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${carpeta}/${nombre}`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${SUPABASE_KEY}`, apikey: SUPABASE_KEY, "Content-Type": valor.type, "Cache-Control": "31536000" },
+      headers: {
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        apikey: SUPABASE_KEY,
+        "Content-Type": valor.type,
+        "Cache-Control": "31536000",
+      },
       body: new Uint8Array(datos),
     });
     if (!r.ok) throw new ErrorImagen("No pudimos subir la foto. Inténtalo otra vez.");

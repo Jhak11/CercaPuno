@@ -11,11 +11,21 @@ import { NavGlobalEscritorio } from "./nav-global";
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <Link href="/" className={`flex shrink-0 items-center gap-2 rounded-lg ${className ?? ""}`} aria-label="CercaPuno, ir al inicio">
+    <Link
+      href="/"
+      className={`flex shrink-0 items-center gap-2 rounded-lg ${className ?? ""}`}
+      aria-label="CercaPuno, ir al inicio"
+    >
       <svg viewBox="0 0 32 32" className="size-8" aria-hidden>
         <rect width="32" height="32" rx="9" fill="#1a5267" />
         <path d="M16 6.5c-4.4 0-8 3.4-8 7.7 0 5.6 8 11.3 8 11.3s8-5.7 8-11.3c0-4.3-3.6-7.7-8-7.7Z" fill="#faf7f2" />
-        <path d="M10.5 15.5c1.6-1.2 3.2-1.2 4.8 0s3.2 1.2 4.8 0" stroke="#b5461f" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+        <path
+          d="M10.5 15.5c1.6-1.2 3.2-1.2 4.8 0s3.2 1.2 4.8 0"
+          stroke="#b5461f"
+          strokeWidth="1.8"
+          fill="none"
+          strokeLinecap="round"
+        />
       </svg>
       <span className="font-display text-xl font-semibold tracking-tight text-piedra-900">
         Cerca<span className="text-adobe-600">Puno</span>
@@ -28,7 +38,10 @@ async function MenuConSesion() {
   // Vigente: refleja al instante un cambio de rol o una suspensión hechos por un administrador.
   const sesion = await obtenerSesionVigente();
   if (!sesion) return <MenuUsuario sesion={null} />;
-  const [conteo, recientes] = await Promise.all([contarNoLeidas(sesion.id), listarNotificaciones(sesion.id, { limite: 8 })]);
+  const [conteo, recientes] = await Promise.all([
+    contarNoLeidas(sesion.id),
+    listarNotificaciones(sesion.id, { limite: 8 }),
+  ]);
   return (
     <div className="flex items-center gap-1">
       <Campana noLeidas={conteo.total} recientes={recientes} />
@@ -46,7 +59,7 @@ export function Encabezado() {
       >
         Saltar al contenido
       </a>
-      <div className="contenedor flex h-16 items-center gap-3 transition-[height] duration-300 ease-out group-data-[compacta]/cabecera:h-14 motion-reduce:transition-none md:gap-5">
+      <div className="contenedor-ancho flex h-16 items-center gap-3 transition-[height] duration-300 ease-out group-data-[compacta]/cabecera:h-14 motion-reduce:transition-none md:gap-5">
         <Logo />
         <div className="hidden min-w-0 flex-1 sm:block md:max-w-sm xl:max-w-md">
           <Suspense fallback={<BuscadorEsqueleto />}>
@@ -61,7 +74,7 @@ export function Encabezado() {
         </div>
       </div>
       {/* En móvil el buscador ocupa su propia fila: es la tarea principal */}
-      <div className="contenedor pb-3 transition-[padding] duration-300 group-data-[compacta]/cabecera:pb-2 sm:hidden">
+      <div className="contenedor-ancho pb-3 transition-[padding] duration-300 group-data-[compacta]/cabecera:pb-2 sm:hidden">
         <Suspense fallback={<BuscadorEsqueleto />}>
           <Buscador />
         </Suspense>

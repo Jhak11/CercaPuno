@@ -2,11 +2,11 @@ import { useId } from "react";
 import { cn } from "@/lib/utils";
 
 const base =
-  "w-full rounded-xl border bg-white px-3.5 text-piedra-900 placeholder:text-piedra-500 transition-colors " +
-  "focus:border-lago-600 focus:outline-none focus:ring-3 focus:ring-lago-100";
+  "w-full rounded-xl border bg-white px-3.5 text-piedra-900 placeholder:text-piedra-500 interactivo " +
+  "focus:border-lago-600 focus:outline-none focus:ring-3 focus:ring-lago-600/20";
 
 export const clasesInput = (error?: boolean, extra?: string) =>
-  cn(base, "h-11", error ? "border-error-600" : "border-piedra-300 hover:border-piedra-400", extra);
+  cn(base, "h-11", error ? "border-error-600" : "border-borde-fuerte hover:border-piedra-400", extra);
 
 /** Campo con etiqueta visible, ayuda y error asociados por ARIA. */
 export function Campo({
@@ -16,7 +16,11 @@ export function Campo({
   className,
   children,
   ...props
-}: React.ComponentProps<"input"> & { etiqueta: string; ayuda?: string; error?: string }) {
+}: React.ComponentProps<"input"> & {
+  etiqueta: string;
+  ayuda?: string;
+  error?: string;
+}) {
   const id = useId();
   const idAyuda = `${id}-ayuda`;
   const idError = `${id}-error`;

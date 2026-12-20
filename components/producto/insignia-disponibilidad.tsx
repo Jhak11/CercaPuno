@@ -3,9 +3,18 @@ import { DISPONIBILIDAD, type Disponibilidad } from "@/lib/taxonomia";
 import { cn } from "@/lib/utils";
 
 const estilos: Record<Disponibilidad, { clase: string; Icono: typeof CircleCheck }> = {
-  disponible: { clase: "bg-exito-50 text-exito-700 ring-exito-100", Icono: CircleCheck },
-  por_confirmar: { clase: "bg-aviso-50 text-aviso-700 ring-aviso-100", Icono: CircleHelp },
-  agotado: { clase: "bg-error-50 text-error-700 ring-error-100", Icono: CircleX },
+  disponible: {
+    clase: "bg-exito-50 text-exito-700 ring-exito-100",
+    Icono: CircleCheck,
+  },
+  por_confirmar: {
+    clase: "bg-aviso-50 text-aviso-700 ring-aviso-100",
+    Icono: CircleHelp,
+  },
+  agotado: {
+    clase: "bg-error-50 text-error-700 ring-error-100",
+    Icono: CircleX,
+  },
 };
 
 /** Estado de disponibilidad: ícono + texto + color (nunca solo color). */

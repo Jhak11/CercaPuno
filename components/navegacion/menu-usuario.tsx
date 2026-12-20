@@ -36,7 +36,9 @@ export function MenuUsuario({ sesion }: { sesion: Sesion | null }) {
         className="flex h-11 items-center gap-2 rounded-xl pl-1.5 pr-2.5 text-piedra-800 hover:bg-piedra-100 data-[state=open]:bg-piedra-100"
         aria-label={`Menú de ${sesion.nombre}`}
       >
-        <span className="grid size-8 place-items-center rounded-full bg-adobe-100 font-semibold text-adobe-800">{inicial}</span>
+        <span className="grid size-8 place-items-center rounded-full bg-adobe-100 font-semibold text-adobe-800">
+          {inicial}
+        </span>
         <span className="hidden max-w-32 truncate text-sm font-medium lg:block">{sesion.nombre.split(" ")[0]}</span>
         <ChevronDown aria-hidden className="size-4 text-piedra-500" />
       </Menu.Trigger>
@@ -44,7 +46,7 @@ export function MenuUsuario({ sesion }: { sesion: Sesion | null }) {
         <Menu.Content
           align="end"
           sideOffset={8}
-          className="z-50 w-64 rounded-xl border border-piedra-200 bg-white p-1.5 shadow-elevada"
+          className="z-50 w-64 rounded-xl border border-borde bg-white p-1.5 shadow-elevada"
         >
           <div className="px-3 pb-2 pt-1.5">
             <p className="truncate font-semibold">{sesion.nombre}</p>
@@ -54,7 +56,11 @@ export function MenuUsuario({ sesion }: { sesion: Sesion | null }) {
           {/* Un rol con panel está aquí en modo comprador: la vuelta a su entorno va primero */}
           {(sesion.rol === "administrador" || sesion.rol === "comerciante") && (
             <>
-              <Menu.Item className={`${item} font-semibold text-lago-800`} disabled={saliendo} onSelect={() => iniciar(() => cambiarModoAccion("panel"))}>
+              <Menu.Item
+                className={`${item} font-semibold text-lago-800`}
+                disabled={saliendo}
+                onSelect={() => iniciar(() => cambiarModoAccion("panel"))}
+              >
                 {sesion.rol === "administrador" ? <ShieldCheck /> : <Store />}
                 Volver a CercaPuno {sesion.rol === "administrador" ? "Admin" : "Negocios"}
               </Menu.Item>

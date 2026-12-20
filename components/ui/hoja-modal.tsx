@@ -8,7 +8,15 @@ import { X } from "lucide-react";
  * Modal de ruta interceptada: hoja inferior en móvil, ventana centrada en escritorio.
  * <dialog> nativo: atrapa el foco, cierra con Esc y devuelve el foco al cerrar. Cerrar = volver atrás.
  */
-export function HojaModal({ titulo, descripcion, children }: { titulo: string; descripcion?: string; children: ReactNode }) {
+export function HojaModal({
+  titulo,
+  descripcion,
+  children,
+}: {
+  titulo: string;
+  descripcion?: string;
+  children: ReactNode;
+}) {
   const router = useRouter();
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -34,9 +42,11 @@ export function HojaModal({ titulo, descripcion, children }: { titulo: string; d
       onClick={(e) => e.target === ref.current && router.back()}
       className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-white p-0 shadow-elevada backdrop:bg-piedra-900/50 sm:inset-0 sm:m-auto sm:max-h-[88dvh] sm:max-w-2xl sm:rounded-3xl"
     >
-      <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-piedra-200 bg-white px-5 py-4 sm:px-7">
+      <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-borde bg-white px-5 py-4 sm:px-7">
         <div>
-          <h2 id="hoja-titulo" className="text-2xl font-semibold">{titulo}</h2>
+          <h2 id="hoja-titulo" className="text-seccion font-semibold">
+            {titulo}
+          </h2>
           {descripcion && <p className="mt-0.5 text-sm text-piedra-700">{descripcion}</p>}
         </div>
         <button

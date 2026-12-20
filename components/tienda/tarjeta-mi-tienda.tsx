@@ -13,7 +13,7 @@ import { InterruptorAviso } from "./interruptor-aviso";
 /** Tarjeta de /cuenta/comercios: todo lo necesario para volver a comprar sin buscar. */
 export function TarjetaMiTienda({ tienda: t }: { tienda: TiendaFavorita }) {
   return (
-    <article className="flex flex-col gap-3 rounded-tarjeta border border-piedra-200 bg-white p-4 shadow-tarjeta">
+    <article className="flex flex-col gap-3 rounded-tarjeta border border-borde bg-white p-4 shadow-tarjeta">
       <div className="flex gap-3">
         <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-adobe-50 text-adobe-700">
           <IconoCategoria nombre={t.rubro_icono} className="size-6" />

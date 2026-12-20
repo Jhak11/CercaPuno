@@ -2,7 +2,7 @@ import Form from "next/form";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Clock, Megaphone, Navigation, Package, PackageOpen, Search, X } from "lucide-react";
+import { ArrowUpRight, Clock, Megaphone, Navigation, Package, PackageOpen, Search, X } from "lucide-react";
 import { clasesBoton } from "@/components/ui/boton";
 import { clasesInput } from "@/components/ui/campo";
 import { Paginacion } from "@/components/ui/paginacion";
@@ -24,13 +24,20 @@ import { NavSecciones } from "@/components/tienda/nav-secciones";
 import { LogoComercio, PortadaComercio } from "@/components/tienda/portada-comercio";
 import { Esqueleto, EstadoVacio, MigasDePan, TituloSeccion } from "@/components/ui/varios";
 import { RejillaEsqueleto } from "@/components/ui/esqueletos";
-import { catalogoDeTienda, distribucionValoraciones, horariosDeTienda, obtenerTienda, otrasTiendasDeZona, type TiendaDetalle } from "@/lib/datos";
+import {
+  catalogoDeTienda,
+  distribucionValoraciones,
+  horariosDeTienda,
+  obtenerTienda,
+  otrasTiendasDeZona,
+  type TiendaDetalle,
+} from "@/lib/datos";
 import { DISPONIBILIDAD, POR_PAGINA_TIENDA, type Disponibilidad } from "@/lib/taxonomia";
 import { cn, enlaceMapa, formatearTelefono, plural } from "@/lib/utils";
 
 export default function PaginaTienda({ params, searchParams }: PageProps<"/comercios/[slug]">) {
   return (
-    <div className="contenedor pb-24 pt-6 sm:pb-6">
+    <div className="contenedor-ancho pb-24 pt-8 sm:pb-6">
       <Suspense fallback={<Cargando />}>
         <Perfil params={params} searchParams={searchParams} />
       </Suspense>
@@ -62,26 +69,38 @@ async function Perfil({ params, searchParams }: Pick<PageProps<"/comercios/[slug
       <title>{`${t.nombre} · CercaPuno`}</title>
       <MigasDePan
         className="mb-5"
-        migas={[{ etiqueta: "Inicio", href: "/" }, { etiqueta: "Comercios", href: "/comercios" }, { etiqueta: t.nombre }]}
+        migas={[
+          { etiqueta: "Inicio", href: "/" },
+          { etiqueta: "Comercios", href: "/comercios" },
+          { etiqueta: t.nombre },
+        ]}
       />
 
       <header>
-        <div className="relative">
+        {/* Portada a sangre: el local se presenta a todo el ancho; el contenido vuelve al eje */}
+        <div className="a-sangre relative">
           <PortadaComercio
             src={t.portada_url}
             nombre={t.nombre}
             icono={t.rubro_icono}
             prioridad
-            sizes="(min-width: 1280px) 1200px, 100vw"
-            className="aspect-[16/9] rounded-3xl sm:aspect-[3/1] lg:aspect-[4/1]"
+            sizes="100vw"
+            className="h-56 sm:h-72 lg:h-[22rem]"
           />
-          <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 rounded-b-3xl bg-gradient-to-t from-piedra-950/35 to-transparent" />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-piedra-950/40 to-transparent"
+          />
         </div>
 
-        <div className="grid gap-6 px-1 sm:px-6 lg:grid-cols-[1fr_380px]">
+        <div className="grid gap-8 px-1 sm:px-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12">
           <div className="min-w-0">
-            <LogoComercio src={t.logo_url} icono={t.rubro_icono} className="relative -mt-12 size-24 sm:-mt-14 sm:size-28" />
-            <p className="mt-3 text-sm font-medium uppercase tracking-wide text-piedra-600">
+            <LogoComercio
+              src={t.logo_url}
+              icono={t.rubro_icono}
+              className="relative -mt-12 size-24 shadow-elevada sm:-mt-16 sm:size-32"
+            />
+            <p className="mt-4 text-meta font-semibold uppercase text-piedra-600">
               {t.rubro && (
                 <Link href={`/comercios?rubro=${t.rubro_id}`} className="hover:text-lago-700">
                   {t.rubro}
@@ -89,12 +108,15 @@ async function Perfil({ params, searchParams }: Pick<PageProps<"/comercios/[slug
               )}
               {t.zona && <span className="normal-case tracking-normal"> · {t.zona}</span>}
             </p>
-            <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">{t.nombre}</h1>
+            <h1 className="mt-1 text-titulo font-semibold">{t.nombre}</h1>
             {t.descripcion && <p className="mt-2 max-w-2xl text-piedra-700">{t.descripcion}</p>}
             {t.aviso && (
               <p className="mt-3 flex max-w-2xl items-start gap-2 rounded-xl border border-aviso-100 bg-aviso-50 px-3.5 py-2.5 text-aviso-700">
                 <Megaphone aria-hidden className="mt-0.5 size-4 shrink-0" />
-                <span><span className="sr-only">Aviso del comercio: </span>{t.aviso}</span>
+                <span>
+                  <span className="sr-only">Aviso del comercio: </span>
+                  {t.aviso}
+                </span>
               </p>
             )}
             <EstadoApertura estado={t.apertura} className="mt-3 text-base" />
@@ -102,7 +124,9 @@ async function Perfil({ params, searchParams }: Pick<PageProps<"/comercios/[slug
               <li className="flex items-center gap-1.5">
                 <Package aria-hidden className="size-4 text-piedra-500" />
                 {plural(t.productos_activos, "producto publicado", "productos publicados")}
-                {t.productos_disponibles > 0 && <span className="text-exito-700">· {t.productos_disponibles} disponibles</span>}
+                {t.productos_disponibles > 0 && (
+                  <span className="text-exito-700">· {t.productos_disponibles} disponibles</span>
+                )}
               </li>
               <li>
                 <a href="#valoraciones" className="hover:underline">
@@ -118,10 +142,22 @@ async function Perfil({ params, searchParams }: Pick<PageProps<"/comercios/[slug
 
             {/* Barra de acciones, en orden de prioridad: contactar · llegar · compartir · guardar */}
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
-              <BotonWhatsApp numero={t.whatsapp} destinatario={t.nombre} tienda={{ id: t.id, slug: t.slug }} mensaje={`Hola ${t.nombre}, los encontré en CercaPuno. Quería consultar por un producto.`} etiqueta="Escribir al comercio" />
+              <BotonWhatsApp
+                numero={t.whatsapp}
+                destinatario={t.nombre}
+                tienda={{ id: t.id, slug: t.slug }}
+                mensaje={`Hola ${t.nombre}, los encontré en CercaPuno. Quería consultar por un producto.`}
+                etiqueta="Escribir al comercio"
+              />
               {t.lat !== null && t.lng !== null && (
-                <a href={enlaceMapa(t.lat, t.lng)} target="_blank" rel="noopener noreferrer" className={clasesBoton("secundario", "lg")}>
-                  <Navigation /> Cómo llegar<span className="sr-only"> (se abre en otra pestaña)</span>
+                <a
+                  href={enlaceMapa(t.lat, t.lng)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={clasesBoton("secundario", "lg")}
+                >
+                  <Navigation /> Cómo llegar <ArrowUpRight aria-hidden className="-ml-1 opacity-70" />
+                  <span className="sr-only"> (se abre en otra pestaña)</span>
                 </a>
               )}
               <CompartirComercio nombre={t.nombre} ruta={`/comercios/${t.slug}`} />
@@ -134,7 +170,14 @@ async function Perfil({ params, searchParams }: Pick<PageProps<"/comercios/[slug
           </div>
           <div id="ubicacion" className="scroll-mt-32 lg:pt-6">
             <h2 className="sr-only">Ubicación</h2>
-            <MapaTienda lat={t.lat} lng={t.lng} nombre={t.nombre} direccion={t.direccion} referencia={t.referencia} zona={t.zona} />
+            <MapaTienda
+              lat={t.lat}
+              lng={t.lng}
+              nombre={t.nombre}
+              direccion={t.direccion}
+              referencia={t.referencia}
+              zona={t.zona}
+            />
           </div>
         </div>
       </header>
@@ -149,24 +192,47 @@ async function Perfil({ params, searchParams }: Pick<PageProps<"/comercios/[slug
       />
 
       {/* Barra de acción fija en móvil, encima de la barra de pestañas */}
-      <div className="fixed inset-x-0 bottom-16 z-30 border-t border-piedra-200 bg-white/95 p-3 backdrop-blur sm:hidden">
+      <div className="fixed inset-x-0 bottom-16 z-30 border-t border-borde bg-white/95 p-3 backdrop-blur sm:hidden">
         <div className="flex gap-2">
-          <BotonWhatsApp numero={t.whatsapp} destinatario={t.nombre} tienda={{ id: t.id, slug: t.slug }} mensaje={`Hola ${t.nombre}, los encontré en CercaPuno. Quería consultar por un producto.`} etiqueta="Escribir" tamano="md" className="flex-1" />
+          <BotonWhatsApp
+            numero={t.whatsapp}
+            destinatario={t.nombre}
+            tienda={{ id: t.id, slug: t.slug }}
+            mensaje={`Hola ${t.nombre}, los encontré en CercaPuno. Quería consultar por un producto.`}
+            etiqueta="Escribir"
+            tamano="md"
+            className="flex-1"
+          />
           {t.lat !== null && t.lng !== null && (
-            <a href={enlaceMapa(t.lat, t.lng)} target="_blank" rel="noopener noreferrer" className={clasesBoton("secundario", "md", "flex-1")}>
-              <Navigation /> Cómo llegar<span className="sr-only"> (se abre en otra pestaña)</span>
+            <a
+              href={enlaceMapa(t.lat, t.lng)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={clasesBoton("secundario", "md", "flex-1")}
+            >
+              <Navigation /> Cómo llegar <ArrowUpRight aria-hidden className="-ml-1 opacity-70" />
+              <span className="sr-only"> (se abre en otra pestaña)</span>
             </a>
           )}
           <CompartirComercio nombre={t.nombre} ruta={`/comercios/${t.slug}`} soloIcono />
         </div>
       </div>
 
-      <section id="catalogo" aria-labelledby="t-catalogo" className="mt-10 scroll-mt-32">
+      <section id="catalogo" aria-labelledby="t-catalogo" className="mt-12 scroll-mt-32">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <h2 id="t-catalogo" className="text-2xl font-semibold">Catálogo</h2>
-          <Form action={`/comercios/${t.slug}`} scroll={false} className="relative w-full sm:order-last sm:w-auto sm:min-w-80 lg:order-none" role="search">
+          <h2 id="t-catalogo" className="text-seccion font-semibold">
+            Catálogo
+          </h2>
+          <Form
+            action={`/comercios/${t.slug}`}
+            scroll={false}
+            className="relative w-full sm:order-last sm:w-auto sm:min-w-80 lg:order-none"
+            role="search"
+          >
             {disp && <input type="hidden" name="disp" value={disp} />}
-            <label htmlFor="cat-q" className="sr-only">Buscar en el catálogo de {t.nombre}</label>
+            <label htmlFor="cat-q" className="sr-only">
+              Buscar en el catálogo de {t.nombre}
+            </label>
             <Search aria-hidden className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-piedra-500" />
             <input
               id="cat-q"
@@ -177,7 +243,12 @@ async function Perfil({ params, searchParams }: Pick<PageProps<"/comercios/[slug
               placeholder={`Buscar en ${t.nombre}`}
               className={clasesInput(false, "pl-9 pr-24")}
             />
-            <button type="submit" className={clasesBoton("primario", "sm", "absolute right-1.5 top-1/2 -translate-y-1/2")}>Buscar</button>
+            <button
+              type="submit"
+              className={clasesBoton("primario", "sm", "absolute right-1.5 top-1/2 -translate-y-1/2")}
+            >
+              Buscar
+            </button>
           </Form>
           {/* Navegación local: filtro por disponibilidad */}
           <nav aria-label="Filtrar catálogo por disponibilidad">
@@ -189,7 +260,7 @@ async function Perfil({ params, searchParams }: Pick<PageProps<"/comercios/[slug
                     scroll={false}
                     aria-current={disp === d ? "true" : undefined}
                     className={cn(
-                      "block rounded-full border border-piedra-300 bg-white px-3.5 py-1.5 text-sm font-medium hover:border-lago-400",
+                      "block rounded-full border border-borde-fuerte bg-white px-3.5 py-1.5 text-sm font-medium hover:border-lago-400",
                       disp === d && "border-lago-700 bg-lago-700 text-white hover:border-lago-700",
                     )}
                   >
@@ -233,13 +304,26 @@ async function Catalogo({
   pag: number;
   url: (c: { disp?: Disponibilidad | null; q?: string; pag?: number }) => string;
 }) {
-  const { productos, total } = await catalogoDeTienda(tiendaId, { q, disp, pagina: pag, porPagina: POR_PAGINA_TIENDA });
+  const { productos, total } = await catalogoDeTienda(tiendaId, {
+    q,
+    disp,
+    pagina: pag,
+    porPagina: POR_PAGINA_TIENDA,
+  });
   const paginas = Math.max(1, Math.ceil(total / POR_PAGINA_TIENDA));
 
   if (productos.length === 0) {
     if (pag > 1 && total > 0) {
       return (
-        <EstadoVacio icono={<PackageOpen />} titulo="Esta página no existe" acciones={<Link href={url({ pag: 1 })} className={clasesBoton("primario")}>Ir a la página 1</Link>} />
+        <EstadoVacio
+          icono={<PackageOpen />}
+          titulo="Esta página no existe"
+          acciones={
+            <Link href={url({ pag: 1 })} className={clasesBoton("primario")}>
+              Ir a la página 1
+            </Link>
+          }
+        />
       );
     }
     return (
@@ -259,7 +343,11 @@ async function Catalogo({
           ) : undefined
         }
       >
-        {q ? "Revisa la ortografía o prueba con otra palabra." : disp ? "Prueba con otro estado de disponibilidad." : "Este comercio aún no publicó productos."}
+        {q
+          ? "Revisa la ortografía o prueba con otra palabra."
+          : disp
+            ? "Prueba con otro estado de disponibilidad."
+            : "Este comercio aún no publicó productos."}
       </EstadoVacio>
     );
   }
@@ -268,12 +356,18 @@ async function Catalogo({
   return (
     <>
       <p className="mb-3 text-sm text-piedra-600" aria-live="polite">
-        {q && <>Resultados para «<strong className="text-piedra-800">{q}</strong>» · </>}
+        {q && (
+          <>
+            Resultados para «<strong className="text-piedra-800">{q}</strong>» ·{" "}
+          </>
+        )}
         Mostrando {desde}–{desde + productos.length - 1} de {plural(total, "producto")}
         {q && (
           <>
             {" · "}
-            <Link href={url({ q: "" })} scroll={false} className="font-medium text-lago-700 hover:underline">Ver todo el catálogo</Link>
+            <Link href={url({ q: "" })} scroll={false} className="font-medium text-lago-700 hover:underline">
+              Ver todo el catálogo
+            </Link>
           </>
         )}
       </p>
@@ -289,7 +383,10 @@ async function Catalogo({
 
 /** Día ISO actual en Puno (1 = lunes). */
 function diaEnPuno() {
-  const corto = new Intl.DateTimeFormat("en-US", { timeZone: "America/Lima", weekday: "short" }).format(new Date());
+  const corto = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Lima",
+    weekday: "short",
+  }).format(new Date());
   return ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(corto) + 1;
 }
 
@@ -297,14 +394,16 @@ async function BloqueHorario({ tiendaId, nota }: { tiendaId: string; nota: strin
   const turnos = await horariosDeTienda(tiendaId);
   return (
     <section id="horario" aria-labelledby="t-horario" className="mt-12 scroll-mt-32">
-      <h2 id="t-horario" className="mb-4 flex items-center gap-2 text-2xl font-semibold">
+      <h2 id="t-horario" className="mb-4 flex items-center gap-2 text-seccion font-semibold">
         <Clock aria-hidden className="size-5 text-piedra-500" /> Horario de atención
       </h2>
-      <div className="rounded-tarjeta border border-piedra-200 bg-white p-4">
+      <div className="rounded-tarjeta border border-borde bg-white p-4">
         {turnos.length ? (
           <HorarioSemanal turnos={turnos} hoy={diaEnPuno()} nota={nota} />
         ) : (
-          <p className="text-sm text-piedra-600">{nota ?? "Este comercio aún no registró su horario. Consulta por WhatsApp antes de ir."}</p>
+          <p className="text-sm text-piedra-600">
+            {nota ?? "Este comercio aún no registró su horario. Consulta por WhatsApp antes de ir."}
+          </p>
         )}
       </div>
     </section>
@@ -321,10 +420,16 @@ async function Valoraciones({ tienda: t }: { tienda: TiendaDetalle }) {
   const max = Math.max(1, ...distribucion.map((d) => d.cantidad));
   return (
     <section id="valoraciones" aria-labelledby="t-valoraciones" className="mt-12 scroll-mt-32">
-      <h2 id="t-valoraciones" className="mb-4 text-2xl font-semibold">Valoraciones</h2>
-      <div className="grid gap-6 rounded-3xl border border-piedra-200 bg-white p-5 sm:p-7 md:grid-cols-[auto_1fr_auto] md:items-center">
+      <h2 id="t-valoraciones" className="mb-4 text-seccion font-semibold">
+        Valoraciones
+      </h2>
+      <div className="grid gap-6 rounded-3xl border border-borde bg-white p-5 sm:p-7 md:grid-cols-[auto_1fr_auto] md:items-center">
         <div className="text-center md:pr-6">
-          <p className="font-display text-5xl font-semibold">{t.valoracion_promedio?.toLocaleString("es-PE", { minimumFractionDigits: 1 }) ?? "—"}</p>
+          <p className="font-display text-5xl font-semibold">
+            {t.valoracion_promedio?.toLocaleString("es-PE", {
+              minimumFractionDigits: 1,
+            }) ?? "—"}
+          </p>
           <FilaEstrellas valor={t.valoracion_promedio ?? 0} className="mt-1" />
           <p className="mt-1 text-sm text-piedra-600">{plural(t.valoraciones_total, "valoración", "valoraciones")}</p>
         </div>
@@ -333,17 +438,28 @@ async function Valoraciones({ tienda: t }: { tienda: TiendaDetalle }) {
             <li key={d.estrellas} className="grid grid-cols-[3.5rem_1fr_2rem] items-center gap-2 text-sm">
               <span>{d.estrellas} ★</span>
               <span className="h-2 overflow-hidden rounded-full bg-piedra-100">
-                <span className="block h-full rounded-full bg-estrella" style={{ width: `${(d.cantidad / max) * 100}%` }} />
+                <span
+                  className="block h-full rounded-full bg-estrella"
+                  style={{ width: `${(d.cantidad / max) * 100}%` }}
+                />
               </span>
               <span className="text-right text-piedra-600">{d.cantidad}</span>
             </li>
           ))}
         </ul>
-        <div className="md:border-l md:border-piedra-200 md:pl-6">
+        <div className="md:border-l md:border-borde md:pl-6">
           {propia ? (
-            <p className="max-w-56 text-sm text-piedra-700">Este es tu comercio. Las valoraciones las dejan los compradores.</p>
+            <p className="max-w-56 text-sm text-piedra-700">
+              Este es tu comercio. Las valoraciones las dejan los compradores.
+            </p>
           ) : (
-            <CalificarTienda tiendaId={t.id} tiendaNombre={t.nombre} actual={mia} conSesion={!!sesion} volverA={`/comercios/${t.slug}#valoraciones`} />
+            <CalificarTienda
+              tiendaId={t.id}
+              tiendaNombre={t.nombre}
+              actual={mia}
+              conSesion={!!sesion}
+              volverA={`/comercios/${t.slug}#valoraciones`}
+            />
           )}
         </div>
       </div>
@@ -351,12 +467,24 @@ async function Valoraciones({ tienda: t }: { tienda: TiendaDetalle }) {
   );
 }
 
-async function OtrasTiendas({ zonaId, tiendaId, zona }: { zonaId: number | null; tiendaId: string; zona: string | null }) {
+async function OtrasTiendas({
+  zonaId,
+  tiendaId,
+  zona,
+}: {
+  zonaId: number | null;
+  tiendaId: string;
+  zona: string | null;
+}) {
   const otras = await otrasTiendasDeZona(zonaId, tiendaId);
   if (otras.length === 0) return null;
   return (
     <section aria-labelledby="t-otras" className="mt-12">
-      <TituloSeccion id="t-otras" titulo={`Otros comercios en ${zona}`} enlace={{ href: `/comercios?zona=${zonaId}`, etiqueta: "Ver todos" }} />
+      <TituloSeccion
+        id="t-otras"
+        titulo={`Otros comercios en ${zona}`}
+        enlace={{ href: `/comercios?zona=${zonaId}`, etiqueta: "Ver todos" }}
+      />
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {otras.map((o) => (
           <TarjetaTienda key={o.id} tienda={o} />

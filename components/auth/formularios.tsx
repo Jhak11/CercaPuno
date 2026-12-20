@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { Eye, EyeOff, LoaderCircle, ShoppingBag, Store, TriangleAlert } from "lucide-react";
+import { Eye, EyeOff, ShoppingBag, Store, TriangleAlert } from "lucide-react";
 import { ingresar, registrarse, type EstadoFormulario } from "@/app/acciones/auth";
 import { Boton } from "@/components/ui/boton";
 import { Campo } from "@/components/ui/campo";
@@ -60,13 +60,15 @@ export function FormularioIngreso({ siguiente }: { siguiente: string }) {
         error={estado.errores?.email}
       />
       <CampoContrasena autoComplete="current-password" error={estado.errores?.password} />
-      <Boton type="submit" tamano="lg" className="w-full" disabled={pendiente}>
-        {pendiente && <LoaderCircle className="animate-spin" />}
-        {pendiente ? "Ingresando…" : "Ingresar"}
+      <Boton type="submit" tamano="lg" className="w-full" cargando={pendiente} textoCargando="Ingresando…">
+        Ingresar
       </Boton>
       <p className="text-center text-sm text-piedra-700">
         ¿No tienes cuenta?{" "}
-        <Link href={`/registro${siguiente ? `?siguiente=${encodeURIComponent(siguiente)}` : ""}`} className="font-medium text-lago-700 hover:underline">
+        <Link
+          href={`/registro${siguiente ? `?siguiente=${encodeURIComponent(siguiente)}` : ""}`}
+          className="font-medium text-lago-700 hover:underline"
+        >
           Crea una gratis
         </Link>
       </p>
@@ -74,13 +76,29 @@ export function FormularioIngreso({ siguiente }: { siguiente: string }) {
   );
 }
 
-export function FormularioRegistro({ siguiente, rolInicial }: { siguiente: string; rolInicial: "consumidor" | "comerciante" }) {
+export function FormularioRegistro({
+  siguiente,
+  rolInicial,
+}: {
+  siguiente: string;
+  rolInicial: "consumidor" | "comerciante";
+}) {
   const [estado, accion, pendiente] = useActionState<EstadoFormulario, FormData>(registrarse, {});
   const [rol, setRol] = useState(estado.campos?.rol || rolInicial);
 
   const opciones = [
-    { valor: "consumidor", titulo: "Quiero comprar", texto: "Busco productos y publico pedidos", Icono: ShoppingBag },
-    { valor: "comerciante", titulo: "Tengo un comercio", texto: "Publico productos y respondo pedidos", Icono: Store },
+    {
+      valor: "consumidor",
+      titulo: "Quiero comprar",
+      texto: "Busco productos y publico pedidos",
+      Icono: ShoppingBag,
+    },
+    {
+      valor: "comerciante",
+      titulo: "Tengo un comercio",
+      texto: "Publico productos y respondo pedidos",
+      Icono: Store,
+    },
   ] as const;
 
   return (
@@ -95,11 +113,18 @@ export function FormularioRegistro({ siguiente, rolInicial }: { siguiente: strin
             <label
               key={valor}
               className={cn(
-                "relative flex cursor-pointer flex-col gap-1 rounded-xl border-2 p-3.5 transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-lago-600",
-                rol === valor ? "border-lago-700 bg-lago-50" : "border-piedra-200 bg-white hover:border-piedra-300",
+                "relative flex cursor-pointer flex-col gap-1 rounded-xl border-2 p-3.5 interactivo has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-lago-600",
+                rol === valor ? "border-lago-700 bg-lago-50" : "border-borde bg-white hover:border-borde-fuerte",
               )}
             >
-              <input type="radio" name="rol" value={valor} checked={rol === valor} onChange={() => setRol(valor)} className="sr-only" />
+              <input
+                type="radio"
+                name="rol"
+                value={valor}
+                checked={rol === valor}
+                onChange={() => setRol(valor)}
+                className="sr-only"
+              />
               <Icono aria-hidden className={cn("size-6", rol === valor ? "text-lago-700" : "text-piedra-500")} />
               <span className="font-semibold">{titulo}</span>
               <span className="text-sm text-piedra-700">{texto}</span>
@@ -129,13 +154,15 @@ export function FormularioRegistro({ siguiente, rolInicial }: { siguiente: strin
       />
       <CampoContrasena autoComplete="new-password" error={estado.errores?.password} ayuda="Mínimo 8 caracteres." />
 
-      <Boton type="submit" tamano="lg" className="w-full" disabled={pendiente}>
-        {pendiente && <LoaderCircle className="animate-spin" />}
-        {pendiente ? "Creando cuenta…" : "Crear cuenta"}
+      <Boton type="submit" tamano="lg" className="w-full" cargando={pendiente} textoCargando="Creando cuenta…">
+        Crear cuenta
       </Boton>
       <p className="text-center text-sm text-piedra-700">
         ¿Ya tienes cuenta?{" "}
-        <Link href={`/ingresar${siguiente ? `?siguiente=${encodeURIComponent(siguiente)}` : ""}`} className="font-medium text-lago-700 hover:underline">
+        <Link
+          href={`/ingresar${siguiente ? `?siguiente=${encodeURIComponent(siguiente)}` : ""}`}
+          className="font-medium text-lago-700 hover:underline"
+        >
           Ingresa
         </Link>
       </p>

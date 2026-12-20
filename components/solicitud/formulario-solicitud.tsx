@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
-import { Eye, EyeOff, LoaderCircle, Megaphone, PhoneOff, Users } from "lucide-react";
+import { Eye, EyeOff, Megaphone, PhoneOff, Users } from "lucide-react";
 import { guardarSolicitudAccion, pedidosParecidosAccion } from "@/app/acciones/solicitudes";
 import { AreaTexto, Alerta, SelectCategoria, SelectZona, SubirImagen } from "@/components/formularios/controles";
 import { Boton } from "@/components/ui/boton";
@@ -26,7 +26,15 @@ type Inicial = {
 };
 
 /** HU-05: publicar (o editar) un pedido de búsqueda inversa. */
-export function FormularioSolicitud({ categorias, zonas, inicial = {} }: { categorias: CategoriaConHijas[]; zonas: Zona[]; inicial?: Inicial }) {
+export function FormularioSolicitud({
+  categorias,
+  zonas,
+  inicial = {},
+}: {
+  categorias: CategoriaConHijas[];
+  zonas: Zona[];
+  inicial?: Inicial;
+}) {
   const [estado, accion, pendiente] = useActionState<EstadoForm, FormData>(guardarSolicitudAccion, {});
   const c = estado.campos;
   const editando = !!inicial.id;
@@ -47,7 +55,9 @@ export function FormularioSolicitud({ categorias, zonas, inicial = {} }: { categ
       return;
     }
     temporizador.current = setTimeout(() => {
-      pedidosParecidosAccion(t).then(setParecidos).catch(() => setParecidos([]));
+      pedidosParecidosAccion(t)
+        .then(setParecidos)
+        .catch(() => setParecidos([]));
     }, 450);
     return () => clearTimeout(temporizador.current);
   }, [nombre, editando]);
@@ -69,11 +79,17 @@ export function FormularioSolicitud({ categorias, zonas, inicial = {} }: { categ
         error={estado.errores?.nombre}
       />
       {parecidos.length > 0 && (
-        <section aria-live="polite" aria-labelledby="t-parecidos" className="-mt-2 rounded-2xl border border-lago-100 bg-lago-50 p-4">
+        <section
+          aria-live="polite"
+          aria-labelledby="t-parecidos"
+          className="-mt-2 rounded-2xl border border-lago-100 bg-lago-50 p-4"
+        >
           <h3 id="t-parecidos" className="flex items-center gap-2 font-sans text-sm font-semibold text-lago-900">
             <Users aria-hidden className="size-4" /> ¿Es alguno de estos? Ya lo pidieron
           </h3>
-          <p className="mt-0.5 text-sm text-lago-900/80">Puedes ver qué comercios respondieron y sumarte, sin publicar otro pedido.</p>
+          <p className="mt-0.5 text-sm text-lago-900/80">
+            Puedes ver qué comercios respondieron y sumarte, sin publicar otro pedido.
+          </p>
           <ul className="mt-3 grid gap-2">
             {parecidos.map((p) => (
               <li key={p.id}>
@@ -87,7 +103,12 @@ export function FormularioSolicitud({ categorias, zonas, inicial = {} }: { categ
                       {p.estado === "abierta" ? "Abierto" : "Cerrado"} · {p.zona ?? "Cualquier zona"}
                     </span>
                   </span>
-                  <span className={cn("shrink-0 text-right font-medium", p.lo_tienen > 0 ? "text-exito-700" : "text-piedra-600")}>
+                  <span
+                    className={cn(
+                      "shrink-0 text-right font-medium",
+                      p.lo_tienen > 0 ? "text-exito-700" : "text-piedra-600",
+                    )}
+                  >
                     {p.lo_tienen > 0
                       ? `${p.lo_tienen} ${p.lo_tienen === 1 ? "comercio lo tiene" : "comercios lo tienen"}`
                       : p.num_respuestas > 0
@@ -113,11 +134,17 @@ export function FormularioSolicitud({ categorias, zonas, inicial = {} }: { categ
       {hayTelefono && (
         <p role="alert" className="-mt-2 flex gap-2 rounded-xl bg-aviso-50 p-3 text-sm text-aviso-700">
           <PhoneOff aria-hidden className="mt-0.5 size-4 shrink-0" />
-          Parece que escribiste un número. Este texto es público: quítalo y, si quieres que te escriban, usa la opción de WhatsApp de abajo.
+          Parece que escribiste un número. Este texto es público: quítalo y, si quieres que te escriban, usa la opción
+          de WhatsApp de abajo.
         </p>
       )}
       <div className="grid gap-5 sm:grid-cols-2">
-        <SelectCategoria categorias={categorias} opcional defaultValue={c?.categoria_id ?? inicial.categoria_id} error={estado.errores?.categoria_id} />
+        <SelectCategoria
+          categorias={categorias}
+          opcional
+          defaultValue={c?.categoria_id ?? inicial.categoria_id}
+          error={estado.errores?.categoria_id}
+        />
         <SelectZona
           zonas={zonas}
           etiqueta="Zona de interés"
@@ -133,8 +160,7 @@ export function FormularioSolicitud({ categorias, zonas, inicial = {} }: { categ
         error={estado.errores?.foto}
       />
 
-
-      <fieldset className="rounded-2xl border border-piedra-200 p-4">
+      <fieldset className="rounded-2xl border border-borde p-4">
         <legend className="px-1 text-sm font-medium text-piedra-800">¿Cómo te contactan?</legend>
         <label className="flex cursor-pointer gap-3 text-sm">
           <input
@@ -147,7 +173,9 @@ export function FormularioSolicitud({ categorias, zonas, inicial = {} }: { categ
           />
           <span>
             <span className="font-medium text-piedra-900">Compartir mi WhatsApp con los comercios que respondan</span>
-            <span className="block text-piedra-600">Opcional. Sin esto, tú decides a qué comercio escribir desde sus respuestas.</span>
+            <span className="block text-piedra-600">
+              Opcional. Sin esto, tú decides a qué comercio escribir desde sus respuestas.
+            </span>
           </span>
         </label>
         {compartir && (
@@ -169,18 +197,30 @@ export function FormularioSolicitud({ categorias, zonas, inicial = {} }: { categ
       <div className="grid gap-2 rounded-xl bg-piedra-100 p-3.5 text-sm text-piedra-700 sm:grid-cols-2">
         <p className="flex gap-2">
           <Eye aria-hidden className="mt-0.5 size-4 shrink-0 text-piedra-600" />
-          <span><strong className="font-semibold text-piedra-900">Público:</strong> el producto, los detalles, la foto y la zona.</span>
+          <span>
+            <strong className="font-semibold text-piedra-900">Público:</strong> el producto, los detalles, la foto y la
+            zona.
+          </span>
         </p>
         <p className="flex gap-2">
           <EyeOff aria-hidden className="mt-0.5 size-4 shrink-0 text-piedra-600" />
-          <span><strong className="font-semibold text-piedra-900">Nunca se muestra:</strong> tu nombre ni tu cuenta.</span>
+          <span>
+            <strong className="font-semibold text-piedra-900">Nunca se muestra:</strong> tu nombre ni tu cuenta.
+          </span>
         </p>
       </div>
 
       <div>
-        <Boton type="submit" variante="acento" tamano="lg" disabled={pendiente} className="w-full sm:w-auto">
-          {pendiente ? <LoaderCircle className="animate-spin" /> : <Megaphone />}
-          {pendiente ? "Guardando…" : editando ? "Guardar cambios" : "Publicar pedido"}
+        <Boton
+          type="submit"
+          variante="acento"
+          tamano="lg"
+          cargando={pendiente}
+          textoCargando={editando ? "Guardando…" : "Publicando…"}
+          className="w-full sm:w-auto"
+        >
+          <Megaphone />
+          {editando ? "Guardar cambios" : "Publicar pedido"}
         </Boton>
       </div>
     </form>

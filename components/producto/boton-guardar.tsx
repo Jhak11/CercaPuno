@@ -33,7 +33,10 @@ export function BotonGuardar({
     if (!conSesion) {
       toast("Ingresa para guardar productos", {
         description: "Así podrás retomarlos más adelante desde cualquier dispositivo.",
-        action: { label: "Ingresar", onClick: () => router.push(`/ingresar?siguiente=${encodeURIComponent(ruta)}`) },
+        action: {
+          label: "Ingresar",
+          onClick: () => router.push(`/ingresar?siguiente=${encodeURIComponent(ruta)}`),
+        },
       });
       return;
     }

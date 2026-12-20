@@ -23,7 +23,11 @@ export default function MapaLeaflet({ lat, lng, nombre }: { lat: number; lng: nu
   useEffect(() => {
     const el = contenedor.current;
     if (!el) return;
-    const mapa = L.map(el, { center: [lat, lng], zoom: 16, scrollWheelZoom: false });
+    const mapa = L.map(el, {
+      center: [lat, lng],
+      zoom: 16,
+      scrollWheelZoom: false,
+    });
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(mapa);

@@ -10,12 +10,18 @@ export default function PaginaNuevoPedido({ searchParams }: PageProps<"/pedidos/
   return (
     <div className="contenedor max-w-2xl py-6">
       <MigasDePan
-        migas={[{ etiqueta: "Inicio", href: "/" }, { etiqueta: "Pedidos", href: "/pedidos" }, { etiqueta: "Hacer un pedido" }]}
+        migas={[
+          { etiqueta: "Inicio", href: "/" },
+          { etiqueta: "Pedidos", href: "/pedidos" },
+          { etiqueta: "Hacer un pedido" },
+        ]}
         className="mb-4"
       />
-      <h1 className="text-3xl font-semibold">Pide lo que no encuentras</h1>
-      <p className="mb-6 mt-1 text-piedra-700">Los comercios registrados verán tu pedido y te responderán con precio y disponibilidad.</p>
-      <div className="rounded-3xl border border-piedra-200 bg-white p-5 sm:p-7">
+      <h1 className="text-titulo font-semibold">Pide lo que no encuentras</h1>
+      <p className="mb-6 mt-1 text-piedra-700">
+        Los comercios registrados verán tu pedido y te responderán con precio y disponibilidad.
+      </p>
+      <div className="rounded-3xl border border-borde bg-white p-5 sm:p-7">
         <Suspense fallback={<Esqueleto className="h-96" />}>
           <NuevoPedido searchParams={searchParams} />
         </Suspense>

@@ -20,7 +20,7 @@ type Props = {
 
 function Grupo({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
-    <fieldset className="border-b border-piedra-200 py-5 first:pt-0 last:border-0">
+    <fieldset className="border-b border-borde py-5 first:pt-0 last:border-0">
       <legend className="mb-3 font-sans text-sm font-semibold uppercase tracking-wide text-piedra-800">{titulo}</legend>
       {children}
     </fieldset>
@@ -30,7 +30,17 @@ function Grupo({ titulo, children }: { titulo: string; children: React.ReactNode
 const radio =
   "size-4.5 shrink-0 cursor-pointer appearance-none rounded-full border-2 border-piedra-400 bg-white checked:border-[5px] checked:border-lago-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lago-600";
 
-function Opcion({ name, value, defaultChecked, children }: { name: string; value: string; defaultChecked: boolean; children: React.ReactNode }) {
+function Opcion({
+  name,
+  value,
+  defaultChecked,
+  children,
+}: {
+  name: string;
+  value: string;
+  defaultChecked: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <label className="flex min-h-10 cursor-pointer items-center gap-3 rounded-lg px-2 text-[0.9375rem] text-piedra-800 hover:bg-piedra-100">
       <input type="radio" name={name} value={value} defaultChecked={defaultChecked} className={radio} />
@@ -43,11 +53,19 @@ function Opcion({ name, value, defaultChecked, children }: { name: string; value
  * Filtros facetados. Es un formulario GET normal (funciona sin JavaScript);
  * con JavaScript se aplica en cuanto cambia una opción.
  */
-function FormularioFiltros({ filtros: f, categorias, zonas, total, enHoja = false, alEnviar }: Props & { enHoja?: boolean; alEnviar?: () => void }) {
+function FormularioFiltros({
+  filtros: f,
+  categorias,
+  zonas,
+  total,
+  enHoja = false,
+  alEnviar,
+}: Props & { enHoja?: boolean; alEnviar?: () => void }) {
   const form = useRef<HTMLFormElement>(null);
-  const [ubicacion, setUbicacion] = useState<{ lat: number; lng: number } | null>(
-    f.lat !== null && f.lng !== null ? { lat: f.lat, lng: f.lng } : null,
-  );
+  const [ubicacion, setUbicacion] = useState<{
+    lat: number;
+    lng: number;
+  } | null>(f.lat !== null && f.lng !== null ? { lat: f.lat, lng: f.lng } : null);
   const [estadoGeo, setEstadoGeo] = useState<"inactivo" | "buscando" | "error">("inactivo");
   const radioRef = useRef<HTMLInputElement>(null);
 
@@ -63,7 +81,10 @@ function FormularioFiltros({ filtros: f, categorias, zonas, total, enHoja = fals
     setEstadoGeo("buscando");
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setUbicacion({ lat: +pos.coords.latitude.toFixed(5), lng: +pos.coords.longitude.toFixed(5) });
+        setUbicacion({
+          lat: +pos.coords.latitude.toFixed(5),
+          lng: +pos.coords.longitude.toFixed(5),
+        });
         setEstadoGeo("inactivo");
         // Espera a que se rendericen los campos ocultos
         requestAnimationFrame(() => {
@@ -79,10 +100,15 @@ function FormularioFiltros({ filtros: f, categorias, zonas, total, enHoja = fals
   const padreSeleccionado = categorias.find((c) => c.id === f.cat || c.hijas.some((h) => h.id === f.cat));
 
   return (
-    <Form ref={form} action="/buscar" onChange={(e) => {
-      // Los campos de precio se aplican con su botón, no en cada tecla
-      if ((e.target as unknown as HTMLElement).dataset.diferido === undefined) aplicar();
-    }} onSubmit={alEnviar}>
+    <Form
+      ref={form}
+      action="/buscar"
+      onChange={(e) => {
+        // Los campos de precio se aplican con su botón, no en cada tecla
+        if ((e.target as unknown as HTMLElement).dataset.diferido === undefined) aplicar();
+      }}
+      onSubmit={alEnviar}
+    >
       {f.q && <input type="hidden" name="q" value={f.q} />}
       {f.orden !== "relevancia" && <input type="hidden" name="orden" value={f.orden} />}
       {f.vista === "mapa" && <input type="hidden" name="vista" value="mapa" />}
@@ -100,7 +126,13 @@ function FormularioFiltros({ filtros: f, categorias, zonas, total, enHoja = fals
 
       <Grupo titulo="Horario">
         <label className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-piedra-100">
-          <input type="checkbox" name="abierto" value="1" defaultChecked={f.abierto} className="size-4.5 accent-lago-700" />
+          <input
+            type="checkbox"
+            name="abierto"
+            value="1"
+            defaultChecked={f.abierto}
+            className="size-4.5 accent-lago-700"
+          />
           <span className="flex items-center gap-1.5">
             <span aria-hidden className="size-2 rounded-full bg-exito-700" /> Abierto ahora
           </span>
@@ -117,7 +149,7 @@ function FormularioFiltros({ filtros: f, categorias, zonas, total, enHoja = fals
               {c.nombre}
             </Opcion>
             {padreSeleccionado?.id === c.id && c.hijas.length > 0 && (
-              <div className="ml-6 border-l border-piedra-200 pl-2">
+              <div className="ml-6 border-l border-borde pl-2">
                 {c.hijas.map((h) => (
                   <Opcion key={h.id} name="cat" value={String(h.id)} defaultChecked={f.cat === h.id}>
                     {h.nombre}
@@ -152,7 +184,10 @@ function FormularioFiltros({ filtros: f, categorias, zonas, total, enHoja = fals
                 Cualquier distancia
               </Opcion>
               {RADIOS_KM.map((r, i) => (
-                <label key={r} className="flex min-h-10 cursor-pointer items-center gap-3 rounded-lg px-2 text-[0.9375rem] hover:bg-piedra-100">
+                <label
+                  key={r}
+                  className="flex min-h-10 cursor-pointer items-center gap-3 rounded-lg px-2 text-[0.9375rem] hover:bg-piedra-100"
+                >
                   <input
                     ref={i === RADIOS_KM.length - 1 ? radioRef : undefined}
                     type="radio"
@@ -176,13 +211,20 @@ function FormularioFiltros({ filtros: f, categorias, zonas, total, enHoja = fals
               </button>
             </>
           ) : (
-            <Boton variante="secundario" tamano="sm" className="w-full" onClick={usarUbicacion} disabled={estadoGeo === "buscando"}>
+            <Boton
+              variante="secundario"
+              tamano="sm"
+              className="w-full"
+              onClick={usarUbicacion}
+              disabled={estadoGeo === "buscando"}
+            >
               {estadoGeo === "buscando" ? <LoaderCircle className="animate-spin" /> : <LocateFixed />}
               {estadoGeo === "buscando" ? "Obteniendo ubicación…" : "Buscar cerca de mí"}
             </Boton>
           )}
           <p aria-live="polite" className="mt-2 text-sm text-error-700">
-            {estadoGeo === "error" && "No pudimos obtener tu ubicación. Revisa el permiso del navegador o filtra por zona."}
+            {estadoGeo === "error" &&
+              "No pudimos obtener tu ubicación. Revisa el permiso del navegador o filtra por zona."}
           </p>
         </div>
       </Grupo>
@@ -190,13 +232,41 @@ function FormularioFiltros({ filtros: f, categorias, zonas, total, enHoja = fals
       <Grupo titulo="Precio (S/)">
         <div className="flex items-end gap-2">
           <div className="flex-1">
-            <label htmlFor={`min-${enHoja}`} className="mb-1 block text-sm text-piedra-700">Mínimo</label>
-            <input id={`min-${enHoja}`} data-diferido name="min" type="number" inputMode="decimal" min={0} step="0.5" defaultValue={f.min ?? ""} placeholder="0" className={clasesInput(false)} />
+            <label htmlFor={`min-${enHoja}`} className="mb-1 block text-sm text-piedra-700">
+              Mínimo
+            </label>
+            <input
+              id={`min-${enHoja}`}
+              data-diferido
+              name="min"
+              type="number"
+              inputMode="decimal"
+              min={0}
+              step="0.5"
+              defaultValue={f.min ?? ""}
+              placeholder="0"
+              className={clasesInput(false)}
+            />
           </div>
-          <span aria-hidden className="pb-3 text-piedra-500">–</span>
+          <span aria-hidden className="pb-3 text-piedra-500">
+            –
+          </span>
           <div className="flex-1">
-            <label htmlFor={`max-${enHoja}`} className="mb-1 block text-sm text-piedra-700">Máximo</label>
-            <input id={`max-${enHoja}`} data-diferido name="max" type="number" inputMode="decimal" min={0} step="0.5" defaultValue={f.max ?? ""} placeholder="Sin tope" className={clasesInput(false)} />
+            <label htmlFor={`max-${enHoja}`} className="mb-1 block text-sm text-piedra-700">
+              Máximo
+            </label>
+            <input
+              id={`max-${enHoja}`}
+              data-diferido
+              name="max"
+              type="number"
+              inputMode="decimal"
+              min={0}
+              step="0.5"
+              defaultValue={f.max ?? ""}
+              placeholder="Sin tope"
+              className={clasesInput(false)}
+            />
           </div>
         </div>
         {!enHoja && (
@@ -207,14 +277,16 @@ function FormularioFiltros({ filtros: f, categorias, zonas, total, enHoja = fals
       </Grupo>
 
       {enHoja ? (
-        <div className="sticky bottom-0 -mx-5 border-t border-piedra-200 bg-white px-5 py-3">
+        <div className="sticky bottom-0 -mx-5 border-t border-borde bg-white px-5 py-3">
           <Boton type="submit" variante="primario" tamano="lg" className="w-full">
             Ver resultados
           </Boton>
         </div>
       ) : (
         <noscript>
-          <Boton type="submit" className="w-full">Aplicar filtros ({total})</Boton>
+          <Boton type="submit" className="w-full">
+            Aplicar filtros ({total})
+          </Boton>
         </noscript>
       )}
     </Form>
@@ -239,7 +311,9 @@ export function BotonFiltrosMovil({ activos, ...props }: Props & { activos: numb
         <SlidersHorizontal />
         Filtros
         {activos > 0 && (
-          <span className="grid min-w-5 place-items-center rounded-full bg-lago-700 px-1.5 text-xs font-semibold text-white">{activos}</span>
+          <span className="grid min-w-5 place-items-center rounded-full bg-lago-700 px-1.5 text-xs font-semibold text-white">
+            {activos}
+          </span>
         )}
       </Dialog.Trigger>
       <Dialog.Portal>
@@ -250,9 +324,12 @@ export function BotonFiltrosMovil({ activos, ...props }: Props & { activos: numb
             "focus:outline-none",
           )}
         >
-          <div className="flex items-center justify-between border-b border-piedra-200 px-5 py-4">
+          <div className="flex items-center justify-between border-b border-borde px-5 py-4">
             <Dialog.Title className="font-display text-xl font-semibold">Filtros</Dialog.Title>
-            <Dialog.Close className="grid size-10 place-items-center rounded-full hover:bg-piedra-100" aria-label="Cerrar filtros">
+            <Dialog.Close
+              className="grid size-10 place-items-center rounded-full hover:bg-piedra-100"
+              aria-label="Cerrar filtros"
+            >
               <X className="size-5" />
             </Dialog.Close>
           </div>

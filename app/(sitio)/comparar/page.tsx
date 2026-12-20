@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ExternalLink, Scale, Search, Store, TrendingDown } from "lucide-react";
-import { CopiarEnlace, QuitarDeComparacion, RedirigirASeleccion, SincronizarSeleccion } from "@/components/comparador/acciones-comparar";
+import {
+  CopiarEnlace,
+  QuitarDeComparacion,
+  RedirigirASeleccion,
+  SincronizarSeleccion,
+} from "@/components/comparador/acciones-comparar";
 import { BotonWhatsApp } from "@/components/producto/boton-whatsapp";
 import { ImagenProducto } from "@/components/producto/imagen-producto";
 import { InsigniaDisponibilidad } from "@/components/producto/insignia-disponibilidad";
@@ -36,7 +41,7 @@ async function Comparacion({ searchParams }: { searchParams: PageProps<"/compara
     return (
       <>
         {!ids.length && sp.vacio !== "1" && <RedirigirASeleccion />}
-        <h1 className="mb-6 text-3xl font-semibold">Comparar productos</h1>
+        <h1 className="mb-6 text-titulo font-semibold">Comparar productos</h1>
         <EstadoVacio
           icono={<Scale />}
           titulo="Aún no elegiste productos para comparar"
@@ -56,13 +61,19 @@ async function Comparacion({ searchParams }: { searchParams: PageProps<"/compara
   const minimo = conPrecio.length >= 2 ? Math.min(...conPrecio.map((p) => p.precio!)) : null;
   const idsValidos = productos.map((p) => p.id);
 
-  const filas: { titulo: string; celda: (p: ProductoComparado) => React.ReactNode }[] = [
+  const filas: {
+    titulo: string;
+    celda: (p: ProductoComparado) => React.ReactNode;
+  }[] = [
     {
       titulo: "Precio",
       celda: (p) => (
         <div>
-          <p className={cn("text-2xl font-bold", p.precio === null && "text-base font-semibold text-piedra-700")}>{formatearPrecio(p.precio)}</p>
-          {minimo !== null && p.precio !== null &&
+          <p className={cn("text-2xl font-bold", p.precio === null && "text-base font-semibold text-piedra-700")}>
+            {formatearPrecio(p.precio)}
+          </p>
+          {minimo !== null &&
+            p.precio !== null &&
             (p.precio === minimo ? (
               <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-exito-50 px-2 py-0.5 text-xs font-semibold text-exito-700">
                 <TrendingDown aria-hidden className="size-3.5" /> Más barato
@@ -73,34 +84,57 @@ async function Comparacion({ searchParams }: { searchParams: PageProps<"/compara
         </div>
       ),
     },
-    { titulo: "Disponibilidad", celda: (p) => <InsigniaDisponibilidad estado={p.disponibilidad} completa /> },
-    { titulo: "Actualizado", celda: (p) => <MarcaFrescura fecha={p.actualizado_en} /> },
+    {
+      titulo: "Disponibilidad",
+      celda: (p) => <InsigniaDisponibilidad estado={p.disponibilidad} completa />,
+    },
+    {
+      titulo: "Actualizado",
+      celda: (p) => <MarcaFrescura fecha={p.actualizado_en} />,
+    },
     {
       titulo: "Comercio",
       celda: (p) => (
         <div className="space-y-1">
-          <Link href={`/comercios/${p.tienda_slug}`} className="inline-flex items-center gap-1.5 font-semibold hover:text-lago-700 hover:underline">
+          <Link
+            href={`/comercios/${p.tienda_slug}`}
+            className="inline-flex items-center gap-1.5 font-semibold hover:text-lago-700 hover:underline"
+          >
             <Store aria-hidden className="size-4 text-adobe-600" /> {p.tienda}
           </Link>
           <Estrellas promedio={p.tienda_valoracion} total={p.tienda_valoraciones} className="block" />
         </div>
       ),
     },
-    { titulo: "Horario", celda: (p) => <EstadoApertura estado={p.apertura} className="flex-wrap" /> },
+    {
+      titulo: "Horario",
+      celda: (p) => <EstadoApertura estado={p.apertura} className="flex-wrap" />,
+    },
     { titulo: "Zona", celda: (p) => p.zona ?? "—" },
     { titulo: "Categoría", celda: (p) => p.categoria },
-    { titulo: "Descripción", celda: (p) => <p className="line-clamp-4 text-sm text-piedra-700">{p.descripcion ?? "Sin descripción"}</p> },
+    {
+      titulo: "Descripción",
+      celda: (p) => <p className="line-clamp-4 text-sm text-piedra-700">{p.descripcion ?? "Sin descripción"}</p>,
+    },
   ];
 
   return (
     <>
-      <SincronizarSeleccion items={productos.map((p) => ({ id: p.id, nombre: p.nombre, foto_url: p.foto_url }))} />
+      <SincronizarSeleccion
+        items={productos.map((p) => ({
+          id: p.id,
+          nombre: p.nombre,
+          foto_url: p.foto_url,
+        }))}
+      />
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-semibold">Comparar productos</h1>
+          <h1 className="text-titulo font-semibold">Comparar productos</h1>
           <p className="mt-1 text-piedra-700">
             {productos.length < ids.length && "Algún producto ya no está disponible. "}
-            {productos.length === 1 ? "Agrega al menos otro producto para comparar." : `Comparando ${productos.length} productos lado a lado.`}
+            {productos.length === 1
+              ? "Agrega al menos otro producto para comparar."
+              : `Comparando ${productos.length} productos lado a lado.`}
           </p>
         </div>
         <div className="flex gap-2">
@@ -111,7 +145,7 @@ async function Comparacion({ searchParams }: { searchParams: PageProps<"/compara
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-3xl border border-piedra-200 bg-white">
+      <div className="overflow-x-auto rounded-3xl border border-borde bg-white">
         <table className="w-full min-w-[40rem] border-collapse text-left">
           <caption className="sr-only">Comparación de {productos.length} productos</caption>
           <thead>
@@ -119,8 +153,16 @@ async function Comparacion({ searchParams }: { searchParams: PageProps<"/compara
               <td className="sticky left-0 z-10 w-36 bg-white p-4" />
               {productos.map((p) => (
                 <th key={p.id} scope="col" className="min-w-52 border-l border-piedra-100 p-4 font-normal">
-                  <ImagenProducto src={p.foto_url} alt={p.nombre} icono={p.categoria_icono} className="aspect-[4/3] rounded-xl" />
-                  <Link href={`/producto/${p.id}`} className="mt-3 block font-sans text-base font-semibold leading-snug hover:text-lago-700 hover:underline">
+                  <ImagenProducto
+                    src={p.foto_url}
+                    alt={p.nombre}
+                    icono={p.categoria_icono}
+                    className="aspect-[4/3] rounded-xl"
+                  />
+                  <Link
+                    href={`/producto/${p.id}`}
+                    className="mt-3 block font-sans text-base font-semibold leading-snug hover:text-lago-700 hover:underline"
+                  >
                     {p.nombre}
                   </Link>
                   <QuitarDeComparacion id={p.id} ids={idsValidos} nombre={p.nombre} />
@@ -135,7 +177,13 @@ async function Comparacion({ searchParams }: { searchParams: PageProps<"/compara
                   {f.titulo}
                 </th>
                 {productos.map((p) => (
-                  <td key={p.id} className={cn("border-l border-piedra-100 p-4", f.titulo === "Precio" && p.precio === minimo && "bg-exito-50/40")}>
+                  <td
+                    key={p.id}
+                    className={cn(
+                      "border-l border-piedra-100 p-4",
+                      f.titulo === "Precio" && p.precio === minimo && "bg-exito-50/40",
+                    )}
+                  >
                     {f.celda(p)}
                   </td>
                 ))}

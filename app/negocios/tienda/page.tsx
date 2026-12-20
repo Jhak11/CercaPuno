@@ -6,6 +6,7 @@ import { PerfilCompleto } from "@/components/negocios/perfil-completo";
 import { horariosDeTienda, obtenerCategorias, obtenerZonas } from "@/lib/datos";
 import { miTienda } from "@/lib/datos-negocios";
 import { exigirComerciante } from "@/lib/sesion";
+import { TituloPanel } from "@/components/panel/panel";
 
 export const metadata: Metadata = { title: "Mi comercio" };
 
@@ -23,12 +24,17 @@ async function Contenido() {
   const horarios = tienda ? await horariosDeTienda(tienda.id) : [];
   return (
     <>
-      <h1 className="text-3xl font-semibold">{tienda ? "Mi comercio" : "Registra tu comercio"}</h1>
-      <p className="mb-6 mt-1 text-piedra-700">
-        {tienda ? "Estos datos aparecen en tu perfil público y en cada producto." : "Así te encontrarán los compradores de Puno."}
-      </p>
+      <TituloPanel
+        antetitulo="CercaPuno Negocios · Comercio"
+        titulo={tienda ? "Mi comercio" : "Registra tu comercio"}
+        descripcion={
+          tienda
+            ? "Estos datos aparecen en tu perfil público y en cada producto."
+            : "Así te encontrarán los compradores de Puno."
+        }
+      />
       {tienda && <PerfilCompleto tienda={tienda} className="mb-6 max-w-3xl" />}
-      <div className="max-w-3xl rounded-3xl border border-piedra-200 bg-white p-5 sm:p-7">
+      <div className="animar-entrada max-w-3xl rounded-[1.25rem] border border-borde bg-white p-5 shadow-tarjeta sm:p-8">
         <FormularioTienda tienda={tienda} categorias={categorias} zonas={zonas} horarios={horarios} />
       </div>
     </>

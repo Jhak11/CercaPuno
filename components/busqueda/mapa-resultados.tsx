@@ -16,7 +16,7 @@ import type { TiendaMapa } from "./mapa-resultados-leaflet";
 
 const Mapa = dynamic(() => import("./mapa-resultados-leaflet"), {
   ssr: false,
-  loading: () => <div className="h-full w-full animate-pulse bg-piedra-100" />,
+  loading: () => <div className="h-full w-full esqueleto" />,
 });
 
 type Props = {
@@ -32,7 +32,9 @@ type Props = {
  * La lista es la alternativa textual equivalente y está sincronizada con el mapa.
  */
 export function MapaResultados({ filtros: f, conUbicacion, sinUbicacion, total, mostrados }: Props) {
-  const [usuario, setUsuario] = useState<Punto | null>(f.lat !== null && f.lng !== null ? { lat: f.lat, lng: f.lng } : null);
+  const [usuario, setUsuario] = useState<Punto | null>(
+    f.lat !== null && f.lng !== null ? { lat: f.lat, lng: f.lng } : null,
+  );
   const [estadoGeo, setEstadoGeo] = useState<"inactivo" | "buscando" | "error">("inactivo");
   const [seleccionada, setSeleccionada] = useState<string | null>(null);
   const [resaltada, setResaltada] = useState<string | null>(null);
@@ -56,7 +58,10 @@ export function MapaResultados({ filtros: f, conUbicacion, sinUbicacion, total, 
     setEstadoGeo("buscando");
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setUsuario({ lat: +pos.coords.latitude.toFixed(5), lng: +pos.coords.longitude.toFixed(5) });
+        setUsuario({
+          lat: +pos.coords.latitude.toFixed(5),
+          lng: +pos.coords.longitude.toFixed(5),
+        });
         setEstadoGeo("inactivo");
       },
       () => setEstadoGeo("error"),
@@ -91,10 +96,12 @@ export function MapaResultados({ filtros: f, conUbicacion, sinUbicacion, total, 
 
       {sinMapa ? (
         // Caso límite: ningun comercio del resultado registró coordenadas
-        <div className="flex flex-col items-center gap-3 rounded-tarjeta border border-dashed border-piedra-300 bg-white px-6 py-10 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-tarjeta border border-dashed border-borde-fuerte bg-white px-6 py-10 text-center">
           <MapPinOff aria-hidden className="size-10 text-piedra-400" />
           <h2 className="text-lg font-semibold">Estos comercios no registraron su ubicación</h2>
-          <p className="max-w-md text-piedra-700">No podemos ubicarlas en el mapa, pero sus productos están en la lista con su zona y dirección.</p>
+          <p className="max-w-md text-piedra-700">
+            No podemos ubicarlas en el mapa, pero sus productos están en la lista con su zona y dirección.
+          </p>
           <Link href={urlBusqueda(f, { vista: "lista" })} className={clasesBoton("primario", "md")}>
             <LayoutGrid /> Ver en lista
           </Link>
@@ -102,7 +109,7 @@ export function MapaResultados({ filtros: f, conUbicacion, sinUbicacion, total, 
       ) : (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div ref={cajaMapa} className="relative scroll-mt-20 lg:sticky lg:top-20 lg:self-start">
-            <div className="h-[55vh] min-h-80 overflow-hidden rounded-tarjeta border border-piedra-200 lg:h-[calc(100vh-7rem)]">
+            <div className="h-[55vh] min-h-80 overflow-hidden rounded-tarjeta border border-borde lg:h-[calc(100vh-7rem)]">
               <Mapa
                 tiendas={tiendas}
                 usuario={usuario}
@@ -114,20 +121,32 @@ export function MapaResultados({ filtros: f, conUbicacion, sinUbicacion, total, 
             </div>
             <div className="pointer-events-none absolute inset-x-2 top-2 z-[500] flex flex-col items-end gap-2">
               {!usuario && (
-                <button type="button" onClick={ubicarme} disabled={estadoGeo === "buscando"} className={cn(clasesBoton("secundario", "sm"), "pointer-events-auto shadow-elevada")}>
+                <button
+                  type="button"
+                  onClick={ubicarme}
+                  disabled={estadoGeo === "buscando"}
+                  className={cn(clasesBoton("secundario", "sm"), "pointer-events-auto shadow-elevada")}
+                >
                   <LocateFixed /> {estadoGeo === "buscando" ? "Ubicándote…" : "Mostrar mi ubicación"}
                 </button>
               )}
               {ubicacionSoloLocal && f.orden !== "cercania" && (
                 <Link
-                  href={urlBusqueda(f, { lat: usuario.lat, lng: usuario.lng, orden: "cercania" })}
+                  href={urlBusqueda(f, {
+                    lat: usuario.lat,
+                    lng: usuario.lng,
+                    orden: "cercania",
+                  })}
                   className={cn(clasesBoton("primario", "sm"), "pointer-events-auto shadow-elevada")}
                 >
                   <ArrowUpDown /> Ordenar por cercanía
                 </Link>
               )}
               {estadoGeo === "error" && (
-                <p role="alert" className="pointer-events-auto rounded-lg bg-white px-3 py-2 text-sm text-error-700 shadow-elevada">
+                <p
+                  role="alert"
+                  className="pointer-events-auto rounded-lg bg-white px-3 py-2 text-sm text-error-700 shadow-elevada"
+                >
                   No pudimos obtener tu ubicación. Revisa el permiso del navegador.
                 </p>
               )}
@@ -153,12 +172,13 @@ export function MapaResultados({ filtros: f, conUbicacion, sinUbicacion, total, 
           </h2>
           <ul className="mt-2 grid gap-3 sm:grid-cols-2">
             {sinUbicacion.map((t) => (
-              <li key={t.id} className="rounded-tarjeta border border-piedra-200 bg-white p-3">
+              <li key={t.id} className="rounded-tarjeta border border-borde bg-white p-3">
                 <Link href={`/comercios/${t.slug}`} className="font-semibold text-lago-700 hover:underline">
                   {t.nombre}
                 </Link>
                 <p className="text-sm text-piedra-700">
-                  {t.zona ?? "Zona no indicada"} · desde {formatearPrecio(t.desde)} · {plural(t.productos.length, "producto")}
+                  {t.zona ?? "Zona no indicada"} · desde {formatearPrecio(t.desde)} ·{" "}
+                  {plural(t.productos.length, "producto")}
                 </p>
               </li>
             ))}
@@ -209,7 +229,11 @@ function ListaTiendas({
       <h2 id="t-lista-mapa" className="sr-only">
         Comercios en el mapa
       </h2>
-      <ol ref={refLista} className="flex flex-col gap-3 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-1" onMouseLeave={() => alResaltar(null)}>
+      <ol
+        ref={refLista}
+        className="flex flex-col gap-3 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-1"
+        onMouseLeave={() => alResaltar(null)}
+      >
         {tiendas.map((t) => {
           const activa = t.id === seleccionada;
           return (
@@ -218,8 +242,8 @@ function ListaTiendas({
               data-tienda={t.id}
               onMouseEnter={() => alResaltar(t.id)}
               className={cn(
-                "rounded-tarjeta border bg-white p-3 transition",
-                activa ? "border-lago-500 ring-2 ring-lago-200" : "border-piedra-200 hover:border-piedra-300",
+                "rounded-tarjeta border bg-white p-3 interactivo",
+                activa ? "border-lago-500 ring-2 ring-lago-200" : "border-borde hover:border-borde-fuerte",
               )}
             >
               <button
@@ -269,7 +293,10 @@ function ListaTiendas({
                 ))}
               </ul>
               {t.productos.length > 3 && (
-                <Link href={`/comercios/${t.slug}#catalogo`} className="mt-1 inline-block text-sm font-medium text-lago-700 hover:underline">
+                <Link
+                  href={`/comercios/${t.slug}#catalogo`}
+                  className="mt-1 inline-block text-sm font-medium text-lago-700 hover:underline"
+                >
                   y {t.productos.length - 3} más en el comercio
                 </Link>
               )}

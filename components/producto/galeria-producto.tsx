@@ -16,7 +16,7 @@ const local = (src: string) => src.startsWith("/api/imagenes/");
 export function GaleriaProducto({ fotos, alt, icono }: { fotos: string[]; alt: string; icono: string }) {
   const [actual, setActual] = useState(0);
   const [abierta, setAbierta] = useState(false);
-  const marco = "aspect-square w-full rounded-3xl border border-piedra-200 sm:aspect-[4/3]";
+  const marco = "aspect-square w-full rounded-3xl border border-borde sm:aspect-[4/3]";
 
   if (fotos.length === 0) return <ImagenProducto src={null} alt={alt} icono={icono} grande className={marco} />;
 
@@ -41,7 +41,7 @@ export function GaleriaProducto({ fotos, alt, icono }: { fotos: string[]; alt: s
               sizes="(min-width: 1024px) 560px, 100vw"
               className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             />
-            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-sm font-medium text-piedra-800 shadow-sm">
+            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-sm font-medium text-piedra-800 shadow-tarjeta">
               <Expand aria-hidden className="size-4" /> Ampliar
             </span>
           </button>
@@ -62,17 +62,34 @@ export function GaleriaProducto({ fotos, alt, icono }: { fotos: string[]; alt: s
               Foto {actual + 1} de {fotos.length}.{varias && " Usa las flechas para cambiar de foto."}
             </Dialog.Description>
             <div className="relative h-[80vh] w-full max-w-5xl">
-              <Image src={fotos[actual]} alt={alt} fill unoptimized={local(fotos[actual])} sizes="100vw" className="object-contain" />
+              <Image
+                src={fotos[actual]}
+                alt={alt}
+                fill
+                unoptimized={local(fotos[actual])}
+                sizes="100vw"
+                className="object-contain"
+              />
             </div>
             {varias && (
               <div className="mt-4 flex items-center gap-4 text-white">
-                <button type="button" onClick={() => mover(-1)} aria-label="Foto anterior" className="grid size-11 place-items-center rounded-full bg-white/15 hover:bg-white/25">
+                <button
+                  type="button"
+                  onClick={() => mover(-1)}
+                  aria-label="Foto anterior"
+                  className="grid size-11 place-items-center rounded-full bg-white/15 hover:bg-white/25"
+                >
                   <ChevronLeft aria-hidden />
                 </button>
                 <span className="text-sm tabular-nums" aria-hidden>
                   {actual + 1} / {fotos.length}
                 </span>
-                <button type="button" onClick={() => mover(1)} aria-label="Foto siguiente" className="grid size-11 place-items-center rounded-full bg-white/15 hover:bg-white/25">
+                <button
+                  type="button"
+                  onClick={() => mover(1)}
+                  aria-label="Foto siguiente"
+                  className="grid size-11 place-items-center rounded-full bg-white/15 hover:bg-white/25"
+                >
                   <ChevronRight aria-hidden />
                 </button>
               </div>
@@ -97,7 +114,7 @@ export function GaleriaProducto({ fotos, alt, icono }: { fotos: string[]; alt: s
                 aria-label={`Ver foto ${i + 1}`}
                 aria-pressed={i === actual}
                 className={cn(
-                  "relative block aspect-square w-full overflow-hidden rounded-xl border-2 bg-piedra-100 transition",
+                  "relative block aspect-square w-full overflow-hidden rounded-xl border-2 bg-piedra-100 interactivo",
                   i === actual ? "border-lago-700" : "border-transparent opacity-80 hover:opacity-100",
                 )}
               >

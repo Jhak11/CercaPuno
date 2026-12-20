@@ -35,7 +35,11 @@ export function PortadaComercio({
           sizes={sizes}
           priority={prioridad}
           unoptimized={local(src)}
-          className={cn("object-cover", zoom && "transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100")}
+          className={cn(
+            "object-cover",
+            zoom &&
+              "transition-transform duration-500 ease-(--ease-salida) group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100",
+          )}
         />
       ) : (
         <div aria-hidden className="fondo-comercio absolute inset-0 grid place-items-center text-adobe-600/70">
@@ -47,9 +51,22 @@ export function PortadaComercio({
 }
 
 /** Logo circular; sin logo, la inicial sobre el color del rubro. Decorativo junto al nombre (alt vacío). */
-export function LogoComercio({ src, icono, className }: { src: string | null; icono: string | null; className?: string }) {
+export function LogoComercio({
+  src,
+  icono,
+  className,
+}: {
+  src: string | null;
+  icono: string | null;
+  className?: string;
+}) {
   return (
-    <span className={cn("relative grid shrink-0 place-items-center overflow-hidden rounded-full border-4 border-white bg-white text-adobe-700 shadow-tarjeta", className)}>
+    <span
+      className={cn(
+        "relative grid shrink-0 place-items-center overflow-hidden rounded-full border-4 border-white bg-white text-adobe-700 shadow-tarjeta",
+        className,
+      )}
+    >
       {src ? (
         <Image src={src} alt="" fill sizes="96px" unoptimized={local(src)} className="object-cover" />
       ) : (

@@ -33,7 +33,11 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/negocios/
       <EstadoVacio
         icono={<PackageX />}
         titulo="Llegaste al límite de productos"
-        acciones={<Link href="/negocios/productos" className={clasesBoton("primario")}>Ir a mis productos</Link>}
+        acciones={
+          <Link href="/negocios/productos" className={clasesBoton("primario")}>
+            Ir a mis productos
+          </Link>
+        }
       >
         {MENSAJE_LIMITE}
       </EstadoVacio>
@@ -41,10 +45,18 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/negocios/
   }
   return (
     <>
-      <MigasDePan className="mb-4" migas={[{ etiqueta: "Mis productos", href: "/negocios/productos" }, { etiqueta: "Publicar producto" }]} />
-      <AvisoUrl aviso={sp.aviso} mensajes={{ "tienda-creada": "¡Comercio registrado! Ahora publica tu primer producto." }} />
-      <h1 className="mb-6 text-3xl font-semibold">Publicar producto</h1>
-      <div className="max-w-3xl rounded-3xl border border-piedra-200 bg-white p-5 sm:p-7">
+      <MigasDePan
+        className="mb-4"
+        migas={[{ etiqueta: "Mis productos", href: "/negocios/productos" }, { etiqueta: "Publicar producto" }]}
+      />
+      <AvisoUrl
+        aviso={sp.aviso}
+        mensajes={{
+          "tienda-creada": "¡Comercio registrado! Ahora publica tu primer producto.",
+        }}
+      />
+      <h1 className="mb-6 text-titulo font-semibold">Publicar producto</h1>
+      <div className="max-w-3xl rounded-[1.25rem] border border-borde bg-white shadow-tarjeta p-5 sm:p-7">
         <FormularioProducto producto={null} categorias={categorias} rubroId={tienda.rubro_id} />
       </div>
     </>

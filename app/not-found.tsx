@@ -7,7 +7,7 @@ import { Logo } from "@/components/navegacion/encabezado";
 export default function NoEncontrado() {
   return (
     <>
-      <header className="border-b border-piedra-200 bg-white">
+      <header className="border-b border-borde bg-white">
         <div className="contenedor flex h-16 items-center">
           <Logo />
         </div>
@@ -27,8 +27,7 @@ export default function NoEncontrado() {
             </>
           }
         >
-          Puede que el producto o el comercio ya no esté publicado, o que el
-          enlace tenga un error.
+          Puede que el producto o el comercio ya no esté publicado, o que el enlace tenga un error.
         </EstadoVacio>
       </main>
     </>

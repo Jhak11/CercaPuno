@@ -50,7 +50,10 @@ export async function metricas(adminId: string): Promise<Metricas> {
 }
 
 export async function contarReportesPendientes(adminId: string): Promise<number> {
-  const [f] = await comoUsuario(adminId, (tx) => tx<{ n: number }[]>`select count(*)::int n from reportes where estado = 'pendiente'`);
+  const [f] = await comoUsuario(
+    adminId,
+    (tx) => tx<{ n: number }[]>`select count(*)::int n from reportes where estado = 'pendiente'`,
+  );
   return f?.n ?? 0;
 }
 
@@ -227,7 +230,10 @@ export async function listarUsuarios(
 
 export async function obtenerUsuario(adminId: string, id: string): Promise<UsuarioAdmin | null> {
   if (!esUuid(id)) return null;
-  const [u] = await comoUsuario(adminId, (tx) => tx<UsuarioAdmin[]>`select * from admin_listar_usuarios(p_id => ${id}::uuid)`);
+  const [u] = await comoUsuario(
+    adminId,
+    (tx) => tx<UsuarioAdmin[]>`select * from admin_listar_usuarios(p_id => ${id}::uuid)`,
+  );
   return u ?? null;
 }
 
@@ -277,7 +283,13 @@ const selectTiendaAdmin = (tx: Tx) => tx`
 
 export async function listarTiendasAdmin(
   adminId: string,
-  f: { q?: string; zona?: number | null; rubro?: number | null; estado?: "activa" | "suspendida" | null; pagina: number },
+  f: {
+    q?: string;
+    zona?: number | null;
+    rubro?: number | null;
+    estado?: "activa" | "suspendida" | null;
+    pagina: number;
+  },
 ): Promise<Pagina<TiendaAdmin>> {
   const q = patron(f.q);
   const filas = await comoUsuario(
@@ -403,6 +415,7 @@ export type CategoriaAdmin = {
   icono: string;
   padre_id: number | null;
   orden: number;
+  imagen_url: string | null;
   productos: number;
   solicitudes: number;
   tiendas: number;
@@ -412,7 +425,7 @@ export async function listarCategoriasAdmin(adminId: string): Promise<CategoriaA
   return comoUsuario(
     adminId,
     (tx) => tx<CategoriaAdmin[]>`
-      select c.id, c.nombre, c.slug, c.icono, c.padre_id, c.orden,
+      select c.id, c.nombre, c.slug, c.icono, c.padre_id, c.orden, c.imagen_url,
              (select count(*)::int from productos p where p.categoria_id = c.id) as productos,
              (select count(*)::int from solicitudes s where s.categoria_id = c.id) as solicitudes,
              (select count(*)::int from tiendas t where t.rubro_id = c.id) as tiendas
@@ -421,7 +434,15 @@ export async function listarCategoriasAdmin(adminId: string): Promise<CategoriaA
   );
 }
 
-export type ZonaAdmin = { id: number; nombre: string; slug: string; lat: number | null; lng: number | null; tiendas: number; solicitudes: number };
+export type ZonaAdmin = {
+  id: number;
+  nombre: string;
+  slug: string;
+  lat: number | null;
+  lng: number | null;
+  tiendas: number;
+  solicitudes: number;
+};
 
 export async function listarZonasAdmin(adminId: string): Promise<ZonaAdmin[]> {
   return comoUsuario(

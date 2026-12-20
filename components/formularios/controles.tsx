@@ -27,8 +27,16 @@ function Envoltura({
         {etiqueta}
       </label>
       {children}
-      {ayuda && !error && <p id={`${id}-ayuda`} className="mt-1.5 text-sm text-piedra-600">{ayuda}</p>}
-      {error && <p id={`${id}-error`} className="mt-1.5 text-sm font-medium text-error-700">{error}</p>}
+      {ayuda && !error && (
+        <p id={`${id}-ayuda`} className="mt-1.5 text-sm text-piedra-600">
+          {ayuda}
+        </p>
+      )}
+      {error && (
+        <p id={`${id}-error`} className="mt-1.5 text-sm font-medium text-error-700">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -46,7 +54,11 @@ export function AreaTexto({
   maxLength,
   defaultValue,
   ...props
-}: React.ComponentProps<"textarea"> & { etiqueta: string; ayuda?: string; error?: string }) {
+}: React.ComponentProps<"textarea"> & {
+  etiqueta: string;
+  ayuda?: string;
+  error?: string;
+}) {
   const id = useId();
   const [n, setN] = useState(String(defaultValue ?? "").length);
   return (
@@ -95,15 +107,27 @@ export function SelectCategoria({
   const id = useId();
   return (
     <Envoltura id={id} etiqueta={etiqueta} ayuda={ayuda} error={error}>
-      <select id={id} name={name} defaultValue={defaultValue ?? ""} className={clasesInput(!!error, "pr-8")} {...aria(id, ayuda, error)}>
+      <select
+        id={id}
+        name={name}
+        defaultValue={defaultValue ?? ""}
+        className={clasesInput(!!error, "pr-8")}
+        {...aria(id, ayuda, error)}
+      >
         <option value="">{opcional ? "No estoy seguro" : "Elige una categoría"}</option>
         {soloPadres
-          ? categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)
+          ? categorias.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.nombre}
+              </option>
+            ))
           : categorias.map((c) => (
               <optgroup key={c.id} label={c.nombre}>
                 <option value={c.id}>{c.nombre} (general)</option>
                 {c.hijas.map((h) => (
-                  <option key={h.id} value={h.id}>{h.nombre}</option>
+                  <option key={h.id} value={h.id}>
+                    {h.nombre}
+                  </option>
                 ))}
               </optgroup>
             ))}
@@ -132,10 +156,18 @@ export function SelectZona({
   const id = useId();
   return (
     <Envoltura id={id} etiqueta={etiqueta} ayuda={ayuda} error={error}>
-      <select id={id} name={name} defaultValue={defaultValue ?? ""} className={clasesInput(!!error, "pr-8")} {...aria(id, ayuda, error)}>
+      <select
+        id={id}
+        name={name}
+        defaultValue={defaultValue ?? ""}
+        className={clasesInput(!!error, "pr-8")}
+        {...aria(id, ayuda, error)}
+      >
         <option value="">{textoVacio}</option>
         {zonas.map((z) => (
-          <option key={z.id} value={z.id}>{z.nombre}</option>
+          <option key={z.id} value={z.id}>
+            {z.nombre}
+          </option>
         ))}
       </select>
     </Envoltura>
@@ -157,7 +189,9 @@ async function comprimir(archivo: File): Promise<File> {
   // Siempre se usa la versión re-codificada, aunque pese algo más: el canvas descarta el EXIF (GPS, celular, fecha).
   // El servidor vuelve a limpiar por si el navegador no pudo procesarla.
   if (!blob) return archivo;
-  return new File([blob], archivo.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
+  return new File([blob], archivo.name.replace(/\.\w+$/, "") + ".jpg", {
+    type: "image/jpeg",
+  });
 }
 
 export function SubirImagen({
@@ -213,10 +247,10 @@ export function SubirImagen({
         <label
           htmlFor={id}
           className={cn(
-            "relative grid shrink-0 cursor-pointer place-items-center overflow-hidden rounded-xl border-2 border-dashed bg-piedra-50 text-piedra-600 transition hover:border-lago-400 hover:bg-lago-50",
+            "relative grid shrink-0 cursor-pointer place-items-center overflow-hidden rounded-xl border-2 border-dashed bg-piedra-50 text-piedra-600 interactivo hover:border-lago-400 hover:bg-lago-50",
             "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-lago-600",
             ancha ? "aspect-video w-56 sm:w-64" : "size-28",
-            error ? "border-error-600" : "border-piedra-300",
+            error ? "border-error-600" : "border-borde-fuerte",
           )}
         >
           {vista ? (
@@ -241,11 +275,19 @@ export function SubirImagen({
           />
         </label>
         <div className="space-y-2 text-sm">
-          <p id={`${id}-ayuda`} className="text-piedra-600">{ayuda}</p>
+          <p id={`${id}-ayuda`} className="text-piedra-600">
+            {ayuda}
+          </p>
           {vista && (
             <div className="flex gap-3">
-              <label htmlFor={id} className="cursor-pointer font-medium text-lago-700 hover:underline">Cambiar</label>
-              <button type="button" onClick={quitarFoto} className="inline-flex items-center gap-1 font-medium text-error-700 hover:underline">
+              <label htmlFor={id} className="cursor-pointer font-medium text-lago-700 hover:underline">
+                Cambiar
+              </label>
+              <button
+                type="button"
+                onClick={quitarFoto}
+                className="inline-flex items-center gap-1 font-medium text-error-700 hover:underline"
+              >
                 <Trash2 className="size-3.5" /> Quitar
               </button>
             </div>
@@ -257,8 +299,18 @@ export function SubirImagen({
   );
 }
 
-export function Alerta({ tipo = "error", children }: { tipo?: "error" | "exito" | "aviso"; children: React.ReactNode }) {
-  const clases = { error: "bg-error-50 text-error-700", exito: "bg-exito-50 text-exito-700", aviso: "bg-aviso-50 text-aviso-700" }[tipo];
+export function Alerta({
+  tipo = "error",
+  children,
+}: {
+  tipo?: "error" | "exito" | "aviso";
+  children: React.ReactNode;
+}) {
+  const clases = {
+    error: "bg-error-50 text-error-700",
+    exito: "bg-exito-50 text-exito-700",
+    aviso: "bg-aviso-50 text-aviso-700",
+  }[tipo];
   return (
     <div role={tipo === "error" ? "alert" : "status"} className={cn("rounded-xl p-3.5 text-sm font-medium", clases)}>
       {children}

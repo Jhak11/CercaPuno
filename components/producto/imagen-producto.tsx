@@ -31,7 +31,11 @@ export function ImagenProducto({
           priority={prioridad}
           unoptimized={src.startsWith("/api/imagenes/")}
           sizes={grande ? "(min-width: 1024px) 560px, 100vw" : "(min-width: 1024px) 280px, 50vw"}
-          className={cn("object-cover", zoom && "transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100")}
+          className={cn(
+            "object-cover",
+            zoom &&
+              "transition-transform duration-500 ease-(--ease-salida) group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100",
+          )}
         />
       </div>
     );

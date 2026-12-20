@@ -9,7 +9,12 @@ import { describirApertura } from "@/lib/horario";
 import { tiempoAPie, type Punto } from "@/lib/mapa";
 import { enlaceMapa, formatearDistancia, plural } from "@/lib/utils";
 
-export type ComercioMapa = TiendaResumen & { lat: number; lng: number; distancia: number | null; n: number };
+export type ComercioMapa = TiendaResumen & {
+  lat: number;
+  lng: number;
+  distancia: number | null;
+  n: number;
+};
 
 type Props = {
   comercios: ComercioMapa[];
@@ -19,7 +24,8 @@ type Props = {
   alSeleccionar: (id: string | null) => void;
 };
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+const esc = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 function icono(c: ComercioMapa) {
   const tono = describirApertura(c.apertura).tono;
@@ -66,7 +72,9 @@ export default function MapaComerciosLeaflet({ comercios, usuario, seleccionado,
   useEffect(() => {
     const el = contenedor.current;
     if (!el) return;
-    const m = L.map(el, { scrollWheelZoom: window.matchMedia("(min-width: 1024px)").matches });
+    const m = L.map(el, {
+      scrollWheelZoom: window.matchMedia("(min-width: 1024px)").matches,
+    });
     mapa.current = m;
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -75,9 +83,19 @@ export default function MapaComerciosLeaflet({ comercios, usuario, seleccionado,
     const regs = marcadores.current;
     for (const c of comercios) {
       const etiqueta = `${c.n}. ${c.nombre}, ${describirApertura(c.apertura).titulo.toLowerCase()}`;
-      const mk = L.marker([c.lat, c.lng], { icon: icono(c), alt: etiqueta, title: etiqueta, keyboard: true, riseOnHover: true })
+      const mk = L.marker([c.lat, c.lng], {
+        icon: icono(c),
+        alt: etiqueta,
+        title: etiqueta,
+        keyboard: true,
+        riseOnHover: true,
+      })
         .addTo(m)
-        .bindPopup(popup(c), { maxWidth: 260, minWidth: 220, autoPanPadding: [24, 24] });
+        .bindPopup(popup(c), {
+          maxWidth: 260,
+          minWidth: 220,
+          autoPanPadding: [24, 24],
+        });
       mk.on("click", () => alSel.current(c.id));
       mk.on("popupclose", () => {
         if (sel.current === c.id) alSel.current(null);
@@ -117,7 +135,12 @@ export default function MapaComerciosLeaflet({ comercios, usuario, seleccionado,
     const puntos: L.LatLngExpression[] = comercios.map((c) => [c.lat, c.lng]);
     if (usuario) {
       L.marker([usuario.lat, usuario.lng], {
-        icon: L.divIcon({ className: "punto-usuario-envoltura", html: '<span class="punto-usuario"></span>', iconSize: [22, 22], iconAnchor: [11, 11] }),
+        icon: L.divIcon({
+          className: "punto-usuario-envoltura",
+          html: '<span class="punto-usuario"></span>',
+          iconSize: [22, 22],
+          iconAnchor: [11, 11],
+        }),
         alt: "Tu ubicación",
         title: "Tú estás aquí",
         keyboard: false,

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const base = "inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-xl border border-piedra-300 bg-white px-3 font-medium hover:bg-piedra-100";
+const base =
+  "inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-xl border border-borde-fuerte bg-white px-3 font-medium hover:bg-piedra-100";
 
 /** Páginas visibles: todas si son pocas; si no, extremos + vecinas de la actual. */
 function paginasVisibles(actual: number, total: number): (number | "…")[] {
@@ -38,7 +39,9 @@ export function Paginacion({
       <ul className="flex items-center gap-1.5">
         {paginasVisibles(pagina, paginas).map((p, i) =>
           p === "…" ? (
-            <li key={`e${i}`} aria-hidden className="px-1 text-piedra-500">…</li>
+            <li key={`e${i}`} aria-hidden className="px-1 text-piedra-500">
+              …
+            </li>
           ) : (
             <li key={p}>
               <Link

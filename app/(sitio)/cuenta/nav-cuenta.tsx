@@ -8,11 +8,29 @@ import { InsigniaConteo } from "@/components/notificaciones/icono-notificacion";
 import type { ConteoNotificaciones } from "@/lib/datos-notificaciones";
 import { cn } from "@/lib/utils";
 
-const PESTANAS: { href: string; etiqueta: string; Icono: typeof Bell; conteo?: keyof ConteoNotificaciones; aviso?: string }[] = [
+const PESTANAS: {
+  href: string;
+  etiqueta: string;
+  Icono: typeof Bell;
+  conteo?: keyof ConteoNotificaciones;
+  aviso?: string;
+}[] = [
   { href: "/cuenta/guardados", etiqueta: "Guardados", Icono: Bookmark },
   { href: "/cuenta/comercios", etiqueta: "Mis comercios", Icono: Heart },
-  { href: "/cuenta/pedidos", etiqueta: "Mis pedidos", Icono: Megaphone, conteo: "solicitudes", aviso: "respuestas nuevas" },
-  { href: "/cuenta/notificaciones", etiqueta: "Notificaciones", Icono: Bell, conteo: "total", aviso: "sin leer" },
+  {
+    href: "/cuenta/pedidos",
+    etiqueta: "Mis pedidos",
+    Icono: Megaphone,
+    conteo: "solicitudes",
+    aviso: "respuestas nuevas",
+  },
+  {
+    href: "/cuenta/notificaciones",
+    etiqueta: "Notificaciones",
+    Icono: Bell,
+    conteo: "total",
+    aviso: "sin leer",
+  },
   { href: "/cuenta/perfil", etiqueta: "Perfil", Icono: UserRound },
 ];
 
@@ -31,7 +49,7 @@ function NavCuentaConRuta({ conteo }: { conteo?: ConteoNotificaciones }) {
 
 function NavCuentaBase({ ruta, conteo }: { ruta: string; conteo?: ConteoNotificaciones }) {
   return (
-    <nav aria-label="Secciones de mi cuenta" className="-mx-4 mt-4 overflow-x-auto border-b border-piedra-200 px-4">
+    <nav aria-label="Secciones de mi cuenta" className="-mx-4 mt-4 overflow-x-auto border-b border-borde px-4">
       <ul className="flex gap-1">
         {PESTANAS.map(({ href, etiqueta, Icono, conteo: clave, aviso }) => {
           const activo = ruta.startsWith(href);

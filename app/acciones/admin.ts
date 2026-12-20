@@ -4,6 +4,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { comoUsuario, esUuid } from "@/lib/db";
 import { ETIQUETA_CATALOGO } from "@/lib/datos";
+import { ErrorImagen, guardarImagen } from "@/lib/imagenes";
 import { camposDe, erroresDe, type EstadoForm } from "@/lib/formularios";
 import { obtenerSesionVigente } from "@/lib/sesion";
 import type { TipoObjetivo } from "@/lib/taxonomia";
@@ -143,12 +144,21 @@ export async function guardarCategoriaAccion(_prev: EstadoForm, form: FormData):
   if (!d.success) return { campos, errores: erroresDe(d.error) };
   const s = await admin();
   if (!s) return { campos, error: MENSAJES.NO_AUTORIZADO };
+  // La foto se procesa primero: si no sirve, no se guarda nada a medias
+  let imagen: string | null = null;
   try {
-    await comoUsuario(
-      s.id,
-      (tx) => tx`select admin_guardar_categoria(${d.data.id}::smallint, ${d.data.nombre}, ${d.data.slug},
-                   ${d.data.icono}, ${d.data.padre_id}::smallint, ${d.data.orden}::smallint)`,
-    );
+    imagen = await guardarImagen(form.get("imagen"), "categorias");
+  } catch (e) {
+    if (e instanceof ErrorImagen) return { campos, errores: { imagen: e.message } };
+    throw e;
+  }
+  const quitar = form.get("quitar_imagen") === "1";
+  try {
+    await comoUsuario(s.id, async (tx) => {
+      const [fila] = await tx<{ id: number }[]>`select admin_guardar_categoria(${d.data.id}::smallint, ${d.data.nombre}, ${d.data.slug},
+                   ${d.data.icono}, ${d.data.padre_id}::smallint, ${d.data.orden}::smallint) as id`;
+      if (imagen || quitar) await tx`select admin_imagen_categoria(${fila!.id}::smallint, ${imagen})`;
+    });
   } catch (e) {
     return { campos, error: traducir(e) };
   }

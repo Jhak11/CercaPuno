@@ -4,10 +4,17 @@ import { Toaster } from "sonner";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], axes: ["opsz"] });
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  axes: ["opsz"],
+});
 
 export const metadata: Metadata = {
-  title: { default: "CercaPuno · Encuentra productos en comercios de Puno", template: "%s · CercaPuno" },
+  title: {
+    default: "CercaPuno · Encuentra productos en comercios de Puno",
+    template: "%s · CercaPuno",
+  },
   description:
     "Busca productos específicos en comercios locales de Puno, revisa su disponibilidad y contacta al comercio por WhatsApp. Si no lo encuentras, pídelo.",
   applicationName: "CercaPuno",
@@ -25,12 +32,29 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         {/* Cada entorno pone su carcasa: (sitio) para compradores, negocios/ y admin/ para los paneles */}
         {children}
+        {/* Retroalimentación con un solo tono: ícono + color + texto, 4 s, se puede cerrar */}
         <Toaster
           position="top-center"
+          duration={4000}
+          closeButton
+          gap={10}
+          offset={76}
+          mobileOffset={{ top: 72 }}
           toastOptions={{
             classNames: {
-              toast: "!rounded-xl !border-piedra-200 !font-sans",
-              actionButton: "!bg-lago-700 !text-white",
+              toast:
+                "!rounded-2xl !border !border-borde !bg-white !font-sans !text-piedra-900 !shadow-flotante !gap-3 !py-3.5 !pl-4 !pr-4",
+              title: "!text-[0.9375rem] !font-semibold",
+              description: "!text-sm !text-piedra-600",
+              icon: "!size-5",
+              success: "!border-l-4 !border-l-exito-600 [&_[data-icon]]:!text-exito-600",
+              error: "!border-l-4 !border-l-error-600 [&_[data-icon]]:!text-error-600",
+              warning: "!border-l-4 !border-l-aviso-600 [&_[data-icon]]:!text-aviso-600",
+              info: "!border-l-4 !border-l-lago-600 [&_[data-icon]]:!text-lago-600",
+              actionButton:
+                "!h-8 !rounded-lg !bg-lago-700 !px-3 !text-sm !font-semibold !text-white hover:!bg-lago-800",
+              cancelButton: "!h-8 !rounded-lg !bg-piedra-100 !px-3 !text-sm !text-piedra-800",
+              closeButton: "!border-borde !bg-white !text-piedra-600 hover:!bg-piedra-100",
             },
           }}
         />

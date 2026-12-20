@@ -35,20 +35,28 @@ export function BandejaComparador() {
       {/* Escritorio: barra con miniaturas */}
       <aside
         aria-label="Productos para comparar"
-        className="fixed inset-x-0 bottom-4 z-30 mx-auto hidden w-fit max-w-[calc(100%-2rem)] items-center gap-3 rounded-2xl border border-piedra-200 bg-white/95 p-2.5 pl-4 shadow-elevada backdrop-blur sm:flex"
+        className="fixed inset-x-0 bottom-4 z-30 mx-auto hidden w-fit max-w-[calc(100%-2rem)] items-center gap-3 rounded-2xl border border-borde bg-white/95 p-2.5 pl-4 shadow-elevada backdrop-blur sm:flex"
       >
         <p className="whitespace-nowrap text-sm font-semibold text-piedra-800">
-          Comparar <span className="font-normal text-piedra-600">({items.length}/{MAX_COMPARAR})</span>
+          Comparar{" "}
+          <span className="font-normal text-piedra-600">
+            ({items.length}/{MAX_COMPARAR})
+          </span>
         </p>
         <ul className="flex gap-2">
           {items.map((i) => (
             <li key={i.id} className="group relative">
-              <div className="grid size-12 place-items-center overflow-hidden rounded-lg border border-piedra-200 bg-piedra-50" title={i.nombre}>
+              <div
+                className="grid size-12 place-items-center overflow-hidden rounded-lg border border-borde bg-piedra-50"
+                title={i.nombre}
+              >
                 {i.foto_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={i.foto_url} alt="" className="h-full w-full object-cover" />
                 ) : (
-                  <span className="px-1 text-center text-[0.625rem] leading-tight text-piedra-600 line-clamp-3">{i.nombre}</span>
+                  <span className="px-1 text-center text-[0.625rem] leading-tight text-piedra-600 line-clamp-3">
+                    {i.nombre}
+                  </span>
                 )}
               </div>
               <button
@@ -62,10 +70,15 @@ export function BandejaComparador() {
             </li>
           ))}
           {Array.from({ length: MAX_COMPARAR - items.length }, (_, k) => (
-            <li key={`v${k}`} aria-hidden className="size-12 rounded-lg border-2 border-dashed border-piedra-200" />
+            <li key={`v${k}`} aria-hidden className="size-12 rounded-lg border-2 border-dashed border-borde" />
           ))}
         </ul>
-        <button type="button" onClick={() => comparador.vaciar()} className={clasesBoton("fantasma", "sm")} aria-label="Vaciar comparador">
+        <button
+          type="button"
+          onClick={() => comparador.vaciar()}
+          className={clasesBoton("fantasma", "sm")}
+          aria-label="Vaciar comparador"
+        >
           <Trash2 />
         </button>
         {listo ? (

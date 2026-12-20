@@ -10,7 +10,11 @@ import { precioCorto, tiempoAPie, type Punto } from "@/lib/mapa";
 import { DISPONIBILIDAD } from "@/lib/taxonomia";
 import { enlaceMapa, formatearDistancia, formatearPrecio, plural } from "@/lib/utils";
 
-export type TiendaMapa = TiendaEnMapa & { lat: number; lng: number; distancia: number | null };
+export type TiendaMapa = TiendaEnMapa & {
+  lat: number;
+  lng: number;
+  distancia: number | null;
+};
 
 type Props = {
   tiendas: TiendaMapa[];
@@ -21,7 +25,8 @@ type Props = {
   alSeleccionar: (id: string | null, origen: "mapa") => void;
 };
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+const esc = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 const etiquetaMarcador = (t: TiendaMapa) =>
   `${t.nombre}, desde ${precioCorto(t.desde)}, ${plural(t.productos.length, "producto")}, ${DISPONIBILIDAD[t.mejorDisp].corta.toLowerCase()}`;
@@ -47,7 +52,10 @@ function popup(t: TiendaMapa) {
         `<li><a data-interno href="/producto/${p.id}">${esc(p.nombre)}</a><span class="popup-precio">${esc(formatearPrecio(p.precio))}</span><span class="popup-disp popup-disp--${p.disponibilidad}">${DISPONIBILIDAD[p.disponibilidad].corta}</span></li>`,
     )
     .join("");
-  const mas = t.productos.length > 3 ? `<a data-interno class="popup-mas" href="/comercios/${t.slug}#catalogo">y ${t.productos.length - 3} más en el comercio</a>` : "";
+  const mas =
+    t.productos.length > 3
+      ? `<a data-interno class="popup-mas" href="/comercios/${t.slug}#catalogo">y ${t.productos.length - 3} más en el comercio</a>`
+      : "";
   return `<div class="popup-tienda">
     <a data-interno class="popup-nombre" href="/comercios/${t.slug}">${esc(t.nombre)}</a>
     <p class="popup-meta"><span class="popup-ap popup-ap--${ap.tono}">${esc(ap.titulo)}</span>${t.zona ? ` · ${esc(t.zona)}` : ""}</p>
@@ -58,7 +66,14 @@ function popup(t: TiendaMapa) {
 }
 
 /** Mapa de resultados con Leaflet directo (mismo patrón que mapa-leaflet: el efecto crea y destruye). */
-export default function MapaResultadosLeaflet({ tiendas, usuario, radioKm, seleccionada, resaltada, alSeleccionar }: Props) {
+export default function MapaResultadosLeaflet({
+  tiendas,
+  usuario,
+  radioKm,
+  seleccionada,
+  resaltada,
+  alSeleccionar,
+}: Props) {
   const router = useRouter();
   const contenedor = useRef<HTMLDivElement>(null);
   const mapa = useRef<L.Map | null>(null);
@@ -75,7 +90,10 @@ export default function MapaResultadosLeaflet({ tiendas, usuario, radioKm, selec
   useEffect(() => {
     const el = contenedor.current;
     if (!el) return;
-    const m = L.map(el, { scrollWheelZoom: window.matchMedia("(min-width: 1024px)").matches, zoomControl: true });
+    const m = L.map(el, {
+      scrollWheelZoom: window.matchMedia("(min-width: 1024px)").matches,
+      zoomControl: true,
+    });
     mapa.current = m;
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -83,9 +101,19 @@ export default function MapaResultadosLeaflet({ tiendas, usuario, radioKm, selec
     }).addTo(m);
     const regs = marcadores.current;
     for (const t of tiendas) {
-      const mk = L.marker([t.lat, t.lng], { icon: icono(t), alt: etiquetaMarcador(t), title: etiquetaMarcador(t), keyboard: true, riseOnHover: true })
+      const mk = L.marker([t.lat, t.lng], {
+        icon: icono(t),
+        alt: etiquetaMarcador(t),
+        title: etiquetaMarcador(t),
+        keyboard: true,
+        riseOnHover: true,
+      })
         .addTo(m)
-        .bindPopup(popup(t), { maxWidth: 280, minWidth: 220, autoPanPadding: [24, 24] });
+        .bindPopup(popup(t), {
+          maxWidth: 280,
+          minWidth: 220,
+          autoPanPadding: [24, 24],
+        });
       mk.on("click", () => alSel.current(t.id, "mapa"));
       // Solo deselecciona si se cerró el popup del comercio seleccionado (no al cambiar a otra)
       mk.on("popupclose", () => {
@@ -122,9 +150,19 @@ export default function MapaResultadosLeaflet({ tiendas, usuario, radioKm, selec
     capa.clearLayers();
     const puntos: L.LatLngExpression[] = tiendas.map((t) => [t.lat, t.lng]);
     if (usuario) {
-      if (radioKm) L.circle([usuario.lat, usuario.lng], { radius: radioKm * 1000, className: "radio-busqueda", interactive: false }).addTo(capa);
+      if (radioKm)
+        L.circle([usuario.lat, usuario.lng], {
+          radius: radioKm * 1000,
+          className: "radio-busqueda",
+          interactive: false,
+        }).addTo(capa);
       L.marker([usuario.lat, usuario.lng], {
-        icon: L.divIcon({ className: "punto-usuario-envoltura", html: '<span class="punto-usuario"></span>', iconSize: [22, 22], iconAnchor: [11, 11] }),
+        icon: L.divIcon({
+          className: "punto-usuario-envoltura",
+          html: '<span class="punto-usuario"></span>',
+          iconSize: [22, 22],
+          iconAnchor: [11, 11],
+        }),
         alt: "Tu ubicación",
         title: "Tú estás aquí",
         keyboard: false,

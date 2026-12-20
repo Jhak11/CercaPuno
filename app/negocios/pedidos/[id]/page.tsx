@@ -38,9 +38,10 @@ async function Detalle({ params }: Pick<PageProps<"/negocios/pedidos/[id]">, "pa
           <Link
             href={`/pedidos/${s.id}?vista=previa`}
             target="_blank"
-            className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-lago-700 hover:underline"
+            className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-lago-700 enlace"
           >
             Ver como lo ve el comprador <ExternalLink aria-hidden className="size-3.5" />
+            <span className="sr-only"> (se abre en otra pestaña)</span>
           </Link>
         }
       />

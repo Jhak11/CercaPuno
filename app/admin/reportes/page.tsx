@@ -1,3 +1,5 @@
+import { clasesBoton } from "@/components/ui/boton";
+import Form from "next/form";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -8,7 +10,13 @@ import { Tiempo } from "@/components/ui/tiempo";
 import { Esqueleto, EstadoVacio } from "@/components/ui/varios";
 import { listarReportes } from "@/lib/datos-admin";
 import { exigirAdmin } from "@/lib/sesion";
-import { ESTADOS_REPORTE, MOTIVOS_REPORTE, TIPOS_OBJETIVO, type EstadoReporte, type TipoObjetivo } from "@/lib/taxonomia";
+import {
+  ESTADOS_REPORTE,
+  MOTIVOS_REPORTE,
+  TIPOS_OBJETIVO,
+  type EstadoReporte,
+  type TipoObjetivo,
+} from "@/lib/taxonomia";
 
 export const metadata: Metadata = { title: "Reportes · CercaPuno Admin" };
 
@@ -36,21 +44,40 @@ async function Bandeja({ searchParams }: { searchParams: PageProps<"/admin/repor
         descripcion="Lo que los usuarios señalan. Agrupamos los reportes por contenido: primero lo más reportado y lo más antiguo."
       />
       <Pestanas
-        activa={hrefCon("/admin/reportes", { estado: estado === "pendiente" ? undefined : estado })}
+        activa={hrefCon("/admin/reportes", {
+          estado: estado === "pendiente" ? undefined : estado,
+        })}
         items={(Object.entries(ESTADOS_REPORTE) as [EstadoReporte, string][]).map(([v, e]) => ({
-          href: hrefCon("/admin/reportes", { estado: v === "pendiente" ? undefined : v }),
+          href: hrefCon("/admin/reportes", {
+            estado: v === "pendiente" ? undefined : v,
+          }),
           etiqueta: e,
         }))}
       />
-      <form action="/admin/reportes" className="mb-5 flex flex-wrap items-end gap-3">
+      <Form
+        action="/admin/reportes"
+        className="animar-entrada mb-5 flex flex-wrap items-end gap-3 rounded-tarjeta border border-borde bg-white p-3 shadow-tarjeta sm:p-4"
+      >
         {estado !== "pendiente" && <input type="hidden" name="estado" value={estado} />}
-        <SelectFiltro name="tipo" etiqueta="Tipo de contenido" valor={tipo} opciones={Object.entries(TIPOS_OBJETIVO).map(([v, t]) => [v, t.plural])} />
-        <button type="submit" className="h-11 rounded-xl border border-piedra-300 bg-white px-4 font-medium hover:bg-piedra-100">Aplicar</button>
-      </form>
+        <SelectFiltro
+          name="tipo"
+          etiqueta="Tipo de contenido"
+          valor={tipo}
+          opciones={Object.entries(TIPOS_OBJETIVO).map(([v, t]) => [v, t.plural])}
+        />
+        <button type="submit" className={clasesBoton("primario")}>
+          Aplicar
+        </button>
+      </Form>
 
       {r.filas.length === 0 ? (
-        <EstadoVacio icono={<CircleCheck />} titulo={estado === "pendiente" ? "No hay reportes pendientes" : "Sin reportes en este estado"}>
-          {estado === "pendiente" ? "Cuando alguien reporte un producto, comercio, pedido o respuesta aparecerá aquí." : undefined}
+        <EstadoVacio
+          icono={<CircleCheck />}
+          titulo={estado === "pendiente" ? "No hay reportes pendientes" : "Sin reportes en este estado"}
+        >
+          {estado === "pendiente"
+            ? "Cuando alguien reporte un producto, comercio, pedido o respuesta aparecerá aquí."
+            : undefined}
         </EstadoVacio>
       ) : (
         <ul className="grid gap-3">
@@ -58,14 +85,19 @@ async function Bandeja({ searchParams }: { searchParams: PageProps<"/admin/repor
             <li key={`${g.tipo}-${g.objetivo_id}`}>
               <Link
                 href={`/admin/reportes/${g.tipo}/${g.objetivo_id}`}
-                className="flex items-center gap-4 rounded-tarjeta border border-piedra-200 bg-white p-4 transition hover:border-piedra-300 hover:shadow-tarjeta"
+                className="flex items-center gap-4 rounded-tarjeta border border-borde bg-white p-4 group interactivo hover:border-borde-fuerte hover:shadow-elevada"
               >
-                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-aviso-50 text-lg font-bold text-aviso-700" aria-label={`${g.reportes} reportes`}>
+                <span
+                  className="grid size-11 shrink-0 place-items-center rounded-full bg-aviso-50 text-lg font-bold text-aviso-700"
+                  aria-label={`${g.reportes} reportes`}
+                >
                   {g.reportes}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-md bg-piedra-100 px-2 py-0.5 text-xs font-semibold text-piedra-700">{TIPOS_OBJETIVO[g.tipo].etiqueta}</span>
+                    <span className="rounded-md bg-piedra-100 px-2 py-0.5 text-xs font-semibold text-piedra-700">
+                      {TIPOS_OBJETIVO[g.tipo].etiqueta}
+                    </span>
                     <span className="truncate font-semibold">{g.nombre ?? "Contenido eliminado"}</span>
                     {g.oculto && (
                       <span className="inline-flex items-center gap-1 text-xs font-medium text-error-700">
@@ -86,7 +118,17 @@ async function Bandeja({ searchParams }: { searchParams: PageProps<"/admin/repor
           ))}
         </ul>
       )}
-      <Paginacion pagina={pagina} paginas={r.paginas} href={(p) => hrefCon("/admin/reportes", { estado: estado === "pendiente" ? undefined : estado, tipo, pagina: p })} />
+      <Paginacion
+        pagina={pagina}
+        paginas={r.paginas}
+        href={(p) =>
+          hrefCon("/admin/reportes", {
+            estado: estado === "pendiente" ? undefined : estado,
+            tipo,
+            pagina: p,
+          })
+        }
+      />
     </>
   );
 }

@@ -84,7 +84,7 @@ export function DialogoMotivo({
                       setClave((k) => k + 1);
                       setError(undefined);
                     }}
-                    className="min-h-9 rounded-full border border-piedra-300 bg-white px-3 text-sm text-piedra-800 hover:bg-piedra-100"
+                    className="min-h-9 rounded-full border border-borde-fuerte bg-white px-3 text-sm text-piedra-800 hover:bg-piedra-100"
                   >
                     {s}
                   </button>

@@ -32,14 +32,23 @@ async function Detalle({ params }: { params: PageProps<"/admin/usuarios/[id]">["
 
   return (
     <>
-      <MigasDePan className="mb-4" migas={[{ etiqueta: "Admin", href: "/admin" }, { etiqueta: "Usuarios", href: "/admin/usuarios" }, { etiqueta: u.nombre }]} />
+      <MigasDePan
+        className="mb-4"
+        migas={[
+          { etiqueta: "Admin", href: "/admin" },
+          { etiqueta: "Usuarios", href: "/admin/usuarios" },
+          { etiqueta: u.nombre },
+        ]}
+      />
 
-      <section className="rounded-tarjeta border border-piedra-200 bg-white p-5">
+      <section className="rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold">{u.nombre}</h1>
-              <span className="rounded-md bg-piedra-100 px-2 py-0.5 text-xs font-semibold text-piedra-700">{ROLES[u.rol]}</span>
+              <h1 className="text-titulo font-semibold">{u.nombre}</h1>
+              <span className="rounded-md bg-piedra-100 px-2 py-0.5 text-xs font-semibold text-piedra-700">
+                {ROLES[u.rol]}
+              </span>
               <InsigniaEstado estado={u.suspendido_en ? "suspendida" : "activa"} />
             </div>
             <ul className="mt-2 grid gap-1 text-sm text-piedra-700">
@@ -55,11 +64,18 @@ async function Detalle({ params }: { params: PageProps<"/admin/usuarios/[id]">["
             </ul>
           </div>
           {yo ? (
-            <p className="max-w-xs rounded-xl bg-piedra-100 p-3 text-sm text-piedra-700">Es tu cuenta: otro administrador debe cambiar su rol o suspenderla.</p>
+            <p className="max-w-xs rounded-xl bg-piedra-100 p-3 text-sm text-piedra-700">
+              Es tu cuenta: otro administrador debe cambiar su rol o suspenderla.
+            </p>
           ) : (
             <div className="flex flex-wrap gap-2">
               <SelectorRol id={u.id} nombre={u.nombre} rol={u.rol} tieneTienda={!!u.tienda_id} />
-              <BotonSuspenderUsuario id={u.id} nombre={u.nombre} suspendido={!!u.suspendido_en} tieneTienda={!!u.tienda_id} />
+              <BotonSuspenderUsuario
+                id={u.id}
+                nombre={u.nombre}
+                suspendido={!!u.suspendido_en}
+                tieneTienda={!!u.tienda_id}
+              />
             </div>
           )}
         </div>
@@ -79,7 +95,7 @@ async function Detalle({ params }: { params: PageProps<"/admin/usuarios/[id]">["
           ["Reportes hechos", u.reportes_hechos],
           ["Reportes recibidos", u.reportes_recibidos],
         ].map(([e, v]) => (
-          <div key={e} className="rounded-tarjeta border border-piedra-200 bg-white p-4">
+          <div key={e} className="rounded-tarjeta border border-borde bg-white p-4 shadow-tarjeta">
             <dt className="text-sm text-piedra-700">{e}</dt>
             <dd className="text-2xl font-bold">{v}</dd>
           </div>
@@ -87,7 +103,7 @@ async function Detalle({ params }: { params: PageProps<"/admin/usuarios/[id]">["
       </dl>
 
       {u.tienda_id && (
-        <section className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-tarjeta border border-piedra-200 bg-white p-5">
+        <section className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta">
           <div className="flex items-center gap-3">
             <Store aria-hidden className="size-5 text-adobe-600" />
             <div>
@@ -95,19 +111,26 @@ async function Detalle({ params }: { params: PageProps<"/admin/usuarios/[id]">["
               <InsigniaEstado estado={u.tienda_suspendida ? "suspendida" : "activa"} />
             </div>
           </div>
-          <Link href={`/admin/tiendas/${u.tienda_id}`} className="font-medium text-lago-700 hover:underline">Gestionar comercio</Link>
+          <Link href={`/admin/tiendas/${u.tienda_id}`} className="font-medium text-lago-700 enlace">
+            Gestionar comercio
+          </Link>
         </section>
       )}
 
       <section className="mt-6" aria-labelledby="t-sol">
-        <h2 id="t-sol" className="mb-3 text-xl font-semibold">Últimos pedidos</h2>
+        <h2 id="t-sol" className="mb-3 text-xl font-semibold">
+          Últimos pedidos
+        </h2>
         {solicitudes.length === 0 ? (
           <p className="text-piedra-700">No ha publicado pedidos.</p>
         ) : (
-          <ul className="divide-y divide-piedra-200 rounded-tarjeta border border-piedra-200 bg-white">
+          <ul className="divide-y divide-borde rounded-tarjeta border border-borde bg-white animar-entrada shadow-tarjeta overflow-hidden">
             {solicitudes.map((x) => (
-              <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 p-4">
-                <Link href={`/admin/reportes/solicitud/${x.id}`} className="inline-flex items-center gap-1 font-medium hover:underline">
+              <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 p-4 interactivo hover:bg-piedra-50/70">
+                <Link
+                  href={`/admin/reportes/solicitud/${x.id}`}
+                  className="inline-flex items-center gap-1 font-medium hover:underline"
+                >
                   {x.nombre}
                 </Link>
                 <span className="flex items-center gap-2 text-sm text-piedra-600">
@@ -119,7 +142,10 @@ async function Detalle({ params }: { params: PageProps<"/admin/usuarios/[id]">["
         )}
       </section>
 
-      <Link href={`/admin/bitacora?objetivo=${u.id}`} className="mt-6 inline-flex items-center gap-1 font-medium text-lago-700 hover:underline">
+      <Link
+        href={`/admin/bitacora?objetivo=${u.id}`}
+        className="mt-6 inline-flex items-center gap-1 font-medium text-lago-700 enlace"
+      >
         <ScrollText aria-hidden className="size-4" /> Ver acciones sobre esta cuenta en la bitácora
       </Link>
     </>

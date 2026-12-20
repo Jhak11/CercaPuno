@@ -29,23 +29,32 @@ async function Lista() {
         <EditorZona />
       </TituloAdmin>
       <PestanasTaxonomia activa="zonas" />
-      <ul className="divide-y divide-piedra-200 rounded-tarjeta border border-piedra-200 bg-white">
+      <ul className="divide-y divide-borde rounded-tarjeta border border-borde bg-white animar-entrada shadow-tarjeta overflow-hidden">
         {zonas.map((z) => (
-          <li key={z.id} className="flex items-center gap-3 p-3 pr-2">
+          <li key={z.id} className="flex items-center gap-3 p-3 pr-2 interactivo hover:bg-piedra-50/70">
             {z.lat !== null && z.lng !== null ? (
-              <a href={enlaceMapa(z.lat, z.lng)} target="_blank" rel="noreferrer" aria-label={`Ver ${z.nombre} en el mapa`}
-                 className="grid size-9 shrink-0 place-items-center rounded-lg bg-lago-50 text-lago-700 hover:bg-lago-100">
+              <a
+                href={enlaceMapa(z.lat, z.lng)}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Ver ${z.nombre} en el mapa`}
+                className="grid size-9 shrink-0 place-items-center rounded-lg bg-lago-50 text-lago-700 hover:bg-lago-100"
+              >
                 <MapPin aria-hidden className="size-4.5" />
               </a>
             ) : (
-              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-piedra-100 text-piedra-500" title="Sin coordenadas">
+              <span
+                className="grid size-9 shrink-0 place-items-center rounded-lg bg-piedra-100 text-piedra-500"
+                title="Sin coordenadas"
+              >
                 <MapPinOff aria-hidden className="size-4.5" />
               </span>
             )}
             <span className="min-w-0 flex-1">
               <span className="block truncate font-semibold">{z.nombre}</span>
               <span className="block truncate text-xs text-piedra-600">
-                {z.slug} · {z.tiendas} comercios · {z.solicitudes} solicitudes{z.lat === null ? " · sin coordenadas" : ""}
+                {z.slug} · {z.tiendas} comercios · {z.solicitudes} solicitudes
+                {z.lat === null ? " · sin coordenadas" : ""}
               </span>
             </span>
             <EditorZona zona={z} />

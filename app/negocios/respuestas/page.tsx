@@ -10,15 +10,27 @@ import { Esqueleto, EstadoVacio } from "@/components/ui/varios";
 import { misRespuestas } from "@/lib/datos-solicitudes";
 import { exigirComerciante } from "@/lib/sesion";
 import { formatearPrecio, plural } from "@/lib/utils";
+import { TituloPanel } from "@/components/panel/panel";
 
 export const metadata: Metadata = { title: "Mis respuestas" };
 
 export default function PaginaMisRespuestas() {
   return (
     <>
-      <h1 className="text-3xl font-semibold">Mis respuestas</h1>
-      <p className="mb-5 mt-1 text-piedra-700">Seguimiento de las cotizaciones que enviaste a compradores.</p>
-      <Suspense fallback={<div className="space-y-3">{[0, 1, 2].map((i) => <Esqueleto key={i} className="h-24" />)}</div>}>
+      <TituloPanel
+        antetitulo="CercaPuno Negocios · Compradores"
+        titulo="Mis respuestas"
+        descripcion="Seguimiento de las cotizaciones que enviaste a compradores."
+      />
+      <Suspense
+        fallback={
+          <div className="space-y-3">
+            {[0, 1, 2].map((i) => (
+              <Esqueleto key={i} className="h-24" />
+            ))}
+          </div>
+        }
+      >
         <Lista />
       </Suspense>
     </>
@@ -33,7 +45,11 @@ async function Lista() {
       <EstadoVacio
         icono={<MessageSquareReply />}
         titulo="Aún no respondiste pedidos"
-        acciones={<Link href="/negocios/pedidos" className={clasesBoton("primario")}>Ver pedidos</Link>}
+        acciones={
+          <Link href="/negocios/pedidos" className={clasesBoton("primario")}>
+            Ver pedidos
+          </Link>
+        }
       >
         Cuando respondas a un comprador, tu respuesta aparecerá aquí.
       </EstadoVacio>
@@ -41,21 +57,30 @@ async function Lista() {
   }
   return (
     <>
-      <p className="mb-2 text-sm text-piedra-600">{plural(respuestas.length, "respuesta enviada", "respuestas enviadas")}</p>
-      <ul className="divide-y divide-piedra-200 overflow-hidden rounded-tarjeta border border-piedra-200 bg-white">
+      <p className="mb-2 text-sm text-piedra-600">
+        {plural(respuestas.length, "respuesta enviada", "respuestas enviadas")}
+      </p>
+      <ul className="divide-y divide-borde overflow-hidden rounded-tarjeta border border-borde bg-white animar-entrada shadow-tarjeta">
         {respuestas.map((r) => (
-          <li key={r.id} className="grid gap-2 p-4 sm:grid-cols-[1fr_auto] sm:items-center">
+          <li
+            key={r.id}
+            className="grid gap-2 p-4 sm:grid-cols-[1fr_auto] sm:items-center interactivo hover:bg-piedra-50/70"
+          >
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <InsigniaEstadoSolicitud estado={r.solicitud_estado} />
-                <Link href={`/negocios/pedidos/${r.solicitud_id}`} className="font-semibold hover:text-lago-700 hover:underline">
+                <Link
+                  href={`/negocios/pedidos/${r.solicitud_id}`}
+                  className="font-semibold enlace interactivo hover:text-lago-700"
+                >
                   {r.solicitud}
                 </Link>
               </div>
               <p className="mt-1 line-clamp-2 text-sm text-piedra-700">“{r.mensaje}”</p>
               {r.oculto_en && (
                 <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-error-50 px-2 py-0.5 text-xs font-semibold text-error-700">
-                  <ShieldAlert aria-hidden className="size-3.5" /> Oculto por moderación{r.oculto_motivo ? `: ${r.oculto_motivo}` : ""}
+                  <ShieldAlert aria-hidden className="size-3.5" /> Oculto por moderación
+                  {r.oculto_motivo ? `: ${r.oculto_motivo}` : ""}
                 </p>
               )}
               <p className="mt-1 text-xs text-piedra-600">

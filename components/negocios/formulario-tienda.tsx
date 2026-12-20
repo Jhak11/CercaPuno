@@ -4,21 +4,10 @@ import { useActionState, useState } from "react";
 import { CircleCheck, LoaderCircle, LocateFixed, Save } from "lucide-react";
 import { toast } from "sonner";
 import { guardarTiendaAccion } from "@/app/acciones/negocios";
-import {
-  AreaTexto,
-  Alerta,
-  SelectCategoria,
-  SelectZona,
-  SubirImagen,
-} from "@/components/formularios/controles";
+import { AreaTexto, Alerta, SelectCategoria, SelectZona, SubirImagen } from "@/components/formularios/controles";
 import { Boton } from "@/components/ui/boton";
 import { Campo } from "@/components/ui/campo";
-import type {
-  CategoriaConHijas,
-  TiendaDetalle,
-  Turno,
-  Zona,
-} from "@/lib/datos";
+import type { CategoriaConHijas, TiendaDetalle, Turno, Zona } from "@/lib/datos";
 import { hoyEnPuno } from "@/lib/utils";
 import { EditorHorario } from "./editor-horario";
 import type { EstadoForm } from "@/lib/formularios";
@@ -34,19 +23,14 @@ export function FormularioTienda({
   zonas: Zona[];
   horarios: Turno[];
 }) {
-  const [estado, accion, pendiente] = useActionState<EstadoForm, FormData>(
-    async (prev, datos) => {
-      const r = await guardarTiendaAccion(prev, datos);
-      if (r.ok) toast.success("Datos del comercio guardados");
-      return r;
-    },
-    {},
-  );
+  const [estado, accion, pendiente] = useActionState<EstadoForm, FormData>(async (prev, datos) => {
+    const r = await guardarTiendaAccion(prev, datos);
+    if (r.ok) toast.success("Datos del comercio guardados");
+    return r;
+  }, {});
   const c = estado.campos;
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(
-    tienda?.lat != null && tienda?.lng != null
-      ? { lat: tienda.lat, lng: tienda.lng }
-      : null,
+    tienda?.lat != null && tienda?.lng != null ? { lat: tienda.lat, lng: tienda.lng } : null,
   );
   const [geo, setGeo] = useState<"" | "buscando" | "error">("");
 
@@ -79,16 +63,10 @@ export function FormularioTienda({
         error={estado.errores?.nombre}
       />
 
-      <fieldset
-        id="imagen"
-        className="scroll-mt-24 rounded-xl border border-piedra-200 p-4"
-      >
-        <legend className="px-1 text-sm font-semibold text-piedra-900">
-          Imagen del comercio
-        </legend>
+      <fieldset id="imagen" className="scroll-mt-24 rounded-xl border border-borde p-4">
+        <legend className="px-1 text-sm font-semibold text-piedra-900">Imagen del comercio</legend>
         <p className="mb-4 text-sm text-piedra-600">
-          Una foto de la fachada o del mostrador ayuda a que te reconozcan al
-          llegar.
+          Una foto de la fachada o del mostrador ayuda a que te reconozcan al llegar.
         </p>
         <div className="grid gap-5 md:grid-cols-[auto_1fr]">
           <SubirImagen
@@ -170,34 +148,21 @@ export function FormularioTienda({
         />
       </div>
 
-      <div className="rounded-xl border border-piedra-200 p-4">
-        <p className="text-sm font-medium text-piedra-800">
-          Ubicación en el mapa
-        </p>
+      <div className="rounded-xl border border-borde p-4">
+        <p className="text-sm font-medium text-piedra-800">Ubicación en el mapa</p>
         <input type="hidden" name="lat" value={coords?.lat ?? ""} />
         <input type="hidden" name="lng" value={coords?.lng ?? ""} />
         <p className="mt-1 text-sm text-piedra-600">
           {coords ? (
             <span className="inline-flex items-center gap-1 text-exito-700">
-              <CircleCheck className="size-4" /> Ubicación registrada (
-              {coords.lat}, {coords.lng})
+              <CircleCheck className="size-4" /> Ubicación registrada ({coords.lat}, {coords.lng})
             </span>
           ) : (
             "Si no la registras, usaremos el centro de la zona elegida."
           )}
         </p>
-        <Boton
-          variante="secundario"
-          tamano="sm"
-          className="mt-3"
-          onClick={ubicar}
-          disabled={geo === "buscando"}
-        >
-          {geo === "buscando" ? (
-            <LoaderCircle className="animate-spin" />
-          ) : (
-            <LocateFixed />
-          )}
+        <Boton variante="secundario" tamano="sm" className="mt-3" onClick={ubicar} disabled={geo === "buscando"}>
+          {geo === "buscando" ? <LoaderCircle className="animate-spin" /> : <LocateFixed />}
           Estoy en mi comercio: usar mi ubicación
         </Boton>
         {geo === "error" && (
@@ -207,13 +172,8 @@ export function FormularioTienda({
         )}
       </div>
 
-      <fieldset
-        id="aviso"
-        className="scroll-mt-24 rounded-xl border border-piedra-200 p-4"
-      >
-        <legend className="px-1 text-sm font-semibold text-piedra-900">
-          Aviso para tus clientes (opcional)
-        </legend>
+      <fieldset id="aviso" className="scroll-mt-24 rounded-xl border border-borde p-4">
+        <legend className="px-1 text-sm font-semibold text-piedra-900">Aviso para tus clientes (opcional)</legend>
         <div className="grid gap-5 sm:grid-cols-[1fr_200px]">
           <Campo
             etiqueta="Aviso corto"
@@ -248,8 +208,8 @@ export function FormularioTienda({
         />
       </div>
       <div>
-        <Boton type="submit" tamano="lg" disabled={pendiente}>
-          {pendiente ? <LoaderCircle className="animate-spin" /> : <Save />}
+        <Boton type="submit" tamano="lg" cargando={pendiente} textoCargando="Guardando…">
+          <Save />
           {tienda ? "Guardar cambios" : "Registrar comercio"}
         </Boton>
       </div>

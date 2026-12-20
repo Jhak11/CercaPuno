@@ -28,16 +28,19 @@ export async function ListaNotificaciones({ volverA, enPanel = false }: { volver
       </div>
       {notificaciones.length === 0 ? (
         <EstadoVacio icono={<Bell />} titulo="No tienes notificaciones">
-          {sesion.rol === "comerciante" ? "Aquí verás los pedidos nuevos de tu rubro." : "Publica un pedido y aquí verás cuando un comercio te responda."}
+          {sesion.rol === "comerciante"
+            ? "Aquí verás los pedidos nuevos de tu rubro."
+            : "Publica un pedido y aquí verás cuando un comercio te responda."}
         </EstadoVacio>
       ) : (
-        <ul className="divide-y divide-piedra-200 overflow-hidden rounded-tarjeta border border-piedra-200 bg-white">
+        <ul className="divide-y divide-borde overflow-hidden rounded-tarjeta border border-borde bg-white">
           {notificaciones.map((n) => (
             <li key={n.id}>
               <Link
                 href={enPanel ? enlaceEnPanel(n.enlace, sesion.rol) : n.enlace}
                 target={enPanel && enlaceEnPanel(n.enlace, sesion.rol).includes("vista=previa") ? "_blank" : undefined}
-                className={cn("flex gap-3 p-4 hover:bg-piedra-50", !n.leida && "bg-lago-50/50")}>
+                className={cn("flex gap-3 p-4 hover:bg-piedra-50", !n.leida && "bg-lago-50/50")}
+              >
                 <IconoNotificacion tipo={n.tipo} />
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-medium uppercase tracking-wide text-piedra-600">{etiquetaTipo(n.tipo)}</p>

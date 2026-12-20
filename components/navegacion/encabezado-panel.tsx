@@ -13,23 +13,50 @@ import { MenuPanel } from "./menu-panel";
 type Entorno = "negocios" | "admin";
 
 const ENTORNOS = {
-  negocios: { base: "/negocios", nombre: "Negocios", Icono: Store, tono: "bg-adobe-50 text-adobe-800 ring-adobe-100", barra: "bg-adobe-600" },
-  admin: { base: "/admin", nombre: "Admin", Icono: ShieldCheck, tono: "bg-lago-50 text-lago-800 ring-lago-100", barra: "bg-lago-700" },
+  negocios: {
+    base: "/negocios",
+    nombre: "Negocios",
+    Icono: Store,
+    tono: "bg-adobe-50 text-adobe-800 ring-adobe-100",
+    barra: "bg-adobe-600",
+  },
+  admin: {
+    base: "/admin",
+    nombre: "Admin",
+    Icono: ShieldCheck,
+    tono: "bg-lago-50 text-lago-800 ring-lago-100",
+    barra: "bg-lago-700",
+  },
 } as const;
 
 function Marca({ entorno }: { entorno: Entorno }) {
   const e = ENTORNOS[entorno];
   return (
-    <Link href={e.base} className="flex shrink-0 items-center gap-2.5 rounded-lg" aria-label={`CercaPuno ${e.nombre}, ir al inicio del panel`}>
+    <Link
+      href={e.base}
+      className="flex shrink-0 items-center gap-2 rounded-lg sm:gap-2.5"
+      aria-label={`CercaPuno ${e.nombre}, ir al inicio del panel`}
+    >
       <svg viewBox="0 0 32 32" className="size-8" aria-hidden>
         <rect width="32" height="32" rx="9" fill="#1a5267" />
         <path d="M16 6.5c-4.4 0-8 3.4-8 7.7 0 5.6 8 11.3 8 11.3s8-5.7 8-11.3c0-4.3-3.6-7.7-8-7.7Z" fill="#faf7f2" />
-        <path d="M10.5 15.5c1.6-1.2 3.2-1.2 4.8 0s3.2 1.2 4.8 0" stroke="#b5461f" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+        <path
+          d="M10.5 15.5c1.6-1.2 3.2-1.2 4.8 0s3.2 1.2 4.8 0"
+          stroke="#b5461f"
+          strokeWidth="1.8"
+          fill="none"
+          strokeLinecap="round"
+        />
       </svg>
       <span className="font-display text-xl font-semibold tracking-tight text-piedra-900">
         Cerca<span className="text-adobe-600">Puno</span>
       </span>
-      <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset", e.tono)}>
+      <span
+        className={cn(
+          "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset",
+          e.tono,
+        )}
+      >
         <e.Icono aria-hidden className="size-3.5" /> {e.nombre}
       </span>
     </Link>
@@ -46,10 +73,17 @@ async function Cuenta({ entorno }: { entorno: Entorno }) {
   ]);
   return (
     <div className="flex items-center gap-1">
-      {tienda && <span className="mr-2 hidden max-w-56 truncate text-sm font-medium text-piedra-700 md:block">{tienda.nombre}</span>}
+      {tienda && (
+        <span className="mr-2 hidden max-w-56 truncate text-sm font-medium text-piedra-700 md:block">
+          {tienda.nombre}
+        </span>
+      )}
       <Campana
         noLeidas={conteo.total}
-        recientes={recientes.map((n) => ({ ...n, enlace: enlaceEnPanel(n.enlace, sesion.rol) }))}
+        recientes={recientes.map((n) => ({
+          ...n,
+          enlace: enlaceEnPanel(n.enlace, sesion.rol),
+        }))}
         verTodas={`${ENTORNOS[entorno].base}/avisos`}
       />
       <MenuPanel nombre={sesion.nombre} base={ENTORNOS[entorno].base} />
@@ -63,7 +97,7 @@ async function Cuenta({ entorno }: { entorno: Entorno }) {
  */
 export function EncabezadoPanel({ entorno }: { entorno: Entorno }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-piedra-200 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-borde bg-white/95 backdrop-blur">
       <div aria-hidden className={cn("h-1", ENTORNOS[entorno].barra)} />
       <a
         href="#contenido"
@@ -71,7 +105,7 @@ export function EncabezadoPanel({ entorno }: { entorno: Entorno }) {
       >
         Saltar al contenido
       </a>
-      <div className="contenedor flex h-15 items-center justify-between gap-3">
+      <div className="contenedor-ancho flex h-15 items-center justify-between gap-3">
         <Marca entorno={entorno} />
         <Suspense fallback={<Esqueleto className="h-9 w-28" />}>
           <Cuenta entorno={entorno} />

@@ -12,13 +12,22 @@ import { cn } from "@/lib/utils";
 type Opcion = { id: number; nombre: string; icono?: string | null };
 
 /** Filtros instantáneos de /pedidos: el mismo patrón que el directorio de comercios. */
-export function FiltrosPedidos({ filtros: f, rubros, zonas }: { filtros: FiltrosPedidos; rubros: Opcion[]; zonas: Opcion[] }) {
+export function FiltrosPedidos({
+  filtros: f,
+  rubros,
+  zonas,
+}: {
+  filtros: FiltrosPedidos;
+  rubros: Opcion[];
+  zonas: Opcion[];
+}) {
   const router = useRouter();
   const [pendiente, iniciar] = useTransition();
   const [texto, setTexto] = useState(f.q);
   const temporizador = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  const ir = (cambios: Partial<FiltrosPedidos>) => iniciar(() => router.replace(urlPedidos(f, cambios), { scroll: false }));
+  const ir = (cambios: Partial<FiltrosPedidos>) =>
+    iniciar(() => router.replace(urlPedidos(f, cambios), { scroll: false }));
 
   function escribir(v: string) {
     setTexto(v);
@@ -27,7 +36,7 @@ export function FiltrosPedidos({ filtros: f, rubros, zonas }: { filtros: Filtros
   }
 
   const chip =
-    "inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-medium transition motion-reduce:transition-none";
+    "inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-medium interactivo motion-reduce:transition-none";
   const ESTADOS: { valor: ConRespuestas; etiqueta: string }[] = [
     { valor: null, etiqueta: "Todos" },
     { valor: "con", etiqueta: "Con respuestas" },
@@ -47,7 +56,12 @@ export function FiltrosPedidos({ filtros: f, rubros, zonas }: { filtros: Filtros
                   scroll={false}
                   replace
                   aria-current={activo ? "true" : undefined}
-                  className={cn(chip, activo ? "border-adobe-700 bg-adobe-700 text-white" : "border-piedra-300 bg-white text-piedra-800 hover:border-adobe-400")}
+                  className={cn(
+                    chip,
+                    activo
+                      ? "border-adobe-700 bg-adobe-700 text-white"
+                      : "border-borde-fuerte bg-white text-piedra-800 hover:border-adobe-400",
+                  )}
                 >
                   <IconoCategoria nombre={r.icono ?? null} className="size-4" />
                   {r.nombre}
@@ -60,7 +74,9 @@ export function FiltrosPedidos({ filtros: f, rubros, zonas }: { filtros: Filtros
 
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-56 flex-1">
-          <label htmlFor="p-q" className="mb-1 block text-sm font-medium text-piedra-800">Buscar en pedidos</label>
+          <label htmlFor="p-q" className="mb-1 block text-sm font-medium text-piedra-800">
+            Buscar en pedidos
+          </label>
           <div className="relative">
             <Search aria-hidden className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-piedra-500" />
             <input
@@ -74,15 +90,28 @@ export function FiltrosPedidos({ filtros: f, rubros, zonas }: { filtros: Filtros
           </div>
         </div>
         <div className="w-full sm:w-48">
-          <label htmlFor="p-zona" className="mb-1 block text-sm font-medium text-piedra-800">Zona</label>
-          <select id="p-zona" value={f.zona ?? ""} onChange={(e) => ir({ zona: e.target.value ? Number(e.target.value) : null })} className={clasesInput(false)}>
+          <label htmlFor="p-zona" className="mb-1 block text-sm font-medium text-piedra-800">
+            Zona
+          </label>
+          <select
+            id="p-zona"
+            value={f.zona ?? ""}
+            onChange={(e) => ir({ zona: e.target.value ? Number(e.target.value) : null })}
+            className={clasesInput(false)}
+          >
             <option value="">Todas las zonas</option>
             {zonas.map((z) => (
-              <option key={z.id} value={z.id}>{z.nombre}</option>
+              <option key={z.id} value={z.id}>
+                {z.nombre}
+              </option>
             ))}
           </select>
         </div>
-        <div role="group" aria-label="Respuestas" className="inline-flex rounded-xl border border-piedra-300 bg-white p-1">
+        <div
+          role="group"
+          aria-label="Respuestas"
+          className="inline-flex rounded-xl border border-borde-fuerte bg-white p-1"
+        >
           {ESTADOS.map((e) => (
             <button
               key={e.etiqueta}
@@ -90,7 +119,7 @@ export function FiltrosPedidos({ filtros: f, rubros, zonas }: { filtros: Filtros
               aria-pressed={f.respuestas === e.valor}
               onClick={() => ir({ respuestas: e.valor })}
               className={cn(
-                "inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium transition",
+                "inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium interactivo",
                 f.respuestas === e.valor ? "bg-adobe-700 text-white" : "text-piedra-700 hover:bg-piedra-100",
               )}
             >
@@ -103,12 +132,22 @@ export function FiltrosPedidos({ filtros: f, rubros, zonas }: { filtros: Filtros
       {(hayFiltrosPedidos(f) || pendiente) && (
         <div className="flex items-center gap-3 text-sm">
           {hayFiltrosPedidos(f) && (
-            <Link href="/pedidos" onClick={() => setTexto("")} scroll={false} replace className="font-medium text-lago-700 hover:underline">
+            <Link
+              href="/pedidos"
+              onClick={() => setTexto("")}
+              scroll={false}
+              replace
+              className="font-medium text-lago-700 hover:underline"
+            >
               Limpiar filtros
             </Link>
           )}
           {pendiente && (
-            <span role="status" className="inline-flex items-center gap-1.5 text-piedra-600">
+            <span
+              role="status"
+              data-actualizando
+              className="animar-pop inline-flex items-center gap-1.5 text-piedra-600"
+            >
               <LoaderCircle aria-hidden className="size-4 animate-spin" /> Actualizando…
             </span>
           )}

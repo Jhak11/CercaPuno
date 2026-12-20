@@ -12,7 +12,14 @@ import { clasesBoton } from "@/components/ui/boton";
 import { RejillaEsqueleto } from "@/components/ui/esqueletos";
 import { Esqueleto, EstadoVacio, MigasDePan } from "@/components/ui/varios";
 import { POR_PAGINA, leerFiltros, urlBusqueda, type FiltrosBusqueda } from "@/lib/busqueda";
-import { buscarProductos, obtenerCategorias, resultadosEnMapa, obtenerZonas, type CategoriaConHijas, type Zona } from "@/lib/datos";
+import {
+  buscarProductos,
+  obtenerCategorias,
+  resultadosEnMapa,
+  obtenerZonas,
+  type CategoriaConHijas,
+  type Zona,
+} from "@/lib/datos";
 import { pedidosParecidos } from "@/lib/datos-solicitudes";
 import { DISPONIBILIDAD } from "@/lib/taxonomia";
 import { cn, plural } from "@/lib/utils";
@@ -21,8 +28,8 @@ export const metadata: Metadata = { title: "Buscar productos" };
 
 export default function PaginaBuscar({ searchParams }: PageProps<"/buscar">) {
   return (
-    <div className="contenedor py-6">
-      <MigasDePan migas={[{ etiqueta: "Inicio", href: "/" }, { etiqueta: "Buscar" }]} className="mb-4" />
+    <div className="contenedor-ancho py-8">
+      <MigasDePan migas={[{ etiqueta: "Inicio", href: "/" }, { etiqueta: "Buscar" }]} className="mb-4" volver={false} />
       <Suspense fallback={<CargandoResultados />}>
         <Resultados searchParams={searchParams} />
       </Suspense>
@@ -48,13 +55,13 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/buscar">
   const urlSolicitud = `/pedidos/nuevo${f.q ? `?nombre=${encodeURIComponent(f.q)}` : ""}`;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
+    <div className="grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)] xl:gap-10">
       <PanelFiltros {...propsFiltros} />
 
       <section aria-labelledby="titulo-resultados" className="min-w-0">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 id="titulo-resultados" className="text-2xl font-semibold sm:text-3xl">
+            <h1 id="titulo-resultados" className="text-titulo font-semibold">
               {titulo}
             </h1>
             {/* Visibilidad del estado del sistema: cuántos resultados hay */}
@@ -84,7 +91,10 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/buscar">
               </li>
             ))}
             <li>
-              <Link href={urlBusqueda({ q: f.q, vista: f.vista })} className="px-2 text-sm font-medium text-lago-700 hover:underline">
+              <Link
+                href={urlBusqueda({ q: f.q, vista: f.vista })}
+                className="px-2 text-sm font-medium text-lago-700 hover:underline"
+              >
                 Limpiar filtros
               </Link>
             </li>
@@ -99,7 +109,10 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/buscar">
               titulo={f.q ? `No encontramos “${f.q}” en los comercios` : "No hay productos con estos filtros"}
               acciones={
                 <>
-                  <Link href={urlSolicitud} className={clasesBoton("acento", "lg", "h-auto min-h-12 whitespace-normal py-2 text-center")}>
+                  <Link
+                    href={urlSolicitud}
+                    className={clasesBoton("acento", "lg", "h-auto min-h-12 whitespace-normal py-2 text-center")}
+                  >
                     <Megaphone /> Pedir este producto a los comercios
                   </Link>
                   {chips.length > 0 && (
@@ -114,7 +127,11 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/buscar">
                 Publica un pedido y los comercios de Puno que lo tengan te responderán con su precio.
                 {chips.length > 0 && " También puedes probar quitando algunos filtros."}
               </p>
-              {f.q && <p className="mt-2 text-sm text-piedra-600">Consejo: prueba con una palabra más general, por ejemplo “cargador” en vez de “cargador Lenovo 65W”.</p>}
+              {f.q && (
+                <p className="mt-2 text-sm text-piedra-600">
+                  Consejo: prueba con una palabra más general, por ejemplo “cargador” en vez de “cargador Lenovo 65W”.
+                </p>
+              )}
             </EstadoVacio>
           ) : null}
           {total === 0 && f.q ? (
@@ -146,7 +163,8 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/buscar">
 
               <aside className="mt-10 flex flex-col items-start gap-4 rounded-tarjeta border border-adobe-100 bg-adobe-50 p-5 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-piedra-800">
-                  <strong className="font-semibold">¿No es lo que buscas?</strong> Pídelo y deja que los comercios te encuentren.
+                  <strong className="font-semibold">¿No es lo que buscas?</strong> Pídelo y deja que los comercios te
+                  encuentren.
                 </p>
                 <Link href={urlSolicitud} className={clasesBoton("acento", "md")}>
                   <Megaphone /> Hacer un pedido
@@ -174,20 +192,54 @@ function chipsActivos(f: FiltrosBusqueda, categorias: CategoriaConHijas[], zonas
   const chips: { clave: string; etiqueta: string; quitar: string }[] = [];
   const base = { ...f, pag: 1 };
   const cat = nombreCategoria(f.cat, categorias);
-  if (cat) chips.push({ clave: "cat", etiqueta: cat, quitar: urlBusqueda(base, { cat: null }) });
-  if (f.disp) chips.push({ clave: "disp", etiqueta: DISPONIBILIDAD[f.disp].corta, quitar: urlBusqueda(base, { disp: null }) });
+  if (cat)
+    chips.push({
+      clave: "cat",
+      etiqueta: cat,
+      quitar: urlBusqueda(base, { cat: null }),
+    });
+  if (f.disp)
+    chips.push({
+      clave: "disp",
+      etiqueta: DISPONIBILIDAD[f.disp].corta,
+      quitar: urlBusqueda(base, { disp: null }),
+    });
   const zona = zonas.find((z) => z.id === f.zona);
-  if (zona) chips.push({ clave: "zona", etiqueta: zona.nombre, quitar: urlBusqueda(base, { zona: null }) });
+  if (zona)
+    chips.push({
+      clave: "zona",
+      etiqueta: zona.nombre,
+      quitar: urlBusqueda(base, { zona: null }),
+    });
   if (f.min !== null || f.max !== null) {
-    const et = f.min !== null && f.max !== null ? `S/ ${f.min} – ${f.max}` : f.min !== null ? `Desde S/ ${f.min}` : `Hasta S/ ${f.max}`;
-    chips.push({ clave: "precio", etiqueta: et, quitar: urlBusqueda(base, { min: null, max: null }) });
+    const et =
+      f.min !== null && f.max !== null
+        ? `S/ ${f.min} – ${f.max}`
+        : f.min !== null
+          ? `Desde S/ ${f.min}`
+          : `Hasta S/ ${f.max}`;
+    chips.push({
+      clave: "precio",
+      etiqueta: et,
+      quitar: urlBusqueda(base, { min: null, max: null }),
+    });
   }
-  if (f.abierto) chips.push({ clave: "abierto", etiqueta: "Abierto ahora", quitar: urlBusqueda(base, { abierto: false }) });
+  if (f.abierto)
+    chips.push({
+      clave: "abierto",
+      etiqueta: "Abierto ahora",
+      quitar: urlBusqueda(base, { abierto: false }),
+    });
   if (f.lat !== null) {
     chips.push({
       clave: "ubicacion",
       etiqueta: f.radio ? `Hasta ${f.radio} km de mí` : "Cerca de mí",
-      quitar: urlBusqueda(base, { lat: null, lng: null, radio: null, orden: f.orden === "cercania" ? "relevancia" : f.orden }),
+      quitar: urlBusqueda(base, {
+        lat: null,
+        lng: null,
+        radio: null,
+        orden: f.orden === "cercania" ? "relevancia" : f.orden,
+      }),
     });
   }
   return chips;
@@ -195,7 +247,7 @@ function chipsActivos(f: FiltrosBusqueda, categorias: CategoriaConHijas[], zonas
 
 function CargandoResultados() {
   return (
-    <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
+    <div className="grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)] xl:gap-10">
       <div className={cn("hidden space-y-4 lg:block")}>
         {[0, 1, 2].map((i) => (
           <Esqueleto key={i} className="h-40" />

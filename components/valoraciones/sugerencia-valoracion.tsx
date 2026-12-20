@@ -58,21 +58,34 @@ export function SugerenciaValoracion() {
     <section
       aria-labelledby="sug-titulo"
       className={cn(
-        "fixed inset-x-3 bottom-20 z-40 mx-auto max-w-md rounded-2xl border border-piedra-200 bg-white p-4 shadow-elevada sm:bottom-24 sm:right-5 sm:left-auto",
+        "fixed inset-x-3 bottom-20 z-40 mx-auto max-w-md rounded-2xl border border-borde bg-white p-4 shadow-elevada sm:bottom-24 sm:right-5 sm:left-auto",
       )}
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 id="sug-titulo" className="font-sans text-base font-semibold">¿Cómo te fue con {contacto.nombre}?</h2>
+          <h2 id="sug-titulo" className="font-sans text-base font-semibold">
+            ¿Cómo te fue con {contacto.nombre}?
+          </h2>
           <p className="text-sm text-piedra-600">Tu calificación ayuda a otros compradores de Puno.</p>
         </div>
-        <button type="button" onClick={descartar} aria-label="Cerrar sugerencia" className="grid size-9 shrink-0 place-items-center rounded-lg text-piedra-600 hover:bg-piedra-100">
+        <button
+          type="button"
+          onClick={descartar}
+          aria-label="Cerrar sugerencia"
+          className="grid size-9 shrink-0 place-items-center rounded-lg text-piedra-600 hover:bg-piedra-100"
+        >
           <X className="size-4" />
         </button>
       </div>
       {contacto.conSesion ? (
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-          <SelectorEstrellas valor={null} alCambiar={calificar} etiqueta={`Calificar ${contacto.nombre}`} tamano="lg" deshabilitado={pendiente} />
+          <SelectorEstrellas
+            valor={null}
+            alCambiar={calificar}
+            etiqueta={`Calificar ${contacto.nombre}`}
+            tamano="lg"
+            deshabilitado={pendiente}
+          />
           <button type="button" onClick={descartar} className="text-sm font-medium text-piedra-600 hover:underline">
             Ahora no
           </button>

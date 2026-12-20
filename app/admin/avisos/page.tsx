@@ -8,8 +8,16 @@ export const metadata: Metadata = { title: "Avisos" };
 export default function PaginaAvisosPanel() {
   return (
     <>
-      <h1 className="mb-5 text-3xl font-semibold">Avisos</h1>
-      <Suspense fallback={<div className="space-y-2">{[0, 1, 2, 3].map((i) => <Esqueleto key={i} className="h-20" />)}</div>}>
+      <h1 className="mb-5 text-titulo font-semibold">Avisos</h1>
+      <Suspense
+        fallback={
+          <div className="space-y-2">
+            {[0, 1, 2, 3].map((i) => (
+              <Esqueleto key={i} className="h-20" />
+            ))}
+          </div>
+        }
+      >
         <ListaNotificaciones volverA="/admin/avisos" enPanel />
       </Suspense>
     </>

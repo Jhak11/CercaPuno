@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useTransition } from "react";
-import { LoaderCircle, Save, Trash2 } from "lucide-react";
+import { Save, Trash2 } from "lucide-react";
 import { eliminarProductoAccion, guardarProductoAccion } from "@/app/acciones/negocios";
 import { AreaTexto, Alerta, SelectCategoria, SubirImagen } from "@/components/formularios/controles";
 import { Boton } from "@/components/ui/boton";
@@ -12,7 +12,15 @@ import type { MiProducto } from "@/lib/datos-negocios";
 import type { EstadoForm } from "@/lib/formularios";
 import { DISPONIBILIDAD, type Disponibilidad } from "@/lib/taxonomia";
 
-export function FormularioProducto({ producto, categorias, rubroId }: { producto: MiProducto | null; categorias: CategoriaConHijas[]; rubroId: number | null }) {
+export function FormularioProducto({
+  producto,
+  categorias,
+  rubroId,
+}: {
+  producto: MiProducto | null;
+  categorias: CategoriaConHijas[];
+  rubroId: number | null;
+}) {
   const [estado, accion, pendiente] = useActionState<EstadoForm, FormData>(guardarProductoAccion, {});
   const [borrando, iniciar] = useTransition();
   const c = estado.campos;
@@ -34,7 +42,11 @@ export function FormularioProducto({ producto, categorias, rubroId }: { producto
         ayuda="Usa el nombre con el que lo buscaría un cliente, con marca y medida si aplica."
       />
       <div className="grid gap-5 sm:grid-cols-2">
-        <SelectCategoria categorias={categorias} defaultValue={c?.categoria_id ?? producto?.categoria_id ?? rubroId} error={estado.errores?.categoria_id} />
+        <SelectCategoria
+          categorias={categorias}
+          defaultValue={c?.categoria_id ?? producto?.categoria_id ?? rubroId}
+          error={estado.errores?.categoria_id}
+        />
         <Campo
           etiqueta="Precio (S/)"
           name="precio"
@@ -51,7 +63,7 @@ export function FormularioProducto({ producto, categorias, rubroId }: { producto
           {(Object.keys(DISPONIBILIDAD) as Disponibilidad[]).map((d) => (
             <label
               key={d}
-              className="cursor-pointer rounded-xl border-2 border-piedra-200 p-3 has-[:checked]:border-lago-700 has-[:checked]:bg-lago-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-lago-600"
+              className="cursor-pointer rounded-xl border-2 border-borde p-3 has-[:checked]:border-lago-700 has-[:checked]:bg-lago-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-lago-600"
             >
               <input type="radio" name="disponibilidad" value={d} defaultChecked={disp === d} className="sr-only" />
               <span className="block font-semibold">{DISPONIBILIDAD[d].corta}</span>
@@ -77,10 +89,17 @@ export function FormularioProducto({ producto, categorias, rubroId }: { producto
         ayuda="Separadas por comas. Otros nombres con los que la gente busca este producto."
         error={estado.errores?.etiquetas}
       />
-      <SubirImagen etiqueta="Foto del producto" ayuda="Recomendada: los productos con foto reciben más consultas." actual={producto?.foto_url} error={estado.errores?.foto} />
+      <SubirImagen
+        etiqueta="Foto del producto"
+        ayuda="Recomendada: los productos con foto reciben más consultas."
+        actual={producto?.foto_url}
+        error={estado.errores?.foto}
+      />
       <fieldset>
         <legend className="text-sm font-medium text-piedra-800">Más fotos (opcional)</legend>
-        <p className="mb-3 text-sm text-piedra-600">Hasta 3 vistas más: otro ángulo, la etiqueta o el empaque. Se muestran en la galería de la ficha.</p>
+        <p className="mb-3 text-sm text-piedra-600">
+          Hasta 3 vistas más: otro ángulo, la etiqueta o el empaque. Se muestran en la galería de la ficha.
+        </p>
         <div className="grid gap-4 sm:grid-cols-3">
           {[0, 1, 2].map((i) => (
             <SubirImagen
@@ -95,9 +114,9 @@ export function FormularioProducto({ producto, categorias, rubroId }: { producto
         </div>
       </fieldset>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-piedra-200 pt-5">
-        <Boton type="submit" tamano="lg" disabled={pendiente}>
-          {pendiente ? <LoaderCircle className="animate-spin" /> : <Save />}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-borde pt-5">
+        <Boton type="submit" tamano="lg" cargando={pendiente} textoCargando={producto ? "Guardando…" : "Publicando…"}>
+          <Save />
           {producto ? "Guardar cambios" : "Publicar producto"}
         </Boton>
         {producto && (

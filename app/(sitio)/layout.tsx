@@ -3,6 +3,8 @@ import { BandejaComparador } from "@/components/comparador/bandeja-comparador";
 import { BandaModo } from "@/components/navegacion/banda-modo";
 import { Encabezado } from "@/components/navegacion/encabezado";
 import { BarraInferior } from "@/components/navegacion/nav-global";
+import { ProgresoNavegacion } from "@/components/navegacion/progreso-navegacion";
+import { RastreadorHistorial } from "@/components/navegacion/boton-volver";
 import { PiePagina } from "@/components/navegacion/pie-pagina";
 import { SugerenciaValoracion } from "@/components/valoraciones/sugerencia-valoracion";
 
@@ -10,6 +12,10 @@ import { SugerenciaValoracion } from "@/components/valoraciones/sugerencia-valor
 export default function LayoutSitio({ children }: LayoutProps<"/">) {
   return (
     <>
+      <Suspense fallback={null}>
+        <RastreadorHistorial />
+        <ProgresoNavegacion />
+      </Suspense>
       <Suspense fallback={null}>
         <BandaModo />
       </Suspense>
