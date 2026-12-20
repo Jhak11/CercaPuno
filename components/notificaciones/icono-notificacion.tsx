@@ -1,4 +1,13 @@
-import { CircleCheck, Flag, Heart, Megaphone, MessageSquareReply, RefreshCw, ShieldAlert, Star } from "lucide-react";
+import {
+  CircleCheck,
+  Flag,
+  Megaphone,
+  MessageSquareReply,
+  RefreshCw,
+  ShieldAlert,
+  Star,
+  UserCheck,
+} from "lucide-react";
 import type { TipoNotificacion } from "@/lib/datos-notificaciones";
 import { cn } from "@/lib/utils";
 
@@ -15,7 +24,7 @@ const ICONOS: Record<TipoNotificacion, { Icono: typeof Megaphone; tono: string; 
   },
   solicitud_nueva: {
     Icono: Megaphone,
-    tono: "bg-adobe-50 text-adobe-700",
+    tono: "bg-cielo-50 text-cielo-700",
     etiqueta: "Pedido de tu rubro",
   },
   solicitud_cerrada: {
@@ -29,9 +38,9 @@ const ICONOS: Record<TipoNotificacion, { Icono: typeof Megaphone; tono: string; 
     etiqueta: "Nueva valoración",
   },
   tienda_novedad: {
-    Icono: Heart,
-    tono: "bg-adobe-50 text-adobe-700",
-    etiqueta: "Novedad de Mis comercios",
+    Icono: UserCheck,
+    tono: "bg-cielo-50 text-cielo-700",
+    etiqueta: "Novedad de un comercio que sigues",
   },
   moderacion: {
     Icono: ShieldAlert,
@@ -62,7 +71,7 @@ export function InsigniaConteo({ n, etiqueta, className }: { n: number; etiqueta
   return (
     <span
       className={cn(
-        "animar-pop inline-grid h-5 min-w-5 place-items-center rounded-full bg-adobe-600 px-1.5 text-xs font-bold text-white",
+        "animar-pop inline-grid h-5 min-w-5 place-items-center rounded-full bg-cielo-600 px-1.5 text-xs font-bold text-white",
         className,
       )}
     >

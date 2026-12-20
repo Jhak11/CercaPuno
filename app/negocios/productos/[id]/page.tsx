@@ -56,7 +56,7 @@ async function Contenido({ params }: { params: PageProps<"/negocios/productos/[i
           motivo={producto.oculto_motivo}
         />
       )}
-      <div className="max-w-3xl rounded-[1.25rem] border border-borde bg-white shadow-tarjeta p-5 sm:p-7">
+      <div className="border-y max-w-3xl border-borde py-5 sm:py-7">
         <FormularioProducto producto={producto} categorias={categorias} rubroId={tienda?.rubro_id ?? null} />
       </div>
     </>

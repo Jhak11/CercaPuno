@@ -34,7 +34,7 @@ export function Campana({
         {noLeidas > 0 && (
           <span
             aria-hidden
-            className="absolute right-1 top-1 grid h-5 min-w-5 place-items-center rounded-full bg-adobe-600 px-1 text-[0.6875rem] font-bold text-white ring-2 ring-piedra-50"
+            className="absolute right-1 top-1 grid h-5 min-w-5 place-items-center rounded-full bg-cielo-600 px-1 text-[0.6875rem] font-bold text-white ring-2 ring-piedra-50"
           >
             {noLeidas > 9 ? "9+" : noLeidas}
           </span>
@@ -88,7 +88,7 @@ export function Campana({
                       <Tiempo fecha={n.creado_en} className="mt-0.5 block text-xs text-piedra-500" />
                     </span>
                     {!n.leida && (
-                      <span className="mt-1.5 size-2 shrink-0 rounded-full bg-adobe-600">
+                      <span className="mt-1.5 size-2 shrink-0 rounded-full bg-cielo-600">
                         <span className="sr-only">Sin leer</span>
                       </span>
                     )}

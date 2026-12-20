@@ -41,7 +41,7 @@ async function Detalle({ params }: { params: PageProps<"/admin/usuarios/[id]">["
         ]}
       />
 
-      <section className="rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta">
+      <section className="border-y border-borde py-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -89,13 +89,13 @@ async function Detalle({ params }: { params: PageProps<"/admin/usuarios/[id]">["
         )}
       </section>
 
-      <dl className="mt-4 grid grid-cols-3 gap-3">
+      <dl className="mt-4 grid grid-cols-3 gap-px border-y border-borde bg-borde">
         {[
           ["Pedidos", u.solicitudes],
           ["Reportes hechos", u.reportes_hechos],
           ["Reportes recibidos", u.reportes_recibidos],
         ].map(([e, v]) => (
-          <div key={e} className="rounded-tarjeta border border-borde bg-white p-4 shadow-tarjeta">
+          <div key={e} className="bg-piedra-50 px-4 py-4">
             <dt className="text-sm text-piedra-700">{e}</dt>
             <dd className="text-2xl font-bold">{v}</dd>
           </div>
@@ -103,9 +103,9 @@ async function Detalle({ params }: { params: PageProps<"/admin/usuarios/[id]">["
       </dl>
 
       {u.tienda_id && (
-        <section className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta">
+        <section className="border-y mt-6 flex flex-wrap items-center justify-between gap-3 border-borde py-5">
           <div className="flex items-center gap-3">
-            <Store aria-hidden className="size-5 text-adobe-600" />
+            <Store aria-hidden className="size-5 text-cielo-600" />
             <div>
               <h2 className="font-semibold">{u.tienda_nombre}</h2>
               <InsigniaEstado estado={u.tienda_suspendida ? "suspendida" : "activa"} />
@@ -124,9 +124,12 @@ async function Detalle({ params }: { params: PageProps<"/admin/usuarios/[id]">["
         {solicitudes.length === 0 ? (
           <p className="text-piedra-700">No ha publicado pedidos.</p>
         ) : (
-          <ul className="divide-y divide-borde rounded-tarjeta border border-borde bg-white animar-entrada shadow-tarjeta overflow-hidden">
+          <ul className="divide-y divide-borde border-y border-borde animar-entrada">
             {solicitudes.map((x) => (
-              <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 p-4 interactivo hover:bg-piedra-50/70">
+              <li
+                key={x.id}
+                className="flex flex-wrap items-center justify-between gap-2 p-4 interactivo hover:bg-piedra-50/70"
+              >
                 <Link
                   href={`/admin/reportes/solicitud/${x.id}`}
                   className="inline-flex items-center gap-1 font-medium hover:underline"

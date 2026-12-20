@@ -34,7 +34,7 @@ async function Contenido() {
         }
       />
       {tienda && <PerfilCompleto tienda={tienda} className="mb-6 max-w-3xl" />}
-      <div className="animar-entrada max-w-3xl rounded-[1.25rem] border border-borde bg-white p-5 shadow-tarjeta sm:p-8">
+      <div className="border-y animar-entrada max-w-3xl border-borde py-5 sm:py-8">
         <FormularioTienda tienda={tienda} categorias={categorias} zonas={zonas} horarios={horarios} />
       </div>
     </>

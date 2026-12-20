@@ -1,5 +1,6 @@
 "use client";
 
+import { ErroresFormulario } from "@/components/formularios/errores-formulario";
 import { useActionState, useState } from "react";
 import { CircleCheck, LoaderCircle, LocateFixed, Save } from "lucide-react";
 import { toast } from "sonner";
@@ -207,6 +208,7 @@ export function FormularioTienda({
           error={estado.errores?.descripcion}
         />
       </div>
+      <ErroresFormulario estado={estado} />
       <div>
         <Boton type="submit" tamano="lg" cargando={pendiente} textoCargando="Guardando…">
           <Save />

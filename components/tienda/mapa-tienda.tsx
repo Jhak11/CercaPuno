@@ -31,13 +31,27 @@ export function MapaTienda({
   return (
     <div className={cn("overflow-hidden rounded-tarjeta border border-borde bg-white", className)}>
       {lat !== null && lng !== null && (
-        <div className="relative z-0 h-52" aria-label={`Mapa con la ubicación de ${nombre}`} role="region">
-          <MapaLeaflet lat={lat} lng={lng} nombre={nombre} />
+        <div className="relative isolate h-60" aria-label={`Mapa con la ubicación de ${nombre}`} role="region">
+          <div className="absolute inset-0 z-0">
+            <MapaLeaflet lat={lat} lng={lng} nombre={nombre} />
+          </div>
+          {/* Única acción «Cómo llegar» de la ficha (en escritorio): flota sobre el mapa, donde se busca */}
+          <a
+            href={enlaceMapa(lat, lng)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={clasesBoton("primario", "md", "absolute bottom-3 right-3 z-[500] shadow-flotante")}
+          >
+            <Navigation />
+            Cómo llegar
+            <ArrowUpRight aria-hidden className="-ml-0.5 opacity-80" />
+            <span className="sr-only"> (se abre en otra pestaña)</span>
+          </a>
         </div>
       )}
-      <div className="flex flex-wrap items-start justify-between gap-3 p-4">
+      <div className="flex gap-3 p-4">
         <div className="flex gap-2.5">
-          <MapPin aria-hidden className="mt-0.5 size-5 shrink-0 text-adobe-600" />
+          <MapPin aria-hidden className="mt-0.5 size-5 shrink-0 text-cielo-600" />
           <div>
             <p className="font-medium">{direccion ?? "Dirección no registrada"}</p>
             {(referencia || zona) && (
@@ -45,19 +59,6 @@ export function MapaTienda({
             )}
           </div>
         </div>
-        {lat !== null && lng !== null && (
-          <a
-            href={enlaceMapa(lat, lng)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={clasesBoton("secundario", "sm")}
-          >
-            <Navigation />
-            Cómo llegar
-            <ArrowUpRight aria-hidden className="-ml-0.5 opacity-70" />
-            <span className="sr-only"> (se abre en otra pestaña)</span>
-          </a>
-        )}
       </div>
     </div>
   );

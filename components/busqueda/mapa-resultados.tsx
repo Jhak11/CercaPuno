@@ -170,9 +170,9 @@ export function MapaResultados({ filtros: f, conUbicacion, sinUbicacion, total, 
             <MapPinOff aria-hidden className="size-4 text-piedra-500" />
             {plural(sinUbicacion.length, "comercio sin ubicación", "comercios sin ubicación")} en el mapa
           </h2>
-          <ul className="mt-2 grid gap-3 sm:grid-cols-2">
+          <ul className="mt-2 grid border-t border-borde sm:grid-cols-2 sm:gap-x-6">
             {sinUbicacion.map((t) => (
-              <li key={t.id} className="rounded-tarjeta border border-borde bg-white p-3">
+              <li key={t.id} className="border-b border-borde py-3">
                 <Link href={`/comercios/${t.slug}`} className="font-semibold text-lago-700 hover:underline">
                   {t.nombre}
                 </Link>
@@ -231,7 +231,7 @@ function ListaTiendas({
       </h2>
       <ol
         ref={refLista}
-        className="flex flex-col gap-3 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-1"
+        className="flex flex-col border-t border-borde lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-1"
         onMouseLeave={() => alResaltar(null)}
       >
         {tiendas.map((t) => {
@@ -242,8 +242,8 @@ function ListaTiendas({
               data-tienda={t.id}
               onMouseEnter={() => alResaltar(t.id)}
               className={cn(
-                "rounded-tarjeta border bg-white p-3 interactivo",
-                activa ? "border-lago-500 ring-2 ring-lago-200" : "border-borde hover:border-borde-fuerte",
+                "border-b border-borde px-2 py-3 interactivo",
+                activa ? "bg-lago-50 shadow-[inset_3px_0_0_var(--color-lago-600)]" : "hover:bg-piedra-100/60",
               )}
             >
               <button

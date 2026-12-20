@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useTransition } from "react";
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { Bookmark, ChevronDown, Heart, LogOut, Megaphone, ShieldCheck, Store, UserRound } from "lucide-react";
+import { Bookmark, ChevronDown, LogOut, Megaphone, ShieldCheck, Store, UserCheck, UserRound } from "lucide-react";
 import { cambiarModoAccion, salir } from "@/app/acciones/auth";
 import { clasesBoton } from "@/components/ui/boton";
 import type { Sesion } from "@/lib/jwt";
@@ -36,7 +36,7 @@ export function MenuUsuario({ sesion }: { sesion: Sesion | null }) {
         className="flex h-11 items-center gap-2 rounded-xl pl-1.5 pr-2.5 text-piedra-800 hover:bg-piedra-100 data-[state=open]:bg-piedra-100"
         aria-label={`Menú de ${sesion.nombre}`}
       >
-        <span className="grid size-8 place-items-center rounded-full bg-adobe-100 font-semibold text-adobe-800">
+        <span className="grid size-8 place-items-center rounded-full bg-cielo-100 font-semibold text-cielo-800">
           {inicial}
         </span>
         <span className="hidden max-w-32 truncate text-sm font-medium lg:block">{sesion.nombre.split(" ")[0]}</span>
@@ -69,12 +69,12 @@ export function MenuUsuario({ sesion }: { sesion: Sesion | null }) {
           )}
           <Menu.Item asChild>
             <Link href="/cuenta/guardados" className={item}>
-              <Bookmark /> Guardados
+              <Bookmark /> Productos guardados
             </Link>
           </Menu.Item>
           <Menu.Item asChild>
             <Link href="/cuenta/comercios" className={item}>
-              <Heart /> Mis comercios
+              <UserCheck /> Comercios que sigo
             </Link>
           </Menu.Item>
           <Menu.Item asChild>

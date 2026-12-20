@@ -40,7 +40,7 @@ async function Detalle({ params }: { params: PageProps<"/admin/tiendas/[id]">["p
         ]}
       />
 
-      <section className="rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta">
+      <section className="border-y border-borde py-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -91,13 +91,13 @@ async function Detalle({ params }: { params: PageProps<"/admin/tiendas/[id]">["p
         )}
       </section>
 
-      <dl className="mt-4 grid grid-cols-3 gap-3">
+      <dl className="mt-4 grid grid-cols-3 gap-px border-y border-borde bg-borde">
         {[
           ["Publicados", t.productos],
           ["Sin actualizar +15 días", t.desactualizados],
           ["Valoración", t.valoracion_promedio !== null ? `${t.valoracion_promedio} ★` : "—"],
         ].map(([e, v]) => (
-          <div key={e} className="rounded-tarjeta border border-borde bg-white p-4 shadow-tarjeta">
+          <div key={e} className="bg-piedra-50 px-4 py-4">
             <dt className="text-sm text-piedra-700">{e}</dt>
             <dd className="text-2xl font-bold">{v}</dd>
           </div>
@@ -108,9 +108,12 @@ async function Detalle({ params }: { params: PageProps<"/admin/tiendas/[id]">["p
         <h2 id="t-prod" className="mb-3 text-xl font-semibold">
           Catálogo
         </h2>
-        <ul className="divide-y divide-borde rounded-tarjeta border border-borde bg-white animar-entrada shadow-tarjeta overflow-hidden">
+        <ul className="divide-y divide-borde border-y border-borde animar-entrada">
           {productos.map((p) => (
-            <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 p-4 interactivo hover:bg-piedra-50/70">
+            <li
+              key={p.id}
+              className="flex flex-wrap items-center justify-between gap-3 p-4 interactivo hover:bg-piedra-50/70"
+            >
               <div className="min-w-0">
                 <Link href={urlPrevia(`/producto/${p.id}`)} target="_blank" className="font-medium hover:underline">
                   {p.nombre}

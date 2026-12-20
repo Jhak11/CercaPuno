@@ -10,11 +10,11 @@ import { Contador } from "./contador";
  * Los paneles son entornos de trabajo: el movimiento es breve y siempre responde a algo.
  */
 
-export type Tono = "lago" | "adobe" | "exito" | "aviso" | "error" | "neutro";
+export type Tono = "lago" | "cielo" | "exito" | "aviso" | "error" | "neutro";
 
 export const TONOS: Record<Tono, { icono: string; barra: string; texto: string }> = {
   lago: { icono: "bg-lago-50 text-lago-700 ring-lago-100", barra: "bg-lago-600", texto: "text-lago-700" },
-  adobe: { icono: "bg-adobe-50 text-adobe-700 ring-adobe-100", barra: "bg-adobe-500", texto: "text-adobe-700" },
+  cielo: { icono: "bg-cielo-50 text-cielo-700 ring-cielo-100", barra: "bg-cielo-500", texto: "text-cielo-700" },
   exito: { icono: "bg-exito-50 text-exito-700 ring-exito-100", barra: "bg-exito-600", texto: "text-exito-700" },
   aviso: { icono: "bg-aviso-50 text-aviso-700 ring-aviso-100", barra: "bg-aviso-600", texto: "text-aviso-700" },
   error: { icono: "bg-error-50 text-error-700 ring-error-100", barra: "bg-error-600", texto: "text-error-700" },
@@ -81,8 +81,8 @@ export function Metrica({
       href={href}
       style={{ "--retraso": `${indice * 50}ms` } as React.CSSProperties}
       className={cn(
-        "animar-entrada group relative flex h-full flex-col overflow-hidden rounded-tarjeta border bg-white p-4 interactivo levantar sm:p-5",
-        destacada ? "border-aviso-600/30 bg-aviso-50/40" : "border-borde hover:border-borde-fuerte",
+        "animar-entrada group relative flex h-full flex-col border-b border-r border-borde p-4 interactivo sm:p-5",
+        destacada ? "bg-aviso-50 hover:bg-aviso-100/70" : "bg-piedra-50 hover:bg-white",
       )}
     >
       <span
@@ -93,7 +93,7 @@ export function Metrica({
         )}
       />
       <span className="flex items-start justify-between gap-2">
-        <span className={cn("grid size-10 place-items-center rounded-xl ring-1 ring-inset", t.icono)}>
+        <span className={cn("grid size-9 place-items-center rounded-lg ring-1 ring-inset", t.icono)}>
           <Icono aria-hidden className="size-5" />
         </span>
         <ArrowRight
@@ -111,7 +111,13 @@ export function Metrica({
 }
 
 export function RejillaMetricas({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3", className)}>{children}</div>;
+  // Filetes: cada celda dibuja su borde derecho e inferior; el contenedor recorta los del
+  // extremo. Si la última fila queda incompleta, el hueco es fondo de página (sin celdas grises).
+  return (
+    <div className="overflow-hidden border-y border-borde">
+      <div className={cn("-mb-px -mr-px grid grid-cols-2 md:grid-cols-3", className)}>{children}</div>
+    </div>
+  );
 }
 
 /** Bloque del panel con encabezado propio (título, descripción, enlace "Ver todo"). */
@@ -137,7 +143,7 @@ export function SeccionPanel({
 }) {
   return (
     <section aria-labelledby={id} className={cn("animar-entrada", className)}>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <h2 id={id} className="font-sans text-lg font-semibold">
             {titulo}
@@ -155,11 +161,7 @@ export function SeccionPanel({
           </Link>
         )}
       </div>
-      {sinMarco ? (
-        children
-      ) : (
-        <div className="overflow-hidden rounded-tarjeta border border-borde bg-white shadow-tarjeta">{children}</div>
-      )}
+      {sinMarco ? children : <div className="border-y border-borde">{children}</div>}
     </section>
   );
 }
@@ -190,7 +192,7 @@ export function FilaPanel({
       <Link
         href={href}
         className={cn(
-          "group relative flex items-center gap-3.5 px-4 py-3.5 interactivo hover:bg-piedra-50 focus-visible:bg-piedra-50 sm:px-5",
+          "group relative flex items-center gap-3.5 px-2 py-3.5 interactivo hover:bg-piedra-100/60 focus-visible:bg-piedra-100/60 sm:px-3",
           className,
         )}
       >
@@ -221,7 +223,7 @@ export function VacioPanel({
   Icono?: React.ComponentType<{ className?: string }>;
 }) {
   return (
-    <p className="flex items-center gap-3 px-5 py-6 text-piedra-700">
+    <p className="flex items-center gap-3 px-1 py-6 text-piedra-700">
       <span className={cn("grid size-9 shrink-0 place-items-center rounded-full ring-1 ring-inset", TONOS[tono].icono)}>
         <Icono className="size-4.5" />
       </span>
@@ -249,7 +251,7 @@ export function AnilloProgreso({
   const total = 2 * Math.PI * r;
   const trazo = {
     lago: "stroke-lago-600",
-    adobe: "stroke-adobe-500",
+    cielo: "stroke-cielo-500",
     exito: "stroke-exito-600",
     aviso: "stroke-aviso-600",
     error: "stroke-error-600",
@@ -303,7 +305,7 @@ export function BandaPanel({
   acciones,
   lateral,
 }: {
-  tono: "adobe" | "lago";
+  tono: "cielo" | "lago";
   antetitulo: string;
   titulo: React.ReactNode;
   descripcion?: React.ReactNode;
@@ -314,20 +316,20 @@ export function BandaPanel({
   return (
     <header
       className={cn(
-        "fondo-directorio animar-entrada relative isolate mb-6 overflow-hidden rounded-[1.5rem] p-6 text-white sm:p-8",
-        tono === "adobe"
-          ? "bg-gradient-to-br from-adobe-600 to-adobe-800"
-          : "bg-gradient-to-br from-lago-700 to-lago-950",
+        "tema-original fondo-directorio animar-entrada relative isolate mb-6 overflow-hidden rounded-[1.5rem] p-6 text-white sm:p-8",
+        tono === "cielo"
+          ? "bg-gradient-to-br from-cielo-600 via-lago-700 to-lago-800"
+          : "bg-gradient-to-br from-lago-800 to-lago-950",
       )}
     >
       <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
         <div className="min-w-0">
-          <p className={cn("text-meta font-semibold uppercase", tono === "adobe" ? "text-adobe-100" : "text-lago-200")}>
+          <p className={cn("text-meta font-semibold uppercase", tono === "cielo" ? "text-cielo-100" : "text-lago-200")}>
             {antetitulo}
           </p>
           <h1 className="mt-2 text-titulo font-semibold text-white">{titulo}</h1>
           {descripcion && (
-            <div className={cn("mt-2 max-w-xl", tono === "adobe" ? "text-adobe-50" : "text-lago-100")}>
+            <div className={cn("mt-2 max-w-xl", tono === "cielo" ? "text-cielo-50" : "text-lago-100")}>
               {descripcion}
             </div>
           )}
@@ -350,9 +352,11 @@ export function EsqueletoResumen({ metricas = 5 }: { metricas?: number }) {
   return (
     <div aria-busy="true" aria-label="Cargando el resumen">
       <div className="esqueleto mb-6 h-48 rounded-[1.5rem]" />
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-px border-y border-borde bg-borde md:grid-cols-3 xl:grid-cols-5">
         {Array.from({ length: metricas }, (_, i) => (
-          <div key={i} className="esqueleto h-36 rounded-tarjeta" />
+          <div key={i} className="h-36 bg-piedra-50 p-5">
+            <div className="esqueleto h-full rounded-lg" />
+          </div>
         ))}
       </div>
       <div className="mt-8 grid gap-8 xl:grid-cols-2">

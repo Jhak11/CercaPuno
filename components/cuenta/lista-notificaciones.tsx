@@ -33,7 +33,7 @@ export async function ListaNotificaciones({ volverA, enPanel = false }: { volver
             : "Publica un pedido y aquí verás cuando un comercio te responda."}
         </EstadoVacio>
       ) : (
-        <ul className="divide-y divide-borde overflow-hidden rounded-tarjeta border border-borde bg-white">
+        <ul className="divide-y divide-borde border-y border-borde">
           {notificaciones.map((n) => (
             <li key={n.id}>
               <Link
@@ -49,7 +49,7 @@ export async function ListaNotificaciones({ volverA, enPanel = false }: { volver
                   <Tiempo fecha={n.creado_en} className="mt-1 block text-xs text-piedra-500" />
                 </div>
                 {!n.leida && (
-                  <span className="mt-2 size-2.5 shrink-0 rounded-full bg-adobe-600">
+                  <span className="mt-2 size-2.5 shrink-0 rounded-full bg-cielo-600">
                     <span className="sr-only">Sin leer</span>
                   </span>
                 )}

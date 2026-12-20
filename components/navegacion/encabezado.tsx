@@ -8,6 +8,7 @@ import { contarNoLeidas, listarNotificaciones } from "@/lib/datos-notificaciones
 import { CabeceraFija } from "./cabecera-fija";
 import { MenuUsuario } from "./menu-usuario";
 import { NavGlobalEscritorio } from "./nav-global";
+import { BotonTema } from "@/components/ui/tema";
 
 export function Logo({ className }: { className?: string }) {
   return (
@@ -17,18 +18,18 @@ export function Logo({ className }: { className?: string }) {
       aria-label="CercaPuno, ir al inicio"
     >
       <svg viewBox="0 0 32 32" className="size-8" aria-hidden>
-        <rect width="32" height="32" rx="9" fill="#1a5267" />
-        <path d="M16 6.5c-4.4 0-8 3.4-8 7.7 0 5.6 8 11.3 8 11.3s8-5.7 8-11.3c0-4.3-3.6-7.7-8-7.7Z" fill="#faf7f2" />
+        <rect width="32" height="32" rx="9" fill="#1c71ad" />
+        <path d="M16 6.5c-4.4 0-8 3.4-8 7.7 0 5.6 8 11.3 8 11.3s8-5.7 8-11.3c0-4.3-3.6-7.7-8-7.7Z" fill="#f5f7f9" />
         <path
           d="M10.5 15.5c1.6-1.2 3.2-1.2 4.8 0s3.2 1.2 4.8 0"
-          stroke="#b5461f"
+          stroke="#5fc3e4"
           strokeWidth="1.8"
           fill="none"
           strokeLinecap="round"
         />
       </svg>
       <span className="font-display text-xl font-semibold tracking-tight text-piedra-900">
-        Cerca<span className="text-adobe-600">Puno</span>
+        Cerca<span className="text-cielo-600">Puno</span>
       </span>
     </Link>
   );
@@ -68,6 +69,7 @@ export function Encabezado() {
         </div>
         <div className="flex flex-1 items-center justify-end gap-2 sm:flex-none md:flex-1">
           <NavGlobalEscritorio />
+          <BotonTema />
           <Suspense fallback={<Esqueleto className="h-9 w-28" />}>
             <MenuConSesion />
           </Suspense>

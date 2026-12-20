@@ -89,7 +89,7 @@ async function Perfil({ params, searchParams }: Pick<PageProps<"/comercios/[slug
           />
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-piedra-950/40 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/40 to-transparent"
           />
         </div>
 
@@ -140,7 +140,7 @@ async function Perfil({ params, searchParams }: Pick<PageProps<"/comercios/[slug
               )}
             </ul>
 
-            {/* Barra de acciones, en orden de prioridad: contactar · llegar · compartir · guardar */}
+            {/* Barra de acciones: contactar · compartir · guardar. «Cómo llegar» vive en el mapa (una sola fuente) */}
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
               <BotonWhatsApp
                 numero={t.whatsapp}
@@ -149,17 +149,6 @@ async function Perfil({ params, searchParams }: Pick<PageProps<"/comercios/[slug
                 mensaje={`Hola ${t.nombre}, los encontré en CercaPuno. Quería consultar por un producto.`}
                 etiqueta="Escribir al comercio"
               />
-              {t.lat !== null && t.lng !== null && (
-                <a
-                  href={enlaceMapa(t.lat, t.lng)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={clasesBoton("secundario", "lg")}
-                >
-                  <Navigation /> Cómo llegar <ArrowUpRight aria-hidden className="-ml-1 opacity-70" />
-                  <span className="sr-only"> (se abre en otra pestaña)</span>
-                </a>
-              )}
               <CompartirComercio nombre={t.nombre} ruta={`/comercios/${t.slug}`} />
               <Suspense fallback={<Esqueleto className="h-12 w-52 rounded-xl" />}>
                 <AccionMisTiendas tienda={t} />
@@ -191,7 +180,8 @@ async function Perfil({ params, searchParams }: Pick<PageProps<"/comercios/[slug
         ]}
       />
 
-      {/* Barra de acción fija en móvil, encima de la barra de pestañas */}
+      {/* Barra de acción fija en móvil, encima de la barra de pestañas. Repite «Cómo llegar» a propósito:
+          en móvil el mapa queda lejos y la acción principal debe estar al alcance del pulgar */}
       <div className="fixed inset-x-0 bottom-16 z-30 border-t border-borde bg-white/95 p-3 backdrop-blur sm:hidden">
         <div className="flex gap-2">
           <BotonWhatsApp
@@ -219,16 +209,12 @@ async function Perfil({ params, searchParams }: Pick<PageProps<"/comercios/[slug
       </div>
 
       <section id="catalogo" aria-labelledby="t-catalogo" className="mt-12 scroll-mt-32">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <h2 id="t-catalogo" className="text-seccion font-semibold">
-            Catálogo
-          </h2>
-          <Form
-            action={`/comercios/${t.slug}`}
-            scroll={false}
-            className="relative w-full sm:order-last sm:w-auto sm:min-w-80 lg:order-none"
-            role="search"
-          >
+        <h2 id="t-catalogo" className="mb-4 text-seccion font-semibold">
+          Catálogo
+        </h2>
+        {/* Barra de herramientas: buscar a la izquierda y filtrar a la derecha, sobre un mismo eje */}
+        <div className="mb-5 flex flex-col gap-3 border-y border-borde py-3 md:flex-row md:items-center md:justify-between">
+          <Form action={`/comercios/${t.slug}`} scroll={false} className="relative w-full md:max-w-md" role="search">
             {disp && <input type="hidden" name="disp" value={disp} />}
             <label htmlFor="cat-q" className="sr-only">
               Buscar en el catálogo de {t.nombre}
@@ -241,18 +227,18 @@ async function Perfil({ params, searchParams }: Pick<PageProps<"/comercios/[slug
               defaultValue={q}
               key={q}
               placeholder={`Buscar en ${t.nombre}`}
-              className={clasesInput(false, "pl-9 pr-24")}
+              className={clasesInput(false, "h-10 pl-9 pr-24")}
             />
             <button
               type="submit"
-              className={clasesBoton("primario", "sm", "absolute right-1.5 top-1/2 -translate-y-1/2")}
+              className={clasesBoton("primario", "sm", "absolute right-1 top-1/2 h-8 -translate-y-1/2")}
             >
               Buscar
             </button>
           </Form>
           {/* Navegación local: filtro por disponibilidad */}
-          <nav aria-label="Filtrar catálogo por disponibilidad">
-            <ul className="flex flex-wrap gap-2">
+          <nav aria-label="Filtrar catálogo por disponibilidad" className="-mx-1 overflow-x-auto px-1">
+            <ul className="flex gap-2">
               {[null, ...(Object.keys(DISPONIBILIDAD) as Disponibilidad[])].map((d) => (
                 <li key={d ?? "todos"}>
                   <Link
@@ -260,7 +246,7 @@ async function Perfil({ params, searchParams }: Pick<PageProps<"/comercios/[slug
                     scroll={false}
                     aria-current={disp === d ? "true" : undefined}
                     className={cn(
-                      "block rounded-full border border-borde-fuerte bg-white px-3.5 py-1.5 text-sm font-medium hover:border-lago-400",
+                      "flex h-10 items-center whitespace-nowrap rounded-full border border-borde-fuerte bg-white px-4 text-sm font-medium hover:border-lago-400",
                       disp === d && "border-lago-700 bg-lago-700 text-white hover:border-lago-700",
                     )}
                   >
@@ -397,7 +383,7 @@ async function BloqueHorario({ tiendaId, nota }: { tiendaId: string; nota: strin
       <h2 id="t-horario" className="mb-4 flex items-center gap-2 text-seccion font-semibold">
         <Clock aria-hidden className="size-5 text-piedra-500" /> Horario de atención
       </h2>
-      <div className="rounded-tarjeta border border-borde bg-white p-4">
+      <div className="border-y border-borde py-4">
         {turnos.length ? (
           <HorarioSemanal turnos={turnos} hoy={diaEnPuno()} nota={nota} />
         ) : (
@@ -423,7 +409,7 @@ async function Valoraciones({ tienda: t }: { tienda: TiendaDetalle }) {
       <h2 id="t-valoraciones" className="mb-4 text-seccion font-semibold">
         Valoraciones
       </h2>
-      <div className="grid gap-6 rounded-3xl border border-borde bg-white p-5 sm:p-7 md:grid-cols-[auto_1fr_auto] md:items-center">
+      <div className="border-y grid gap-6 border-borde py-5 sm:py-7 md:grid-cols-[auto_1fr_auto] md:items-center">
         <div className="text-center md:pr-6">
           <p className="font-display text-5xl font-semibold">
             {t.valoracion_promedio?.toLocaleString("es-PE", {

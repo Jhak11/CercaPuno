@@ -49,7 +49,7 @@ async function Revisar({ params }: { params: PageProps<"/admin/reportes/[tipo]/[
 
       <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
         <div className="min-w-0">
-          <section className="rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta" aria-labelledby="t-obj">
+          <section className="border-y border-borde py-5" aria-labelledby="t-obj">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-md bg-piedra-100 px-2 py-0.5 text-xs font-semibold text-piedra-700">
                 {TIPOS_OBJETIVO[t].etiqueta}
@@ -118,8 +118,8 @@ async function Revisar({ params }: { params: PageProps<"/admin/reportes/[tipo]/[
                 <li
                   key={r.id}
                   className={cn(
-                    "rounded-tarjeta border bg-white p-4",
-                    r.estado === "pendiente" ? "border-aviso-100" : "border-borde",
+                    "border-l-2 py-3 pl-4",
+                    r.estado === "pendiente" ? "border-aviso-600" : "border-borde-fuerte",
                   )}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -150,7 +150,7 @@ async function Revisar({ params }: { params: PageProps<"/admin/reportes/[tipo]/[
         </div>
 
         <aside className="xl:sticky xl:top-24 xl:self-start">
-          <div className="rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta">
+          <div className="border-y border-borde py-5">
             <h2 className="text-lg font-semibold">Decidir</h2>
             {pendientes.length === 0 ? (
               <p className="mt-2 text-sm text-piedra-700">No hay reportes pendientes sobre este contenido.</p>

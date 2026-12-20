@@ -1,7 +1,7 @@
 "use client";
 
 import { useOptimistic, useTransition } from "react";
-import { CircleCheck, CircleHelp, CircleX, Eye, EyeOff, RefreshCw } from "lucide-react";
+import { CircleCheck, CircleDashed, CircleX, Eye, EyeOff, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { cambiarActivoAccion, cambiarDisponibilidadAccion, confirmarVigenciaAccion } from "@/app/acciones/negocios";
 import { Boton } from "@/components/ui/boton";
@@ -20,7 +20,7 @@ const OPCIONES: {
   },
   {
     valor: "por_confirmar",
-    Icono: CircleHelp,
+    Icono: CircleDashed,
     activo: "bg-aviso-700 text-white",
   },
   { valor: "agotado", Icono: CircleX, activo: "bg-error-700 text-white" },

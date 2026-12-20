@@ -86,7 +86,7 @@ async function Comparacion({ searchParams }: { searchParams: PageProps<"/compara
     },
     {
       titulo: "Disponibilidad",
-      celda: (p) => <InsigniaDisponibilidad estado={p.disponibilidad} completa />,
+      celda: (p) => <InsigniaDisponibilidad estado={p.disponibilidad} completa ayuda />,
     },
     {
       titulo: "Actualizado",
@@ -100,7 +100,7 @@ async function Comparacion({ searchParams }: { searchParams: PageProps<"/compara
             href={`/comercios/${p.tienda_slug}`}
             className="inline-flex items-center gap-1.5 font-semibold hover:text-lago-700 hover:underline"
           >
-            <Store aria-hidden className="size-4 text-adobe-600" /> {p.tienda}
+            <Store aria-hidden className="size-4 text-cielo-600" /> {p.tienda}
           </Link>
           <Estrellas promedio={p.tienda_valoracion} total={p.tienda_valoraciones} className="block" />
         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { ErroresFormulario } from "@/components/formularios/errores-formulario";
 import { useActionState, useTransition } from "react";
 import { Eye, Lock, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -128,6 +129,7 @@ export function FormularioRespuesta({
           </span>
         </p>
       </div>
+      <ErroresFormulario estado={estado} />
       <div className={cn("flex flex-wrap items-center gap-3")}>
         <Boton type="submit" cargando={pendiente} textoCargando="Enviando…">
           <Send />

@@ -50,10 +50,7 @@ export function PerfilCompleto({ tienda, className }: { tienda: MiTienda; classN
   const pct = Math.round((hechos / pasos.length) * 100);
   const completo = hechos === pasos.length;
   return (
-    <section
-      aria-labelledby="perfil-completo"
-      className={cn("animar-entrada rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta sm:p-6", className)}
-    >
+    <section aria-labelledby="perfil-completo" className={cn("animar-entrada border-y border-borde py-6", className)}>
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
         <AnilloProgreso pct={pct} tono={completo ? "exito" : "lago"} etiqueta={`Perfil completo al ${pct} %`} />
         <div className="min-w-0 flex-1">

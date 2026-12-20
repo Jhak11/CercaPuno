@@ -317,7 +317,7 @@ export function BotonFiltrosMovil({ activos, ...props }: Props & { activos: numb
         )}
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-piedra-950/40 data-[state=open]:animate-in" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55 data-[state=open]:animate-in" />
         <Dialog.Content
           className={cn(
             "fixed inset-x-0 bottom-0 z-50 flex max-h-[88dvh] flex-col rounded-t-3xl bg-white shadow-elevada",

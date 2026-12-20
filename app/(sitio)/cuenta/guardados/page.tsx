@@ -11,7 +11,7 @@ import { listarGuardados } from "@/lib/datos";
 import { exigirSesion } from "@/lib/sesion";
 import { plural } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Guardados" };
+export const metadata: Metadata = { title: "Productos guardados" };
 
 export default function PaginaGuardados() {
   return (
@@ -30,16 +30,24 @@ async function Lista() {
       <EstadoVacio
         icono={<Bookmark />}
         titulo="Aún no guardaste productos"
-        acciones={<Link href="/buscar" className={clasesBoton("primario", "lg")}>Buscar productos</Link>}
+        acciones={
+          <Link href="/buscar" className={clasesBoton("primario", "lg")}>
+            Buscar productos
+          </Link>
+        }
       >
-        Toca <strong>Guardar</strong> en la ficha de un producto para retomarlo más adelante.
+        Toca <strong>Guardar</strong> en la ficha de un producto para retomarlo más adelante. Para recibir novedades de
+        un comercio, síguelo.
       </EstadoVacio>
     );
   }
 
   return (
     <>
-      <p className="mb-4 text-piedra-700">{plural(productos.length, "producto guardado", "productos guardados")}. Revisa si cambió su disponibilidad antes de ir.</p>
+      <p className="mb-4 text-piedra-700">
+        {plural(productos.length, "producto guardado", "productos guardados")}. Revisa si cambió su disponibilidad antes
+        de ir. Los comercios que sigues están en «Comercios que sigo».
+      </p>
       <RejillaProductos>
         {productos.map((p) => (
           <div key={p.id} className="relative">

@@ -13,7 +13,8 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
  * Retroalimentación y orientación al recorrer el inicio:
  * - una barra fina bajo la cabecera con el porcentaje recorrido;
  * - un botón circular (anillo de progreso) que aparece pasada la portada y vuelve arriba;
- * - en escritorio, un índice de secciones con la actual resaltada.
+ * - un índice de secciones con la actual resaltada: en escritorio aparece al pasar el cursor o enfocar
+ *   "Volver arriba"; en celular se abre con el botón "Índice" (no hay hover).
  * Se calcula en requestAnimationFrame con scroll pasivo (sin trabajo por píxel).
  */
 export function ProgresoLectura({
@@ -129,7 +130,7 @@ export function ProgresoLectura({
       {/* Barra de lectura */}
       <div aria-hidden className="pointer-events-none fixed inset-x-0 z-30 h-[3px]" style={{ top: tope }}>
         <div
-          className="h-full origin-left bg-adobe-500 transition-transform duration-150 ease-linear"
+          className="h-full origin-left bg-cielo-500 transition-transform duration-150 ease-linear"
           style={{ transform: `scaleX(${pct / 100})` }}
         />
       </div>
@@ -182,7 +183,7 @@ export function ProgresoLectura({
                   >
                     <span
                       aria-hidden
-                      className={cn("size-1.5 rounded-full", actual === s.id ? "bg-adobe-500" : "bg-piedra-300")}
+                      className={cn("size-1.5 rounded-full", actual === s.id ? "bg-cielo-500" : "bg-piedra-300")}
                     />
                     {s.etiqueta}
                   </button>
@@ -204,7 +205,7 @@ export function ProgresoLectura({
               tabIndex={visible ? 0 : -1}
               aria-expanded={mostrarIndice}
               aria-controls="indice-inicio"
-              className="interactivo pulsable inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-3.5 text-sm font-medium text-piedra-800 shadow-flotante ring-1 ring-borde hover:text-lago-800"
+              className="interactivo pulsable inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-3.5 md:hidden text-sm font-medium text-piedra-800 shadow-flotante ring-1 ring-borde hover:text-lago-800"
             >
               <ListOrdered aria-hidden className="size-4" /> Índice
             </button>
@@ -212,10 +213,22 @@ export function ProgresoLectura({
           <button
             type="button"
             onClick={volverArriba}
+            // Escritorio: el índice se abre al pasar el cursor (fila) o al llegar con el teclado
+            onFocus={(e) => {
+              if (e.currentTarget.matches(":focus-visible") && matchMedia("(min-width: 768px)").matches) {
+                clearTimeout(cierre.current);
+                setAbierto(true);
+              }
+            }}
+            onBlur={(e) => {
+              if (!caja.current?.contains(e.relatedTarget as Node)) setAbierto(false);
+            }}
+            aria-controls={secciones.length > 0 ? "indice-inicio" : undefined}
+            aria-expanded={secciones.length > 0 ? mostrarIndice : undefined}
             tabIndex={visible ? 0 : -1}
             aria-label={`Volver arriba. Has recorrido el ${pct} % de la página`}
             title="Volver arriba"
-            className="group/arriba interactivo pulsable relative grid size-14 shrink-0 place-items-center rounded-full bg-white text-lago-800 shadow-flotante ring-1 ring-borde hover:text-adobe-700"
+            className="group/arriba interactivo pulsable relative grid size-14 shrink-0 place-items-center rounded-full bg-white text-lago-800 shadow-flotante ring-1 ring-borde hover:text-cielo-700"
           >
             <svg aria-hidden viewBox="0 0 48 48" className="absolute inset-0 size-full -rotate-90">
               <circle cx="24" cy="24" r={RADIO} fill="none" strokeWidth="3" className="stroke-piedra-200" />
@@ -226,7 +239,7 @@ export function ProgresoLectura({
                 fill="none"
                 strokeWidth="3"
                 strokeLinecap="round"
-                className="stroke-adobe-500 transition-[stroke-dashoffset] duration-150 ease-linear"
+                className="stroke-cielo-500 transition-[stroke-dashoffset] duration-150 ease-linear"
                 strokeDasharray={CIRCUNFERENCIA}
                 strokeDashoffset={CIRCUNFERENCIA * (1 - pct / 100)}
               />

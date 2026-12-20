@@ -68,7 +68,7 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/admin/bitacor
       />
       <Form
         action="/admin/bitacora"
-        className="animar-entrada mb-5 flex flex-wrap items-end gap-3 rounded-tarjeta border border-borde bg-white p-3 shadow-tarjeta sm:p-4"
+        className="animar-entrada mb-6 flex flex-wrap items-end gap-3 border-b border-borde pb-5"
       >
         {objetivo && <input type="hidden" name="objetivo" value={objetivo} />}
         <SelectFiltro
@@ -95,7 +95,7 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/admin/bitacor
       {r.filas.length === 0 ? (
         <EstadoVacio icono={<ScrollText />} titulo="Aún no hay acciones registradas" />
       ) : (
-        <ol className="divide-y divide-borde rounded-tarjeta border border-borde bg-white">
+        <ol className="divide-y divide-borde border-y border-borde">
           {r.filas.map((b) => {
             const href = enlace(b);
             const extra = detalle(b);

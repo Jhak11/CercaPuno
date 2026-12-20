@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
-import { Bell, Bookmark, Heart, Megaphone, UserRound } from "lucide-react";
+import { Bell, Bookmark, Megaphone, UserCheck, UserRound } from "lucide-react";
 import { InsigniaConteo } from "@/components/notificaciones/icono-notificacion";
 import type { ConteoNotificaciones } from "@/lib/datos-notificaciones";
+import { MigasDePan } from "@/components/ui/varios";
 import { cn } from "@/lib/utils";
 
 const PESTANAS: {
@@ -15,8 +16,9 @@ const PESTANAS: {
   conteo?: keyof ConteoNotificaciones;
   aviso?: string;
 }[] = [
-  { href: "/cuenta/guardados", etiqueta: "Guardados", Icono: Bookmark },
-  { href: "/cuenta/comercios", etiqueta: "Mis comercios", Icono: Heart },
+  // "Guardados" y "Mis comercios" se confundían: se nombra el objeto y la acción (guardar ≠ seguir)
+  { href: "/cuenta/guardados", etiqueta: "Productos guardados", Icono: Bookmark },
+  { href: "/cuenta/comercios", etiqueta: "Comercios que sigo", Icono: UserCheck },
   {
     href: "/cuenta/pedidos",
     etiqueta: "Mis pedidos",
@@ -33,6 +35,34 @@ const PESTANAS: {
   },
   { href: "/cuenta/perfil", etiqueta: "Perfil", Icono: UserRound },
 ];
+
+/** Migas de "Mi cuenta": Inicio › Mi cuenta › sección actual. */
+export function MigasCuenta() {
+  return (
+    <Suspense fallback={<MigasCuentaBase ruta="" />}>
+      <MigasCuentaConRuta />
+    </Suspense>
+  );
+}
+
+function MigasCuentaConRuta() {
+  return <MigasCuentaBase ruta={usePathname()} />;
+}
+
+function MigasCuentaBase({ ruta }: { ruta: string }) {
+  const seccion = PESTANAS.find((p) => ruta.startsWith(p.href));
+  return (
+    <MigasDePan
+      className="mb-4"
+      volver={false}
+      migas={[
+        { etiqueta: "Inicio", href: "/" },
+        seccion ? { etiqueta: "Mi cuenta", href: "/cuenta" } : { etiqueta: "Mi cuenta" },
+        ...(seccion ? [{ etiqueta: seccion.etiqueta }] : []),
+      ]}
+    />
+  );
+}
 
 /** Navegación local de la sección "Mi cuenta". */
 export function NavCuenta({ conteo }: { conteo?: ConteoNotificaciones }) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { ErroresFormulario } from "@/components/formularios/errores-formulario";
 import { useActionState } from "react";
 import { CircleCheck } from "lucide-react";
 import { guardarPerfil } from "@/app/acciones/cuenta";
@@ -29,6 +30,7 @@ export function FormularioPerfil({ nombre, telefono }: { nombre: string; telefon
         error={estado.errores?.telefono}
         ayuda="Solo lo ves tú. No se muestra a los comercios."
       />
+      <ErroresFormulario estado={estado} className="sm:col-span-2" />
       <div className="flex items-center gap-3 sm:col-span-2">
         <Boton type="submit" cargando={pendiente} textoCargando="Guardando…">
           Guardar cambios

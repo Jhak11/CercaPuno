@@ -28,7 +28,7 @@ export function TarjetaTienda({
   const distancia = distanciaKm != null ? formatearDistancia(distanciaKm) : null;
   return (
     <TarjetaEnlace className={cn("flex-col", className)}>
-      <div className="relative">
+      <div className="relative overflow-hidden rounded-tarjeta">
         <PortadaComercio
           src={t.portada_url}
           nombre={t.nombre}
@@ -41,7 +41,7 @@ export function TarjetaTienda({
         {/* Degradado inferior: el estado se lee sobre cualquier foto (contraste AA) */}
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-piedra-950/45 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/45 to-transparent"
         />
         <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 shadow-tarjeta backdrop-blur">
           <EstadoApertura estado={t.apertura} className="whitespace-nowrap text-xs" />
@@ -61,8 +61,8 @@ export function TarjetaTienda({
       </div>
 
       {/* Sin `relative` aquí: el enlace debe cubrir también la foto */}
-      <div className="flex flex-1 flex-col px-5 pb-5">
-        <LogoComercio src={t.logo_url} icono={t.rubro_icono} className="relative -mt-8 size-16" />
+      <div className="flex flex-1 flex-col px-1">
+        <LogoComercio src={t.logo_url} icono={t.rubro_icono} className="relative -mt-8 ml-3 size-16" />
         <p className="mt-3 text-xs font-medium uppercase tracking-wide text-piedra-600">
           {t.rubro ?? "Comercio"}
           {t.zona && <span className="normal-case tracking-normal"> · {t.zona}</span>}

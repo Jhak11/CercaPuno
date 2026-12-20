@@ -5,7 +5,7 @@ import {
   CircleX,
   Megaphone,
   Clock,
-  HelpCircle,
+  CircleDashed,
   MessageSquareReply,
   Package,
   Plus,
@@ -80,7 +80,7 @@ async function Resumen() {
     {
       etiqueta: "Por confirmar",
       valor: r.por_confirmar,
-      Icono: HelpCircle,
+      Icono: CircleDashed,
       href: "/negocios/productos?disp=por_confirmar",
       tono: "aviso" as const,
     },
@@ -104,7 +104,7 @@ async function Resumen() {
   return (
     <>
       <BandaPanel
-        tono="adobe"
+        tono="cielo"
         antetitulo={`Hola, ${sesion.nombre.split(" ")[0]}`}
         titulo={tienda.nombre}
         descripcion={
@@ -183,7 +183,7 @@ async function Resumen() {
               </span>
             </VacioPanel>
           ) : (
-            <div className="grid gap-3">
+            <div className="grid border-t border-borde">
               {pendientes.slice(0, 3).map((s) => (
                 <TarjetaSolicitud key={s.id} solicitud={s} href={`/negocios/pedidos/${s.id}`} />
               ))}
@@ -193,10 +193,10 @@ async function Resumen() {
       </div>
 
       <p className="mt-8 flex items-start gap-2.5 text-sm text-piedra-600">
-        <Heart aria-hidden className="mt-0.5 size-4 shrink-0 text-adobe-600" />
+        <Heart aria-hidden className="mt-0.5 size-4 shrink-0 text-cielo-600" />
         {seguidores > 0
-          ? `${seguidores === 1 ? "1 persona tiene" : `${seguidores} personas tienen`} tu comercio en «Mis comercios». Reciben un aviso cuando publicas un producto o uno vuelve a tener stock.`
-          : "Aún nadie guardó tu comercio en «Mis comercios». Un catálogo al día y un buen trato hacen que los compradores vuelvan."}
+          ? `${seguidores === 1 ? "1 persona sigue" : `${seguidores} personas siguen`} a tu comercio. Reciben un aviso cuando publicas un producto o uno vuelve a tener stock.`
+          : "Aún nadie sigue a tu comercio. Un catálogo al día y un buen trato hacen que los compradores vuelvan."}
       </p>
     </>
   );

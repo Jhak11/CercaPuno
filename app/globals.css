@@ -1,80 +1,79 @@
 @import "tailwindcss";
 
 /* =====================================================================
-   CercaPuno · Sistema de diseño
-   Paleta "Altiplano":
-     piedra  → neutros cálidos (sillar, adobe seco): fondos, bordes, texto
-     lago    → azul profundo del Titicaca: acción primaria, enlaces, foco
-     adobe   → terracota de la tierra y los tejidos: acento, "Hacer un pedido"
-     exito / aviso / error → estados de disponibilidad (siempre con ícono + texto)
-   Contrastes verificados (WCAG 2.2 AA, texto normal ≥ 4.5:1) en docs/diseno.md
+   CercaPuno · Sistema de diseño · Identidad "Titicaca" (ver docs/IdentidadVisual.md)
+   Blanco y negro como base; los azules del lago como identidad. Definida a la vez para
+   modo claro y oscuro: mismos nombres, dos juegos de valores (bloque "Modo oscuro").
+     lago    → azul profundo del agua: marca y ÚNICO color de acción (botones, enlaces, foco)
+     cielo   → turquesa de las orillas: tintes, realces, entorno Negocios
+     piedra  → grises neutros: fondos, bordes y texto (negro y blanco limpios)
+     tinta   → el lago de noche: cabecera, pie y barra inferior en ambos modos
+     exito / aviso / error → RESERVADOS para estados (siempre con ícono + texto)
+   Contraste (WCAG 2.2 AA, texto ≥ 4.5:1): piedra-600, lago-600 y cielo-600 sobre la
+   superficie superan 5:1 en ambos modos; el botón primario (lago-700) supera 7:1.
    ===================================================================== */
 
 @theme {
-  --color-piedra-50: #faf7f2;   /* fondo de página */
-  --color-piedra-100: #f3eee6;  /* superficies secundarias */
-  --color-piedra-200: #e7dfd3;  /* bordes suaves, divisores */
-  --color-piedra-300: #d4c9b9;  /* bordes de inputs */
-  --color-piedra-400: #b0a391;  /* íconos decorativos */
-  --color-piedra-500: #857a6b;  /* íconos (no usar para texto pequeño) */
-  --color-piedra-600: #6b6255;  /* texto secundario · 5.6:1 */
-  --color-piedra-700: #524a40;  /* texto de apoyo · 8.1:1 */
-  --color-piedra-800: #3a342d;
-  --color-piedra-900: #231f1b;  /* texto principal · 15.3:1 */
-  --color-piedra-950: #15120f;
-
-  --color-lago-50: #eef6f8;
-  --color-lago-100: #d5e9ef;
-  --color-lago-200: #acd3df;
-  --color-lago-300: #79b5c8;
-  --color-lago-400: #4893ad;
-  --color-lago-500: #2c7893;
-  --color-lago-600: #1f6680;    /* enlaces · 6.0:1 */
-  --color-lago-700: #1a5267;    /* botón primario · 8.0:1 */
-  --color-lago-800: #18455a;    /* hover */
-  --color-lago-900: #163a4b;
-  --color-lago-950: #0c2431;
-
-  --color-adobe-50: #fcf3ee;
-  --color-adobe-100: #f9e3d7;
-  --color-adobe-200: #f2c4ad;
-  --color-adobe-300: #e99f7c;
-  --color-adobe-400: #de744a;
-  --color-adobe-500: #cc582b;
-  --color-adobe-600: #b5461f;   /* acento · 5.1:1 */
-  --color-adobe-700: #953a1c;   /* acento hover · 6.8:1 */
-  --color-adobe-800: #79311d;
-  --color-adobe-900: #632b1b;
-
-  --color-exito-50: #e9f4ea;
-  --color-exito-100: #cfe7d3;
-  --color-exito-600: #3a7f49;
-  --color-exito-700: #2f6b3c;   /* "Disponible según comercio" */
-
-  --color-aviso-50: #fdf1dc;
-  --color-aviso-100: #f8e0b0;
-  --color-aviso-600: #a86600;
-  --color-aviso-700: #8a5300;   /* "Por confirmar" */
-  --color-estrella: #b47c00;     /* estrellas de valoración: 3.4:1 sobre blanco (gráfico) */
-
-  --color-error-50: #fbe9e7;
-  --color-error-100: #f5cdc8;
-  --color-error-600: #c0392f;
-  --color-error-700: #a32b23;   /* "Agotado" */
-
-  --color-whatsapp: #157a45;    /* verde WhatsApp oscurecido para contraste 5.0:1 */
+  --color-piedra-50: #f7f8f9;
+  --color-piedra-100: #eff1f3;
+  --color-piedra-200: #e2e5e9;
+  --color-piedra-300: #cbd0d6;
+  --color-piedra-400: #9ea5ad;
+  --color-piedra-500: #6e767f;
+  --color-piedra-600: #555c64;
+  --color-piedra-700: #3e444a;
+  --color-piedra-800: #282c31;
+  --color-piedra-900: #111417;
+  --color-piedra-950: #07080a;
+  --color-lago-50: #ebf4fb;
+  --color-lago-100: #d2e6f5;
+  --color-lago-200: #a6cdeb;
+  --color-lago-300: #6daedd;
+  --color-lago-400: #3a8dc8;
+  --color-lago-500: #1c71ad;
+  --color-lago-600: #115d94;
+  --color-lago-700: #0c4c7c;
+  --color-lago-800: #0a3f67;
+  --color-lago-900: #093354;
+  --color-lago-950: #051f35;
+  --color-cielo-50: #eaf8fa;
+  --color-cielo-100: #cdeff3;
+  --color-cielo-200: #9fdfe8;
+  --color-cielo-300: #65c8d8;
+  --color-cielo-400: #30abc1;
+  --color-cielo-500: #1590a6;
+  --color-cielo-600: #0e7689;
+  --color-cielo-700: #0c5f6f;
+  --color-cielo-800: #0c4d5a;
+  --color-cielo-900: #0b3f4a;
+  --color-exito-50: #e8f5ee;
+  --color-exito-100: #cbe8d7;
+  --color-exito-600: #23804f;
+  --color-exito-700: #1b6b41;
+  --color-aviso-50: #fdf3dc;
+  --color-aviso-100: #f9e2ad;
+  --color-aviso-600: #a46500;
+  --color-aviso-700: #865200;
+  --color-error-50: #fdecea;
+  --color-error-100: #f8d0cb;
+  --color-error-600: #c8352b;
+  --color-error-700: #a82a22;
+  --color-estrella: #b47c00;
+  --color-whatsapp: #157a45;
   --color-whatsapp-oscuro: #0f5f35;
+  --color-borde: rgb(10 14 20 / 0.09);
+  --color-borde-fuerte: rgb(10 14 20 / 0.16);
+  --shadow-tarjeta: 0 1px 2px rgb(10 14 20 / 0.05);
+  --shadow-elevada: 0 12px 32px -12px rgb(10 14 20 / 0.2), 0 2px 6px -2px rgb(10 14 20 / 0.06);
+  --shadow-flotante: 0 20px 48px -16px rgb(10 14 20 / 0.28), 0 4px 12px -4px rgb(10 14 20 / 0.08);
+  /* Tinta: el lago de noche. Cabecera, pie y barra inferior en ambos modos.
+     Pizarra azulada y no negro puro: el blanco sobre #000 (≈20:1) fatiga y "vibra";
+     sobre #1b222b el texto queda en ≈13:1, muy por encima de AA y más cómodo de leer */
+  --color-tinta: #1b222b;
+  --radius-tarjeta: 1rem;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), Georgia, serif;
-
-  /* ---------- Superficies: el borde delimita, la sombra solo indica elevación ---------- */
-  --color-borde: rgb(35 31 27 / 0.08);
-  --color-borde-fuerte: rgb(35 31 27 / 0.14);
-  --radius-tarjeta: 1rem;
-  --shadow-tarjeta: 0 1px 2px rgb(35 31 27 / 0.04);
-  --shadow-elevada: 0 12px 32px -12px rgb(35 31 27 / 0.18), 0 2px 6px -2px rgb(35 31 27 / 0.05);
-  --shadow-flotante: 0 20px 48px -16px rgb(35 31 27 / 0.25), 0 4px 12px -4px rgb(35 31 27 / 0.08);
+  --font-display: var(--font-bricolage), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   /* ---------- Movimiento: responde a una acción, ~200 ms ---------- */
   --ease-salida: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -84,10 +83,10 @@
   /* ---------- Tipografía: contraste de tamaños e interlineado ---------- */
   --text-display: clamp(2.5rem, 5vw, 4.5rem);
   --text-display--line-height: 1.05;
-  --text-display--letter-spacing: -0.03em;
+  --text-display--letter-spacing: -0.025em;
   --text-titulo: clamp(1.875rem, 3vw, 2.5rem);
   --text-titulo--line-height: 1.1;
-  --text-titulo--letter-spacing: -0.02em;
+  --text-titulo--letter-spacing: -0.015em;
   --text-seccion: clamp(1.5rem, 2.2vw, 1.875rem);
   --text-seccion--line-height: 1.15;
   --text-seccion--letter-spacing: -0.01em;
@@ -105,19 +104,25 @@
   body {
     @apply bg-piedra-50 text-piedra-900 font-sans antialiased;
   }
-  h1, h2, h3 {
+  h1,
+  h2,
+  h3 {
     @apply font-display text-piedra-900;
     text-wrap: balance;
     line-height: var(--leading-titulo);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.01em;
   }
   /* Títulos de tarjeta en Inter (font-sans): interlineado algo más abierto */
-  h3.font-sans, h2.font-sans {
+  h3.font-sans,
+  h2.font-sans {
     line-height: 1.3;
     letter-spacing: 0;
     text-wrap: pretty;
   }
-  p, li, dd, blockquote {
+  p,
+  li,
+  dd,
+  blockquote {
     line-height: var(--leading-cuerpo);
   }
   p {
@@ -127,7 +132,10 @@
     overflow-x: clip;
   }
   /* Todo lo pulsable lo indica (significante) */
-  button:not(:disabled), [role="button"], summary, label:has(input) {
+  button:not(:disabled),
+  [role="button"],
+  summary,
+  label:has(input) {
     cursor: pointer;
   }
   a {
@@ -140,7 +148,9 @@
   ::selection {
     @apply bg-lago-100 text-lago-900;
   }
-  input, select, textarea {
+  input,
+  select,
+  textarea {
     font-size: 1rem; /* evita zoom automático en iOS */
   }
 }
@@ -167,17 +177,25 @@
 
 /* ---------- Microinteracciones del sistema ---------- */
 @utility interactivo {
-  transition-property: color, background-color, border-color, box-shadow, opacity, transform, filter, text-decoration-color;
+  transition-property:
+    color, background-color, border-color, box-shadow, opacity, transform, filter, text-decoration-color;
   transition-duration: var(--duracion);
   transition-timing-function: var(--ease-salida);
 }
 /* Se eleva al pasar el cursor; vuelve al pulsar (retroalimentación táctil) */
 @utility levantar {
-  &:hover { transform: translateY(-2px); box-shadow: var(--shadow-elevada); }
-  &:active { transform: translateY(0); }
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-elevada);
+  }
+  &:active {
+    transform: translateY(0);
+  }
 }
 @utility pulsable {
-  &:active { transform: scale(0.98); }
+  &:active {
+    transform: scale(0.98);
+  }
 }
 /* Enlace de texto: subrayado que aparece desde la izquierda */
 @utility enlace {
@@ -185,18 +203,28 @@
   background-size: 0% 1px;
   background-position: 0 100%;
   background-repeat: no-repeat;
-  transition: background-size var(--duracion) var(--ease-salida), color var(--duracion) var(--ease-salida);
-  &:hover, &:focus-visible { background-size: 100% 1px; }
+  transition:
+    background-size var(--duracion) var(--ease-salida),
+    color var(--duracion) var(--ease-salida);
+  &:hover,
+  &:focus-visible {
+    background-size: 100% 1px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-property: color, background-color, border-color, opacity !important;
     scroll-behavior: auto !important;
   }
-  .levantar:hover, .pulsable:active { transform: none; }
+  .levantar:hover,
+  .pulsable:active {
+    transform: none;
+  }
 }
 
 /* Leaflet: los marcadores usan divIcon propio */
@@ -227,7 +255,9 @@
   background: var(--color-lago-700);
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.28);
   cursor: pointer;
-  transition: transform 0.15s, background 0.15s;
+  transition:
+    transform 0.15s,
+    background 0.15s;
 }
 /* Cola del globo: señala el punto exacto de la tienda */
 .marcador-precio::after {
@@ -245,16 +275,24 @@
   font-weight: 500;
   opacity: 0.85;
 }
-.marcador-precio--disponible { --cola: var(--color-lago-700); }
-.marcador-precio--por_confirmar { background: var(--color-aviso-700); --cola: var(--color-aviso-700); }
-.marcador-precio--agotado { background: var(--color-piedra-600); --cola: var(--color-piedra-600); }
+.marcador-precio--disponible {
+  --cola: var(--color-lago-700);
+}
+.marcador-precio--por_confirmar {
+  background: var(--color-aviso-700);
+  --cola: var(--color-aviso-700);
+}
+.marcador-precio--agotado {
+  background: var(--color-piedra-600);
+  --cola: var(--color-piedra-600);
+}
 .marcador-precio--activo {
   transform: translate(-50%, calc(-100% - 7px)) scale(1.18);
-  background: var(--color-adobe-600);
-  --cola: var(--color-adobe-600);
+  background: var(--color-cielo-600);
+  --cola: var(--color-cielo-600);
 }
 .leaflet-marker-icon:focus-visible .marcador-precio {
-  outline: 3px solid var(--color-adobe-500);
+  outline: 3px solid var(--color-cielo-500);
   outline-offset: 2px;
 }
 
@@ -270,16 +308,30 @@
   border-radius: 50%;
   background: #2563eb;
   border: 4px solid #fff;
-  box-shadow: 0 0 0 0 rgb(37 99 235 / 0.5), 0 1px 4px rgb(0 0 0 / 0.35);
+  box-shadow:
+    0 0 0 0 rgb(37 99 235 / 0.5),
+    0 1px 4px rgb(0 0 0 / 0.35);
   animation: pulso-usuario 2s infinite;
 }
 @keyframes pulso-usuario {
-  70% { box-shadow: 0 0 0 14px rgb(37 99 235 / 0), 0 1px 4px rgb(0 0 0 / 0.35); }
-  100% { box-shadow: 0 0 0 0 rgb(37 99 235 / 0), 0 1px 4px rgb(0 0 0 / 0.35); }
+  70% {
+    box-shadow:
+      0 0 0 14px rgb(37 99 235 / 0),
+      0 1px 4px rgb(0 0 0 / 0.35);
+  }
+  100% {
+    box-shadow:
+      0 0 0 0 rgb(37 99 235 / 0),
+      0 1px 4px rgb(0 0 0 / 0.35);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .punto-usuario { animation: none; }
-  .marcador-precio { transition: none; }
+  .punto-usuario {
+    animation: none;
+  }
+  .marcador-precio {
+    transition: none;
+  }
 }
 .radio-busqueda {
   stroke: #2563eb;
@@ -290,34 +342,108 @@
 }
 
 /* Popup de la tienda */
-.popup-tienda { font: 14px/1.4 var(--font-sans, system-ui); color: var(--color-piedra-900); }
-.popup-tienda a { color: var(--color-lago-700); }
-.popup-nombre { display: block; font-weight: 700; font-size: 15px; text-decoration: none; }
-.popup-nombre:hover { text-decoration: underline; }
-.popup-tienda p { margin: 2px 0 !important; color: var(--color-piedra-700); }
-.popup-ap--abierto { color: var(--color-exito-700); font-weight: 600; }
-.popup-ap--pronto { color: var(--color-aviso-700); font-weight: 600; }
-.popup-ap--cerrado { color: var(--color-error-700); font-weight: 600; }
-.popup-dist { font-weight: 600; color: var(--color-piedra-900) !important; }
-.popup-tienda ul { margin: 6px 0 4px; padding: 0; list-style: none; border-top: 1px solid var(--color-piedra-200); }
-.popup-tienda li { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding: 4px 0; border-bottom: 1px solid var(--color-piedra-100); }
-.popup-tienda li a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.popup-precio { font-weight: 600; }
-.popup-disp { grid-column: 1 / -1; font-size: 12px; font-weight: 600; }
-.popup-disp--disponible { color: var(--color-exito-700); }
-.popup-disp--por_confirmar { color: var(--color-aviso-700); }
-.popup-disp--agotado { color: var(--color-error-700); }
-.popup-mas { display: inline-block; font-size: 13px; margin-bottom: 4px; }
-.popup-llegar { display: inline-block; margin-top: 4px; font-weight: 600; }
+.popup-tienda {
+  font: 14px/1.4 var(--font-sans, system-ui);
+  color: var(--color-piedra-900);
+}
+.popup-tienda a {
+  color: var(--color-lago-700);
+}
+.popup-nombre {
+  display: block;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+}
+.popup-nombre:hover {
+  text-decoration: underline;
+}
+.popup-tienda p {
+  margin: 2px 0 !important;
+  color: var(--color-piedra-700);
+}
+.popup-ap--abierto {
+  color: var(--color-exito-700);
+  font-weight: 600;
+}
+.popup-ap--pronto {
+  color: var(--color-aviso-700);
+  font-weight: 600;
+}
+.popup-ap--cerrado {
+  color: var(--color-error-700);
+  font-weight: 600;
+}
+.popup-dist {
+  font-weight: 600;
+  color: var(--color-piedra-900) !important;
+}
+.popup-tienda ul {
+  margin: 6px 0 4px;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-piedra-200);
+}
+.popup-tienda li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--color-piedra-100);
+}
+.popup-tienda li a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.popup-precio {
+  font-weight: 600;
+}
+.popup-disp {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  font-weight: 600;
+}
+.popup-disp--disponible {
+  color: var(--color-exito-700);
+}
+.popup-disp--por_confirmar {
+  color: var(--color-aviso-700);
+}
+.popup-disp--agotado {
+  color: var(--color-error-700);
+}
+.popup-mas {
+  display: inline-block;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+.popup-llegar {
+  display: inline-block;
+  margin-top: 4px;
+  font-weight: 600;
+}
 
 /* ---------- Movimiento sutil (portada y tarjetas) ---------- */
 @keyframes entrada {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes revelar {
-  from { opacity: 0; transform: scale(1.04); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 .animar-entrada {
   animation: entrada 0.6s cubic-bezier(0.21, 0.73, 0.24, 1) both;
@@ -328,25 +454,45 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .animar-entrada,
-  .animar-revelar { animation: none; }
+  .animar-revelar {
+    animation: none;
+  }
 }
 
-/* Portada de comercio sin foto: rombos andinos suaves sobre el tono adobe */
+/* Portada de comercio sin foto: rombos andinos suaves sobre el azul del lago */
 .fondo-comercio {
-  background-color: var(--color-adobe-50);
+  background-color: var(--color-lago-50);
   background-image:
-    linear-gradient(135deg, color-mix(in oklab, var(--color-adobe-200) 45%, transparent) 25%, transparent 25%),
-    linear-gradient(225deg, color-mix(in oklab, var(--color-adobe-200) 45%, transparent) 25%, transparent 25%),
-    linear-gradient(315deg, color-mix(in oklab, var(--color-adobe-200) 45%, transparent) 25%, transparent 25%),
-    linear-gradient(45deg, color-mix(in oklab, var(--color-adobe-200) 45%, transparent) 25%, transparent 25%);
+    linear-gradient(135deg, color-mix(in oklab, var(--color-lago-200) 45%, transparent) 25%, transparent 25%),
+    linear-gradient(225deg, color-mix(in oklab, var(--color-lago-200) 45%, transparent) 25%, transparent 25%),
+    linear-gradient(315deg, color-mix(in oklab, var(--color-lago-200) 45%, transparent) 25%, transparent 25%),
+    linear-gradient(45deg, color-mix(in oklab, var(--color-lago-200) 45%, transparent) 25%, transparent 25%);
   background-size: 28px 28px;
-  background-position: 0 0, 14px 0, 14px -14px, 0 14px;
+  background-position:
+    0 0,
+    14px 0,
+    14px -14px,
+    0 14px;
 }
 
 /* Mapa del directorio de comercios */
-.marcador-numero { min-width: 30px; justify-content: center; font-size: 14px; }
-.popup-foto { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; margin-bottom: 8px; }
-.popup-tienda .popup-mas { margin-right: 12px; font-weight: 600; }
+.marcador-numero {
+  min-width: 30px;
+  justify-content: center;
+  font-size: 14px;
+}
+.popup-foto {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+.popup-tienda .popup-mas {
+  margin-right: 12px;
+  font-weight: 600;
+}
 
 /* Cabecera del directorio: rombos andinos tenues sobre el azul lago */
 .fondo-directorio::before {
@@ -355,54 +501,92 @@
   inset: 0;
   opacity: 0.09;
   background-image:
-    linear-gradient(135deg, #fff 25%, transparent 25%),
-    linear-gradient(225deg, #fff 25%, transparent 25%),
-    linear-gradient(315deg, #fff 25%, transparent 25%),
-    linear-gradient(45deg, #fff 25%, transparent 25%);
+    linear-gradient(135deg, #fff 25%, transparent 25%), linear-gradient(225deg, #fff 25%, transparent 25%),
+    linear-gradient(315deg, #fff 25%, transparent 25%), linear-gradient(45deg, #fff 25%, transparent 25%);
   background-size: 34px 34px;
-  background-position: 0 0, 17px 0, 17px -17px, 0 17px;
+  background-position:
+    0 0,
+    17px 0,
+    17px -17px,
+    0 17px;
   mask-image: linear-gradient(to left, #000, transparent 70%);
   pointer-events: none;
 }
 
 /* ---------- Retroalimentación: carga, aparición y conteos ---------- */
 @keyframes brillo {
-  from { background-position: 150% 0; }
-  to { background-position: -50% 0; }
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
 }
 .esqueleto {
   background-color: color-mix(in oklab, var(--color-piedra-200) 70%, transparent);
-  background-image: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.55) 50%, transparent 100%);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--brillo-esqueleto, rgb(255 255 255 / 0.55)) 50%,
+    transparent 100%
+  );
   background-size: 200% 100%;
   background-repeat: no-repeat;
   animation: brillo 1.4s ease-in-out infinite;
 }
 @keyframes aparecer-pop {
-  from { transform: scale(0.6); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
-.animar-pop { animation: aparecer-pop 260ms var(--ease-salida) both; }
+.animar-pop {
+  animation: aparecer-pop 260ms var(--ease-salida) both;
+}
 @keyframes latido {
-  0% { transform: scale(1); }
-  40% { transform: scale(1.18); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
-.animar-latido { animation: latido 320ms var(--ease-salida); }
+.animar-latido {
+  animation: latido 320ms var(--ease-salida);
+}
 
 /* Revelado al entrar en pantalla (components/ui/revelar.tsx) */
-.revelar-pendiente { opacity: 0; transform: translateY(8px); }
+.revelar-pendiente {
+  opacity: 0;
+  transform: translateY(8px);
+}
 .revelar-visible {
   opacity: 1;
   transform: none;
-  transition: opacity 300ms var(--ease-salida), transform 300ms var(--ease-salida);
+  transition:
+    opacity 300ms var(--ease-salida),
+    transform 300ms var(--ease-salida);
   transition-delay: var(--retraso, 0ms);
 }
 
 /* Barra de progreso de navegación */
 @keyframes progreso-navegacion {
-  0% { transform: scaleX(0); }
-  40% { transform: scaleX(0.55); }
-  100% { transform: scaleX(0.92); }
+  0% {
+    transform: scaleX(0);
+  }
+  40% {
+    transform: scaleX(0.55);
+  }
+  100% {
+    transform: scaleX(0.92);
+  }
 }
 .progreso-navegacion {
   transform-origin: left;
@@ -424,28 +608,253 @@
   /* Alinea el primer elemento con el borde izquierdo de .contenedor */
   --margen-carrusel: 1rem;
 }
-@media (min-width: 640px) { .carrusel { --margen-carrusel: 1.5rem; } }
+@media (min-width: 640px) {
+  .carrusel {
+    --margen-carrusel: 1.5rem;
+  }
+}
 /* Misma cuenta que .contenedor-ancho (max-w-[88rem] + lg:px-8) */
-@media (min-width: 1024px) { .carrusel { --margen-carrusel: max(2rem, calc((100% - 88rem) / 2 + 2rem)); } }
-.carrusel::-webkit-scrollbar { display: none; }
-.carrusel > * { scroll-snap-align: start; }
-.carrusel > * > * { width: 100%; }
-.carrusel:focus-visible { outline-offset: -3px; }
-@media (min-width: 640px) { .carrusel { grid-auto-columns: 16rem; } }
-@media (min-width: 1024px) { .carrusel { grid-auto-columns: 17rem; } }
+@media (min-width: 1024px) {
+  .carrusel {
+    --margen-carrusel: max(2rem, calc((100% - 88rem) / 2 + 2rem));
+  }
+}
+.carrusel::-webkit-scrollbar {
+  display: none;
+}
+.carrusel > * {
+  scroll-snap-align: start;
+}
+.carrusel > * > * {
+  width: 100%;
+}
+.carrusel:focus-visible {
+  outline-offset: -3px;
+}
+@media (min-width: 640px) {
+  .carrusel {
+    grid-auto-columns: 16rem;
+  }
+}
+@media (min-width: 1024px) {
+  .carrusel {
+    grid-auto-columns: 17rem;
+  }
+}
 
 /* Mientras un filtro actualiza la lista: se atenúa (sin bloquear) y luego vuelve */
-[data-lista] { transition: opacity var(--duracion) var(--ease-salida); }
-main:has([data-actualizando]) [data-lista] { opacity: 0.55; }
+[data-lista] {
+  transition: opacity var(--duracion) var(--ease-salida);
+}
+main:has([data-actualizando]) [data-lista] {
+  opacity: 0.55;
+}
 
 /* Anillo de progreso que se llena al cargar (paneles) */
 @keyframes llenar-anillo {
-  from { stroke-dashoffset: var(--total); }
+  from {
+    stroke-dashoffset: var(--total);
+  }
 }
-.anillo-progreso { animation: llenar-anillo 900ms var(--ease-salida) both; animation-delay: 150ms; }
+.anillo-progreso {
+  animation: llenar-anillo 900ms var(--ease-salida) both;
+  animation-delay: 150ms;
+}
 
 /* Barra de progreso que crece al cargar */
 @keyframes crecer-barra {
-  from { transform: scaleX(0); }
+  from {
+    transform: scaleX(0);
+  }
 }
-.barra-crece { transform-origin: left; animation: crecer-barra 700ms var(--ease-salida) both; animation-delay: 120ms; }
+.barra-crece {
+  transform-origin: left;
+  animation: crecer-barra 700ms var(--ease-salida) both;
+  animation-delay: 120ms;
+}
+
+/* =====================================================================
+   Modo oscuro
+   Se activa con data-tema="oscuro" en <html> (preferencia guardada o la del sistema).
+   Remapea las variables: los neutros se invierten, los acentos se aclaran para leerse
+   sobre fondo oscuro, y "white" pasa a ser la superficie (por eso el texto "blanco" sobre
+   un acento queda oscuro: los botones son acento claro con texto oscuro).
+   Las zonas que siempre son oscuras (portada con foto, bandas) llevan .tema-original
+   y conservan la paleta clara; .tema-reaplicar vuelve al tema dentro de ellas.
+   ===================================================================== */
+@custom-variant dark (&:where([data-tema="oscuro"], [data-tema="oscuro"] *));
+
+:root[data-tema="oscuro"],
+.zona-tinta,
+[data-tema="oscuro"] .tema-original .tema-reaplicar {
+  color-scheme: dark;
+  --color-piedra-50: #0a0c0e;
+  --color-piedra-100: #171a1e;
+  --color-piedra-200: #21252a;
+  --color-piedra-300: #2e3339;
+  --color-piedra-400: #4a5158;
+  --color-piedra-500: #7d858e;
+  --color-piedra-600: #9ca3ab;
+  --color-piedra-700: #bcc2c8;
+  --color-piedra-800: #d9dde1;
+  --color-piedra-900: #eff1f3;
+  --color-piedra-950: #fafbfc;
+  --color-lago-50: #0b2032;
+  --color-lago-100: #0f2b42;
+  --color-lago-200: #153a58;
+  --color-lago-300: #1d5078;
+  --color-lago-400: #2b6da2;
+  --color-lago-500: #4c90c6;
+  --color-lago-600: #79b3e0;
+  --color-lago-700: #95c5ea;
+  --color-lago-800: #b0d5f1;
+  --color-lago-900: #cde4f6;
+  --color-lago-950: #e7f2fb;
+  --color-cielo-50: #0a2328;
+  --color-cielo-100: #0e3037;
+  --color-cielo-200: #13414a;
+  --color-cielo-300: #1a5965;
+  --color-cielo-400: #23778a;
+  --color-cielo-500: #3aa0b5;
+  --color-cielo-600: #62c0d2;
+  --color-cielo-700: #86d2e0;
+  --color-cielo-800: #a8e0ea;
+  --color-cielo-900: #c8ecf2;
+  --color-exito-50: #0f2619;
+  --color-exito-100: #163522;
+  --color-exito-600: #5fc48b;
+  --color-exito-700: #86d6a7;
+  --color-aviso-50: #2a2010;
+  --color-aviso-100: #3d2e13;
+  --color-aviso-600: #e2a63c;
+  --color-aviso-700: #edbf68;
+  --color-error-50: #2f1513;
+  --color-error-100: #45201c;
+  --color-error-600: #f27a70;
+  --color-error-700: #f69b92;
+  --color-white: #121518;
+  --color-estrella: #e8b23f;
+  --color-whatsapp: #5bcf8f;
+  --color-whatsapp-oscuro: #7fdca8;
+  --color-borde: rgb(230 236 242 / 0.09);
+  --color-borde-fuerte: rgb(230 236 242 / 0.16);
+  --shadow-tarjeta: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-elevada: 0 12px 32px -12px rgb(0 0 0 / 0.7), 0 2px 6px -2px rgb(0 0 0 / 0.4);
+  --shadow-flotante: 0 20px 48px -16px rgb(0 0 0 / 0.8), 0 4px 12px -4px rgb(0 0 0 / 0.45);
+  --brillo-esqueleto: rgb(255 255 255 / 0.05);
+}
+
+/* Zonas siempre oscuras por su fondo (foto, banda de color): conservan la paleta clara
+   para que el texto blanco y los chips claros sigan funcionando en modo oscuro */
+[data-tema="oscuro"] .tema-original {
+  color-scheme: light;
+  --color-piedra-50: #f7f8f9;
+  --color-piedra-100: #eff1f3;
+  --color-piedra-200: #e2e5e9;
+  --color-piedra-300: #cbd0d6;
+  --color-piedra-400: #9ea5ad;
+  --color-piedra-500: #6e767f;
+  --color-piedra-600: #555c64;
+  --color-piedra-700: #3e444a;
+  --color-piedra-800: #282c31;
+  --color-piedra-900: #111417;
+  --color-piedra-950: #07080a;
+  --color-lago-50: #ebf4fb;
+  --color-lago-100: #d2e6f5;
+  --color-lago-200: #a6cdeb;
+  --color-lago-300: #6daedd;
+  --color-lago-400: #3a8dc8;
+  --color-lago-500: #1c71ad;
+  --color-lago-600: #115d94;
+  --color-lago-700: #0c4c7c;
+  --color-lago-800: #0a3f67;
+  --color-lago-900: #093354;
+  --color-lago-950: #051f35;
+  --color-cielo-50: #eaf8fa;
+  --color-cielo-100: #cdeff3;
+  --color-cielo-200: #9fdfe8;
+  --color-cielo-300: #65c8d8;
+  --color-cielo-400: #30abc1;
+  --color-cielo-500: #1590a6;
+  --color-cielo-600: #0e7689;
+  --color-cielo-700: #0c5f6f;
+  --color-cielo-800: #0c4d5a;
+  --color-cielo-900: #0b3f4a;
+  --color-exito-50: #e8f5ee;
+  --color-exito-100: #cbe8d7;
+  --color-exito-600: #23804f;
+  --color-exito-700: #1b6b41;
+  --color-aviso-50: #fdf3dc;
+  --color-aviso-100: #f9e2ad;
+  --color-aviso-600: #a46500;
+  --color-aviso-700: #865200;
+  --color-error-50: #fdecea;
+  --color-error-100: #f8d0cb;
+  --color-error-600: #c8352b;
+  --color-error-700: #a82a22;
+  --color-white: #fff;
+  --color-estrella: #b47c00;
+  --color-whatsapp: #157a45;
+  --color-whatsapp-oscuro: #0f5f35;
+  --color-borde: rgb(10 14 20 / 0.09);
+  --color-borde-fuerte: rgb(10 14 20 / 0.16);
+  --shadow-tarjeta: 0 1px 2px rgb(10 14 20 / 0.05);
+  --shadow-elevada: 0 12px 32px -12px rgb(10 14 20 / 0.2), 0 2px 6px -2px rgb(10 14 20 / 0.06);
+  --shadow-flotante: 0 20px 48px -16px rgb(10 14 20 / 0.28), 0 4px 12px -4px rgb(10 14 20 / 0.08);
+}
+
+/* Zona tinta: cabecera y pie. Usa la paleta oscura sobre la pizarra del lago, en ambos modos.
+   Como la tinta ya no es negro puro, los fondos internos (campos, hover, chips) se elevan
+   un paso por encima de ella en vez de hundirse, y el texto baja un punto de brillo */
+.zona-tinta {
+  --color-white: #232b35;
+  --color-piedra-50: #222a34;
+  --color-piedra-100: #29323d;
+  --color-piedra-200: #323c48;
+  --color-piedra-300: #3e4955;
+  --color-piedra-500: #8a929b;
+  --color-piedra-900: #e6e9ed;
+  --color-piedra-950: #f3f5f7;
+  --color-borde: rgb(230 236 242 / 0.12);
+  --color-borde-fuerte: rgb(230 236 242 / 0.2);
+}
+@layer components {
+  .zona-tinta {
+    color: var(--color-piedra-900);
+  }
+}
+
+/* Las fotos pierden un poco de brillo para no deslumbrar */
+[data-tema="oscuro"] img:not(.tema-original img) {
+  filter: brightness(0.92);
+}
+/* Mapa: teselas en versión nocturna */
+[data-tema="oscuro"] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6);
+}
+[data-tema="oscuro"] .leaflet-container {
+  background: var(--color-piedra-100);
+}
+
+/* Cambio de tema sin destellos: transición breve de colores en toda la página */
+html.cambiando-tema,
+html.cambiando-tema * {
+  transition:
+    background-color 250ms var(--ease-salida),
+    border-color 250ms var(--ease-salida),
+    color 250ms var(--ease-salida) !important;
+}
+
+/* Obligatorio vacío detectado antes de enviar (ErroresFormulario) */
+[data-falta="true"] {
+  border-color: var(--color-error-600) !important;
+}
+/* Mensaje junto al campo (no solo color): se muestra hasta que se escribe algo */
+:is(div, label):has(> [data-falta="true"])::after {
+  content: "Este dato es obligatorio.";
+  display: block;
+  margin-top: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-error-700);
+}

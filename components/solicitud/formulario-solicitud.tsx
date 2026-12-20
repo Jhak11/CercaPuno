@@ -1,5 +1,6 @@
 "use client";
 
+import { ErroresFormulario } from "@/components/formularios/errores-formulario";
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Eye, EyeOff, Megaphone, PhoneOff, Users } from "lucide-react";
@@ -210,6 +211,7 @@ export function FormularioSolicitud({
         </p>
       </div>
 
+      <ErroresFormulario estado={estado} />
       <div>
         <Boton
           type="submit"

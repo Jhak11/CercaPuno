@@ -1,5 +1,6 @@
 "use client";
 
+import { ErroresFormulario } from "@/components/formularios/errores-formulario";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Eye, EyeOff, ShoppingBag, Store, TriangleAlert } from "lucide-react";
@@ -60,6 +61,7 @@ export function FormularioIngreso({ siguiente }: { siguiente: string }) {
         error={estado.errores?.email}
       />
       <CampoContrasena autoComplete="current-password" error={estado.errores?.password} />
+      <ErroresFormulario estado={estado} />
       <Boton type="submit" tamano="lg" className="w-full" cargando={pendiente} textoCargando="Ingresando…">
         Ingresar
       </Boton>
@@ -154,6 +156,7 @@ export function FormularioRegistro({
       />
       <CampoContrasena autoComplete="new-password" error={estado.errores?.password} ayuda="Mínimo 8 caracteres." />
 
+      <ErroresFormulario estado={estado} />
       <Boton type="submit" tamano="lg" className="w-full" cargando={pendiente} textoCargando="Creando cuenta…">
         Crear cuenta
       </Boton>

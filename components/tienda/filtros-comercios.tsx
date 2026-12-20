@@ -118,8 +118,22 @@ export function FiltrosComercios({
               value={texto}
               onChange={(e) => escribir(e.target.value)}
               placeholder="Nombre o lo que vende"
-              className={clasesInput(false, "pl-9")}
+              className={clasesInput(false, "pl-9 pr-11 [&::-webkit-search-cancel-button]:hidden")}
             />
+            {texto && (
+              <button
+                type="button"
+                onClick={() => {
+                  clearTimeout(temporizador.current);
+                  setTexto("");
+                  ir({ q: "" });
+                }}
+                aria-label="Borrar búsqueda"
+                className="absolute right-1.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-lg text-piedra-500 hover:bg-piedra-100 hover:text-piedra-800"
+              >
+                <X aria-hidden className="size-4" />
+              </button>
+            )}
           </div>
         </div>
         <div className="w-[calc(50%-0.375rem)] sm:w-48">

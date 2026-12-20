@@ -75,7 +75,7 @@ export function MapaComercios({ comercios, usuario }: { comercios: Comercio[]; u
 
       <div>
         <h2 className="sr-only">Comercios en el mapa</h2>
-        <ol ref={lista} className="grid gap-2 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-1">
+        <ol ref={lista} className="grid border-t border-borde lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-1">
           {enMapa.map((c) => {
             const activo = c.id === seleccionado || c.id === resaltado;
             return (
@@ -85,8 +85,8 @@ export function MapaComercios({ comercios, usuario }: { comercios: Comercio[]; u
                 onPointerEnter={() => setResaltado(c.id)}
                 onPointerLeave={() => setResaltado(null)}
                 className={cn(
-                  "flex min-w-0 gap-3 rounded-tarjeta border bg-white p-2.5 interactivo motion-reduce:transition-none",
-                  activo ? "border-lago-600 ring-1 ring-lago-600" : "border-borde",
+                  "flex min-w-0 gap-3 border-b border-borde px-2 py-3 interactivo motion-reduce:transition-none",
+                  activo ? "bg-lago-50 shadow-[inset_3px_0_0_var(--color-lago-600)]" : "hover:bg-piedra-100/60",
                 )}
               >
                 <button

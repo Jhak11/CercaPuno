@@ -6,7 +6,7 @@ export type TamanoBoton = "sm" | "md" | "lg" | "icono";
 
 const variantes: Record<VarianteBoton, string> = {
   primario: "bg-lago-700 text-white shadow-tarjeta hover:bg-lago-800 hover:shadow-elevada active:bg-lago-900",
-  acento: "bg-adobe-600 text-white shadow-tarjeta hover:bg-adobe-700 hover:shadow-elevada active:bg-adobe-800",
+  acento: "bg-piedra-950 text-white shadow-tarjeta hover:bg-piedra-800 hover:shadow-elevada active:bg-piedra-900",
   secundario: "bg-white text-piedra-900 border border-borde-fuerte hover:bg-piedra-50 hover:border-piedra-400",
   fantasma: "text-piedra-800 hover:bg-piedra-900/5 active:bg-piedra-900/10",
   whatsapp: "bg-whatsapp text-white shadow-tarjeta hover:bg-whatsapp-oscuro hover:shadow-elevada",

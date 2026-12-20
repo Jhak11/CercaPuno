@@ -66,27 +66,20 @@ async function Ficha({ params }: { params: PageProps<"/producto/[id]">["params"]
         ]}
       />
 
-      {/* 12 columnas: galería ancha (7) a la izquierda; la caja de compra (5) queda fija al bajar */}
+      {/* Patrón de foto fija (como Mercari): en escritorio la galería (7 col.) queda fija y solo se desplaza
+          la información (5 col.). Al terminar la información termina la fila del grid y la foto se suelta. */}
       <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
-        <div className="space-y-10 lg:col-span-7">
+        <div className="lg:sticky lg:top-[5.5rem] lg:col-span-7 lg:self-start">
           <GaleriaProducto
             fotos={[p.foto_url, ...p.fotos_extra].filter((f): f is string => !!f)}
             alt={p.nombre}
             icono={p.categoria_icono}
           />
-
-          <section aria-labelledby="t-caracteristicas" className="hidden lg:block">
-            <Caracteristicas p={p} />
-          </section>
-
-          <section aria-labelledby="t-ubicacion" className="hidden lg:block">
-            <Ubicacion p={p} />
-          </section>
         </div>
 
-        <div className="lg:col-span-5">
-          <div className="lg:sticky lg:top-24">
-            <div className="rounded-[1.25rem] border border-borde bg-white p-5 shadow-tarjeta sm:p-6">
+        <div className="space-y-10 lg:col-span-5">
+          <div>
+            <div className="border-y border-borde py-5 sm:py-6">
               <InsigniaDisponibilidad estado={p.disponibilidad} completa className="text-sm" />
               <h1 className="mt-3 text-titulo font-semibold">{p.nombre}</h1>
               <p className="mt-4 text-4xl font-bold tabular-nums tracking-tight text-piedra-900">
@@ -123,18 +116,20 @@ async function Ficha({ params }: { params: PageProps<"/producto/[id]">["params"]
                 className="mt-3 w-full sm:w-auto"
               />
             </div>
+          </div>
 
+          {/* Una sola copia (antes se repetían para escritorio y móvil): el orden del DOM sirve a ambos.
+              Primero lo que describe al producto; luego, juntos, quién lo vende y dónde está */}
+          <section aria-labelledby="t-caracteristicas">
+            <Caracteristicas p={p} />
+          </section>
+          <div className="space-y-6">
             <TarjetaTiendaFicha p={p} />
+            <section aria-labelledby="t-ubicacion">
+              <Ubicacion p={p} />
+            </section>
           </div>
         </div>
-
-        {/* En móvil y tablet, características y mapa van después de la compra */}
-        <section aria-labelledby="t-caracteristicas-m" className="lg:hidden">
-          <Caracteristicas p={p} id="t-caracteristicas-m" />
-        </section>
-        <section aria-labelledby="t-ubicacion-m" className="lg:hidden">
-          <Ubicacion p={p} id="t-ubicacion-m" />
-        </section>
       </div>
 
       {/* Enlaces relacionados */}
@@ -142,7 +137,7 @@ async function Ficha({ params }: { params: PageProps<"/producto/[id]">["params"]
         <Relacionados p={p} />
       </Suspense>
 
-      <aside className="mt-16 flex flex-col items-start gap-4 rounded-tarjeta border border-adobe-100 bg-adobe-50 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <aside className="mt-16 flex flex-col items-start gap-4 rounded-tarjeta border border-cielo-100 bg-cielo-50 p-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-piedra-800">
           <strong className="font-semibold">¿No es exactamente lo que buscas?</strong> Pide el producto y los comercios
           te responden.
@@ -173,10 +168,10 @@ async function Ficha({ params }: { params: PageProps<"/producto/[id]">["params"]
   );
 }
 
-function Caracteristicas({ p, id = "t-caracteristicas" }: { p: ProductoDetalle; id?: string }) {
+function Caracteristicas({ p }: { p: ProductoDetalle }) {
   return (
     <>
-      <h2 id={id} className="text-seccion font-semibold">
+      <h2 id="t-caracteristicas" className="text-seccion font-semibold">
         Características
       </h2>
       <p className="mt-3 max-w-prose whitespace-pre-line text-piedra-800">
@@ -201,10 +196,10 @@ function Caracteristicas({ p, id = "t-caracteristicas" }: { p: ProductoDetalle; 
   );
 }
 
-function Ubicacion({ p, id = "t-ubicacion" }: { p: ProductoDetalle; id?: string }) {
+function Ubicacion({ p }: { p: ProductoDetalle }) {
   return (
     <>
-      <h2 id={id} className="mb-3 text-seccion font-semibold">
+      <h2 id="t-ubicacion" className="mb-3 text-seccion font-semibold">
         Ubicación del comercio
       </h2>
       <MapaTienda
@@ -227,18 +222,18 @@ async function Guardar({ productoId, soloIcono = false }: { productoId: string; 
 
 function TarjetaTiendaFicha({ p }: { p: ProductoDetalle }) {
   return (
-    <TarjetaEnlace className="mt-4 flex-col p-5">
+    <TarjetaEnlace className="flex-col p-5">
       <p className="text-meta font-semibold uppercase text-piedra-500">Lo vende</p>
       <div className="mt-1.5 flex items-center justify-between gap-3">
         <h2 className="flex min-w-0 items-center gap-2 font-sans text-lg font-semibold">
-          <Store aria-hidden className="size-5 shrink-0 text-adobe-600" />
+          <Store aria-hidden className="size-5 shrink-0 text-cielo-600" />
           <EnlaceTarjeta href={`/comercios/${p.tienda_slug}`} className="truncate">
             {p.tienda}
           </EnlaceTarjeta>
         </h2>
         <span className="relative z-10 shrink-0">
-          <Suspense fallback={<Esqueleto className="size-11 rounded-xl" />}>
-            <AccionMisTiendas tienda={{ id: p.tienda_id, nombre: p.tienda }} soloIcono />
+          <Suspense fallback={<Esqueleto className="h-11 w-28 rounded-xl" />}>
+            <AccionMisTiendas tienda={{ id: p.tienda_id, nombre: p.tienda }} tamano="md" />
           </Suspense>
         </span>
       </div>
@@ -307,7 +302,7 @@ function CargandoFicha() {
     <div aria-busy="true" aria-label="Cargando producto">
       <Esqueleto className="mb-5 h-4 w-64" />
       <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
-        <Esqueleto className="aspect-[4/3] w-full rounded-3xl lg:col-span-7" />
+        <Esqueleto className="aspect-square w-full rounded-3xl sm:aspect-[4/3] lg:col-span-7 lg:max-h-[calc(100dvh-12.5rem)]" />
         <div className="space-y-4 lg:col-span-5">
           <Esqueleto className="h-7 w-48" />
           <Esqueleto className="h-10 w-4/5" />

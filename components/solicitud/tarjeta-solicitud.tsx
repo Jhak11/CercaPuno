@@ -42,8 +42,8 @@ export function TarjetaSolicitud({
   href?: string;
 }) {
   return (
-    <TarjetaEnlace className="gap-4 p-4 sm:p-5">
-      <div className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-adobe-50 text-adobe-700">
+    <TarjetaEnlace className="gap-4 rounded-none border-b border-borde px-1 py-5 hover:bg-piedra-100/50 sm:px-3">
+      <div className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-cielo-50 text-cielo-700">
         {s.foto_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={s.foto_url} alt="" className="absolute inset-0 h-full w-full object-cover" />
@@ -55,7 +55,7 @@ export function TarjetaSolicitud({
         <div className="flex flex-wrap items-center gap-2">
           {mostrarEstado && <InsigniaEstadoSolicitud estado={s.estado} />}
           {s.mia && !mostrarEstado && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-adobe-50 px-2.5 py-1 text-xs font-semibold text-adobe-800 ring-1 ring-inset ring-adobe-100">
+            <span className="inline-flex items-center gap-1 rounded-full bg-cielo-50 px-2.5 py-1 text-xs font-semibold text-cielo-800 ring-1 ring-inset ring-cielo-100">
               <UserRound aria-hidden className="size-3.5" /> Tuyo
             </span>
           )}

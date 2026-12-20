@@ -26,7 +26,7 @@ export function PortadaComercio({
   className?: string;
 }) {
   return (
-    <div className={cn("relative overflow-hidden bg-adobe-50", className)}>
+    <div className={cn("relative overflow-hidden bg-cielo-50", className)}>
       {src ? (
         <Image
           src={src}
@@ -42,7 +42,7 @@ export function PortadaComercio({
           )}
         />
       ) : (
-        <div aria-hidden className="fondo-comercio absolute inset-0 grid place-items-center text-adobe-600/70">
+        <div aria-hidden className="fondo-comercio absolute inset-0 grid place-items-center text-lago-600/70">
           <IconoCategoria nombre={icono} className="size-12" />
         </div>
       )}
@@ -63,7 +63,7 @@ export function LogoComercio({
   return (
     <span
       className={cn(
-        "relative grid shrink-0 place-items-center overflow-hidden rounded-full border-4 border-white bg-white text-adobe-700 shadow-tarjeta",
+        "relative grid shrink-0 place-items-center overflow-hidden rounded-full border-4 border-piedra-50 bg-white text-cielo-700",
         className,
       )}
     >

@@ -36,8 +36,8 @@ type PedidoDetalle = SolicitudResumen & {
 
 export function CabeceraPedido({ s, acciones }: { s: PedidoDetalle; acciones?: ReactNode }) {
   return (
-    <article className="grid gap-6 rounded-3xl border border-borde bg-white p-5 sm:grid-cols-[200px_1fr] sm:p-7">
-      <div className="relative grid aspect-square place-items-center overflow-hidden rounded-2xl bg-adobe-50 text-adobe-700">
+    <article className="border-y grid gap-6 border-borde py-5 sm:grid-cols-[200px_1fr] sm:py-7">
+      <div className="relative grid aspect-square place-items-center overflow-hidden rounded-2xl bg-cielo-50 text-cielo-700">
         {s.foto_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -133,16 +133,16 @@ export function ResumenPublico({
             : "Súmate con «Yo también lo busco» y te avisaremos cuando alguien responda."}
         </EstadoVacio>
       ) : (
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+        <ul className="mt-4 grid border-t border-borde sm:grid-cols-2 sm:gap-x-8">
           {resumen.map((r) => (
-            <li key={r.id} className="flex flex-col rounded-tarjeta border border-borde bg-white p-4 shadow-tarjeta">
+            <li key={r.id} className="flex flex-col border-b border-borde py-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <Link
                     href={`/comercios/${r.tienda_slug}`}
                     className="flex items-center gap-2 font-semibold hover:text-lago-700 hover:underline"
                   >
-                    <Store aria-hidden className="size-4 shrink-0 text-adobe-600" />{" "}
+                    <Store aria-hidden className="size-4 shrink-0 text-cielo-600" />{" "}
                     <span className="truncate">{r.tienda}</span>
                   </Link>
                   <p className="text-sm text-piedra-600">
@@ -152,7 +152,7 @@ export function ResumenPublico({
                 {r.precio !== null && <p className="shrink-0 text-xl font-bold">{formatearPrecio(r.precio)}</p>}
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-3">
-                <InsigniaDisponibilidad estado={r.disponibilidad} completa />
+                <InsigniaDisponibilidad estado={r.disponibilidad} completa ayuda />
                 {r.producto_id && (
                   <Link
                     href={`/producto/${r.producto_id}`}
@@ -220,16 +220,16 @@ export function RespuestasAutor({
           Los comercios de la categoría y zona que elegiste ya pueden ver tu pedido. Vuelve más tarde.
         </EstadoVacio>
       ) : (
-        <ul className="mt-4 grid gap-3">
+        <ul className="mt-4 grid border-t border-borde">
           {respuestas.map((r, i) => (
-            <li key={r.id} className="rounded-tarjeta border border-borde bg-white p-5 shadow-tarjeta">
+            <li key={r.id} className="border-b border-borde py-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <Link
                     href={`/comercios/${r.tienda_slug}`}
                     className="flex items-center gap-2 text-lg font-semibold hover:text-lago-700 hover:underline"
                   >
-                    <Store aria-hidden className="size-5 text-adobe-600" /> {r.tienda}
+                    <Store aria-hidden className="size-5 text-cielo-600" /> {r.tienda}
                   </Link>
                   <p className="text-sm text-piedra-600">
                     {r.zona} · respondió <Tiempo fecha={r.creado_en} />
@@ -244,7 +244,7 @@ export function RespuestasAutor({
               </div>
               <p className="mt-3 whitespace-pre-line text-piedra-800">{r.mensaje}</p>
               <div className="mt-3 flex flex-wrap items-center gap-3">
-                <InsigniaDisponibilidad estado={r.disponibilidad} completa />
+                <InsigniaDisponibilidad estado={r.disponibilidad} completa ayuda />
                 {r.producto_id && (
                   <Link
                     href={`/producto/${r.producto_id}`}

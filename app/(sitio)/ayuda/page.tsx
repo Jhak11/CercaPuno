@@ -49,9 +49,9 @@ const MODERACION = [
 
 function Preguntas({ lista }: { lista: string[][] }) {
   return (
-    <div className="space-y-3">
+    <div className="border-t border-borde">
       {lista.map(([p, r]) => (
-        <details key={p} className="group rounded-tarjeta border border-borde bg-white p-4 open:shadow-tarjeta">
+        <details key={p} className="group border-b border-borde py-4">
           <summary className="cursor-pointer list-none font-semibold marker:hidden">
             <span className="mr-2 inline-block text-lago-700 interactivo group-open:rotate-90">›</span>
             {p}

@@ -56,7 +56,7 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/negocios/
         }}
       />
       <h1 className="mb-6 text-titulo font-semibold">Publicar producto</h1>
-      <div className="max-w-3xl rounded-[1.25rem] border border-borde bg-white shadow-tarjeta p-5 sm:p-7">
+      <div className="border-y max-w-3xl border-borde py-5 sm:py-7">
         <FormularioProducto producto={null} categorias={categorias} rubroId={tienda.rubro_id} />
       </div>
     </>

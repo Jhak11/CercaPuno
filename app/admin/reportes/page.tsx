@@ -56,7 +56,7 @@ async function Bandeja({ searchParams }: { searchParams: PageProps<"/admin/repor
       />
       <Form
         action="/admin/reportes"
-        className="animar-entrada mb-5 flex flex-wrap items-end gap-3 rounded-tarjeta border border-borde bg-white p-3 shadow-tarjeta sm:p-4"
+        className="animar-entrada mb-6 flex flex-wrap items-end gap-3 border-b border-borde pb-5"
       >
         {estado !== "pendiente" && <input type="hidden" name="estado" value={estado} />}
         <SelectFiltro
@@ -80,12 +80,12 @@ async function Bandeja({ searchParams }: { searchParams: PageProps<"/admin/repor
             : undefined}
         </EstadoVacio>
       ) : (
-        <ul className="grid gap-3">
+        <ul className="divide-y divide-borde border-y border-borde">
           {r.filas.map((g) => (
             <li key={`${g.tipo}-${g.objetivo_id}`}>
               <Link
                 href={`/admin/reportes/${g.tipo}/${g.objetivo_id}`}
-                className="flex items-center gap-4 rounded-tarjeta border border-borde bg-white p-4 group interactivo hover:border-borde-fuerte hover:shadow-elevada"
+                className="group flex items-center gap-4 px-2 py-4 interactivo hover:bg-piedra-100/60 sm:px-3"
               >
                 <span
                   className="grid size-11 shrink-0 place-items-center rounded-full bg-aviso-50 text-lg font-bold text-aviso-700"

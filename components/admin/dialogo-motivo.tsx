@@ -66,7 +66,7 @@ export function DialogoMotivo({
     >
       <Dialog.Trigger asChild>{disparador}</Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-piedra-950/40" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55" />
         <Dialog.Content className="fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-white p-6 shadow-elevada focus:outline-none">
           <Dialog.Title className="font-display text-xl font-semibold">{titulo}</Dialog.Title>
           <Dialog.Description className="mt-2 text-piedra-700">{descripcion}</Dialog.Description>

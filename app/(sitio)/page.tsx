@@ -39,7 +39,10 @@ export default function Inicio() {
 
       {/* Portada a sangre: la foto de Puno da contexto; el buscador es el protagonista */}
       {/* Con la lista de sugerencias abierta, la portada sube sobre las categorías superpuestas */}
-      <section id="portada" className="relative isolate z-0 bg-lago-900 text-white has-[[aria-expanded=true]]:z-40">
+      <section
+        id="portada"
+        className="tema-original relative isolate z-0 bg-lago-900 text-white has-[[aria-expanded=true]]:z-40"
+      >
         {/* Fondo recortado aparte: la sección no recorta la lista de sugerencias */}
         <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden">
           <Image
@@ -51,7 +54,7 @@ export default function Inicio() {
             className="animar-revelar object-cover object-[50%_88%]"
           />
           {/* Degradado: contraste AA del texto blanco sobre el cielo y la ciudad */}
-          <div className="absolute inset-0 bg-gradient-to-b from-lago-950/70 via-lago-950/35 to-piedra-950/70" />
+          <div className="absolute inset-0 bg-gradient-to-b from-lago-950/70 via-lago-950/35 to-black/70" />
         </div>
         <div className="contenedor-ancho flex min-h-[34rem] flex-col items-center justify-center pb-28 pt-14 text-center sm:min-h-[38rem] sm:pb-36 lg:min-h-[42rem]">
           <p className="animar-entrada mb-5 inline-flex items-center gap-2 rounded-full bg-white/12 px-3.5 py-1.5 text-sm font-medium text-white ring-1 ring-white/25 backdrop-blur">
@@ -61,7 +64,7 @@ export default function Inicio() {
             className="animar-entrada max-w-4xl text-display font-semibold text-white drop-shadow-[0_2px_16px_rgb(12_36_49/0.35)]"
             style={{ "--retraso": "60ms" } as React.CSSProperties}
           >
-            Encuentra lo que buscas <span className="text-adobe-300">antes de salir</span> de casa
+            Encuentra lo que buscas <span className="text-cielo-300">antes de salir</span> de casa
           </h1>
           <p
             className="animar-entrada mt-5 max-w-2xl text-lg text-lago-50 sm:text-xl"
@@ -71,7 +74,7 @@ export default function Inicio() {
             WhatsApp.
           </p>
           <div
-            className="animar-entrada relative z-30 mt-9 w-full max-w-2xl text-left text-piedra-900"
+            className="tema-reaplicar animar-entrada relative z-30 mt-9 w-full max-w-2xl text-left text-piedra-900"
             style={{ "--retraso": "180ms" } as React.CSSProperties}
           >
             <Suspense fallback={<BuscadorEsqueleto variante="portada" />}>
@@ -104,8 +107,8 @@ export default function Inicio() {
             </Link>
           </p>
         </div>
-        <p className="absolute right-4 top-4 hidden items-center gap-1.5 rounded-full bg-piedra-950/40 px-3 py-1.5 text-xs font-medium text-white backdrop-blur sm:right-6 sm:inline-flex lg:right-8">
-          <MapPin aria-hidden className="size-3.5 text-adobe-300" /> Puno · Lago Titicaca
+        <p className="absolute right-4 top-4 hidden items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-xs font-medium text-white backdrop-blur sm:right-6 sm:inline-flex lg:right-8">
+          <MapPin aria-hidden className="size-3.5 text-cielo-300" /> Puno · Lago Titicaca
         </p>
       </section>
 
@@ -181,7 +184,11 @@ export default function Inicio() {
       </section>
 
       {/* Franja a sangre de color: cambia el ritmo y destaca un estado del sistema (abierto ahora) */}
-      <section id="abiertos" aria-labelledby="t-abiertas" className="seccion scroll-mt-20 bg-lago-900 text-white">
+      <section
+        id="abiertos"
+        aria-labelledby="t-abiertas"
+        className="tema-original seccion scroll-mt-20 bg-lago-900 text-white"
+      >
         <div className="contenedor-ancho">
           <div className="mb-6 flex items-end justify-between gap-4">
             <div className="min-w-0">
@@ -223,14 +230,14 @@ export default function Inicio() {
 
       {/* Puente hacia la búsqueda inversa */}
       <section className="contenedor-ancho pt-14 sm:pt-18 lg:pt-22">
-        <Revelar className="grid items-center gap-6 rounded-[1.5rem] bg-adobe-600 p-8 text-white sm:p-10 md:grid-cols-[1fr_auto] lg:p-12">
+        <Revelar className="tema-original fondo-directorio relative isolate grid items-center gap-6 overflow-hidden rounded-[1.5rem] bg-tinta p-8 text-white sm:p-10 md:grid-cols-[1fr_auto] lg:p-12">
           <div>
             <h2 className="text-seccion font-semibold text-white">¿No encuentras lo que necesitas?</h2>
-            <p className="mt-2 max-w-xl text-adobe-50">
+            <p className="mt-2 max-w-xl text-piedra-300">
               Publica un pedido con lo que buscas. Los comercios de Puno que lo tengan te responderán con su precio.
             </p>
           </div>
-          <Link href="/pedidos/nuevo" className={clasesBoton("secundario", "lg", "border-transparent text-adobe-800")}>
+          <Link href="/pedidos/nuevo" className={clasesBoton("secundario", "lg", "border-transparent text-piedra-900")}>
             <Megaphone /> Hacer un pedido
           </Link>
         </Revelar>
@@ -241,7 +248,7 @@ export default function Inicio() {
         <ol className="grid gap-5 md:grid-cols-3 lg:gap-8">
           {PASOS.map(({ Icono, titulo, texto }, i) => (
             <Revelar key={titulo} como="li" retraso={i * 80} className="relative border-t-2 border-piedra-900/80 pt-5">
-              <span aria-hidden className="font-display text-6xl font-semibold leading-none text-adobe-500/90">
+              <span aria-hidden className="font-display text-6xl font-semibold leading-none text-lago-500/90">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <h3 className="mt-4 flex items-center gap-2 font-sans text-lg font-semibold">
@@ -308,7 +315,10 @@ async function Categorias() {
 function TileCategoria({ categoria: c, grande = false }: { categoria: CategoriaConHijas; grande?: boolean }) {
   return (
     <TarjetaEnlace
-      className={cn("isolate flex-col justify-end bg-piedra-900 text-white", grande ? "h-44 sm:h-56" : "h-32 sm:h-36")}
+      className={cn(
+        "tema-original isolate flex-col justify-end bg-piedra-900 text-white",
+        grande ? "h-44 sm:h-56" : "h-32 sm:h-36",
+      )}
     >
       {c.imagen_url ? (
         <Image
@@ -320,7 +330,7 @@ function TileCategoria({ categoria: c, grande = false }: { categoria: CategoriaC
           className="-z-10 object-cover transition-transform duration-500 ease-(--ease-salida) group-hover:scale-[1.05]"
         />
       ) : (
-        <span aria-hidden className="fondo-comercio absolute inset-0 -z-10 grid place-items-center text-adobe-600/60">
+        <span aria-hidden className="fondo-comercio absolute inset-0 -z-10 grid place-items-center text-lago-600/60">
           <IconoCategoria nombre={c.icono} className={grande ? "size-16" : "size-10"} />
         </span>
       )}
@@ -328,7 +338,7 @@ function TileCategoria({ categoria: c, grande = false }: { categoria: CategoriaC
         aria-hidden
         className={cn(
           "absolute inset-0 -z-10 bg-gradient-to-t",
-          c.imagen_url ? "from-piedra-950/85 via-piedra-950/35 to-transparent" : "from-piedra-950/70 to-transparent",
+          c.imagen_url ? "from-black/85 via-piedra-950/35 to-transparent" : "from-black/70 to-transparent",
         )}
       />
       <div className={cn("flex items-end justify-between gap-3", grande ? "p-5" : "p-3.5")}>
@@ -369,7 +379,7 @@ function TileCategoria({ categoria: c, grande = false }: { categoria: CategoriaC
         <span
           aria-hidden
           className={cn(
-            "grid shrink-0 place-items-center rounded-full bg-white text-piedra-900 interactivo group-hover:translate-x-0.5 group-hover:bg-adobe-500 group-hover:text-white",
+            "grid shrink-0 place-items-center rounded-full bg-white text-piedra-900 interactivo group-hover:translate-x-0.5 group-hover:bg-cielo-500 group-hover:text-white",
             grande ? "size-10" : "size-7",
           )}
         >
@@ -450,7 +460,7 @@ async function Vitrina({
   );
 }
 
-/** Invitación a comerciantes: banda a sangre en tono adobe claro con el patrón andino. */
+/** Invitación a comerciantes: banda a sangre en tono cielo claro con el patrón andino. */
 function BannerNegocios() {
   const fotos = [
     {
@@ -470,12 +480,12 @@ function BannerNegocios() {
     <section
       id="negocios"
       aria-labelledby="t-negocios"
-      className="relative isolate scroll-mt-20 overflow-hidden border-t border-borde bg-adobe-50"
+      className="relative isolate scroll-mt-20 overflow-hidden border-t border-borde bg-cielo-50"
     >
       <PatronAndino />
       <div className="contenedor-ancho grid items-center gap-10 py-14 sm:py-18 lg:grid-cols-12 lg:py-22">
         <div className="lg:col-span-5 lg:col-start-2">
-          <p className="text-meta font-semibold uppercase text-adobe-700">CercaPuno Negocios</p>
+          <p className="text-meta font-semibold uppercase text-cielo-700">CercaPuno Negocios</p>
           <h2 id="t-negocios" className="mt-3 text-titulo font-semibold">
             Abre tu comercio a más búsquedas
           </h2>
@@ -486,7 +496,7 @@ function BannerNegocios() {
             <Link href="/registro?rol=comerciante" className={clasesBoton("acento", "lg")}>
               Registrar mi comercio <ArrowRight />
             </Link>
-            <Link href="/ayuda" className="enlace font-medium text-adobe-800">
+            <Link href="/ayuda" className="enlace font-medium text-cielo-800">
               ¿Cómo funciona para comercios?
             </Link>
           </div>
@@ -537,10 +547,10 @@ function PatronAndino() {
           <path
             d="M28 4 L52 28 L28 52 L4 28 Z M28 16 L40 28 L28 40 L16 28 Z"
             fill="none"
-            stroke="#1a5267"
+            stroke="#1c71ad"
             strokeWidth="2"
           />
-          <rect x="25" y="25" width="6" height="6" fill="#b5461f" />
+          <rect x="25" y="25" width="6" height="6" fill="#5fc3e4" />
         </pattern>
       </defs>
       <rect width="100%" height="100%" fill="url(#andino)" />

@@ -362,3 +362,48 @@ Al terminar cada lote: `tsc`, `eslint`, build, capturas en 360 y 1440 px, y revi
 | Vistas de trabajo | Todas usan `TituloPanel`; listas con sombra mínima, filas que responden al cursor y enlaces con subrayado animado; filtros de disponibilidad con conteo; control de stock con pulsado e ícono que "salta" al cambiar; cupo con barra que crece; pestañas de admin como control segmentado. |
 | Estado del sistema | Los filtros (GET) navegan en cliente con `next/form` y activan la barra de progreso de navegación; sin carga si los filtros no cambian. |
 | Ejes | Paneles y su cabecera en `contenedor-ancho`; riel de 240 px. |
+
+## 8. Estilo de líneas y modo oscuro
+
+**Menos tarjetas, más filetes.**
+- Las tarjetas de producto y de comercio ya no tienen caja: la foto lleva su propio redondeo y el texto se separa con un filete. El significante "Ver … →" se mantiene.
+- Pedidos, listas de los paneles, secciones de detalle y formularios se separan con líneas (`border-y` / `divide-y`) en lugar de cajas con fondo y sombra.
+- Los indicadores de los paneles forman una rejilla de filetes de 1 px.
+- El menú lateral de los paneles queda separado por una línea vertical.
+- Las pestañas de Admin se marcan subrayadas.
+- Se conservan como superficies solo los elementos flotantes (menús, modales, bandeja del comparador), los avisos de color y la banda de bienvenida.
+
+**Modo oscuro** (`components/ui/tema.tsx` y el final de `app/globals.css`).
+- Se activa con `data-tema="oscuro"` en `<html>`. Un script en `<head>` aplica la preferencia guardada, o la del sistema, antes de pintar, así que no hay destello.
+- Hay un botón sol/luna en las cabeceras y un selector Claro / Oscuro / Sistema en el menú de cuenta y en el pie de página. La preferencia se sincroniza entre pestañas.
+- Se remapean las variables:
+  - los neutros se invierten;
+  - los acentos se aclaran para leerse sobre fondo oscuro;
+  - `white` pasa a ser la superficie, por eso los botones son acento claro con texto oscuro.
+- Las zonas siempre oscuras (portada con foto, bandas, mosaicos de categoría) llevan `.tema-original`; el buscador de la portada lleva `.tema-reaplicar`.
+- Los velos de foto y de los modales usan negro real.
+- Las fotos bajan un poco de brillo y el mapa usa teselas nocturnas.
+
+## 9. Identidad "Titicaca" (paleta para ambos modos)
+
+La paleta se define una sola vez con los mismos nombres y dos juegos de valores: claro en `@theme` y oscuro en el bloque `:root[data-tema="oscuro"]`.
+
+| Token | Papel | Claro | Oscuro |
+|---|---|---|---|
+| `lago` | Identidad, acción, enlaces | Azul profundo del Titicaca (700 `#0c4c7c`) | Azul claro (700 `#95c5ea`, texto oscuro encima) |
+| `piedra` | Neutros: bruma fría del lago | Fondo `#f5f7f9`, texto `#121820` | Fondo `#0d1318`, texto `#eef2f6` |
+| `adobe` | Acento cálido: atardecer sobre el lago | `#c24f17` | `#f28f5d` |
+| `tinta` | Cabecera, pie y navegación inferior | `#060a0e` | `#060a0e` |
+
+- **Contraste entre secciones.** La cabecera, el pie y la barra inferior móvil usan `.zona-tinta`: el negro del lago de noche con la paleta oscura, en ambos modos. Así separan el marco del contenido. En modo oscuro, la tinta es más profunda que el fondo del contenido.
+- **Contraste de texto (AA).** piedra-600, lago-600 y adobe-600 sobre la superficie superan 6:1 en los dos modos.
+- **Paneles.** La barra lateral ocupa toda la altura, pegada al borde izquierdo. Tiene:
+  - el título del entorno;
+  - la descripción de cada sección y sus pendientes;
+  - al pie: explorar como comprador, ayuda y el selector de tema.
+
+  El contenido usa el resto del ancho.
+
+> **Actualización:** la paleta de la sección 9 quedó reemplazada por la identidad «Titicaca»: blanco y negro con los azules del lago, sin tonos ladrillo ni naranja, y títulos en Bricolage Grotesque. Ver `docs/IdentidadVisual.md`.
+
+> **Correcciones de usabilidad (ronda 1):** el deshacer de las búsquedas, las migas, los errores de formulario visibles, la economía visual (un solo "Cómo llegar" y un solo control de tema), los significantes falsos y el contraste del carrusel están en `docs/CorreccionesUsabilidad.md`.

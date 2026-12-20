@@ -28,7 +28,7 @@ export function CabeceraFija({ children }: { children: React.ReactNode }) {
   return (
     <header
       data-compacta={compacta || undefined}
-      className="group/cabecera sticky top-0 z-40 border-b border-borde bg-piedra-50/95 backdrop-blur interactivo data-[compacta]:shadow-tarjeta"
+      className="group/cabecera sticky top-0 z-40 zona-tinta border-b border-borde bg-tinta/95 backdrop-blur interactivo data-[compacta]:shadow-elevada"
     >
       {children}
     </header>

@@ -84,7 +84,7 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/admin/tiendas
       {r.filas.length === 0 ? (
         <EstadoVacio icono={<Store />} titulo="No hay comercios con esos filtros" />
       ) : (
-        <ul className="divide-y divide-borde rounded-tarjeta border border-borde bg-white animar-entrada shadow-tarjeta overflow-hidden">
+        <ul className="divide-y divide-borde border-y border-borde animar-entrada">
           {r.filas.map((t) => (
             <li key={t.id}>
               <Link

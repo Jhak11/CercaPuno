@@ -29,7 +29,7 @@ async function Lista() {
         <EditorZona />
       </TituloAdmin>
       <PestanasTaxonomia activa="zonas" />
-      <ul className="divide-y divide-borde rounded-tarjeta border border-borde bg-white animar-entrada shadow-tarjeta overflow-hidden">
+      <ul className="divide-y divide-borde border-y border-borde animar-entrada">
         {zonas.map((z) => (
           <li key={z.id} className="flex items-center gap-3 p-3 pr-2 interactivo hover:bg-piedra-50/70">
             {z.lat !== null && z.lng !== null ? (
@@ -44,8 +44,8 @@ async function Lista() {
               </a>
             ) : (
               <span
+                aria-hidden
                 className="grid size-9 shrink-0 place-items-center rounded-lg bg-piedra-100 text-piedra-500"
-                title="Sin coordenadas"
               >
                 <MapPinOff aria-hidden className="size-4.5" />
               </span>

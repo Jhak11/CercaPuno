@@ -67,7 +67,7 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/admin/usuario
       {r.filas.length === 0 ? (
         <EstadoVacio icono={<Users />} titulo="No encontramos cuentas con esos filtros" />
       ) : (
-        <ul className="divide-y divide-borde rounded-tarjeta border border-borde bg-white animar-entrada shadow-tarjeta overflow-hidden">
+        <ul className="divide-y divide-borde border-y border-borde animar-entrada">
           {r.filas.map((u) => (
             <li key={u.id}>
               <Link
@@ -75,7 +75,7 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/admin/usuario
                 className="group flex items-center gap-3 p-4 interactivo hover:bg-piedra-50"
               >
                 <span
-                  className="grid size-10 shrink-0 place-items-center rounded-full bg-adobe-100 font-semibold text-adobe-800"
+                  className="grid size-10 shrink-0 place-items-center rounded-full bg-cielo-100 font-semibold text-cielo-800"
                   aria-hidden
                 >
                   {u.nombre.charAt(0).toUpperCase()}

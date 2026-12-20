@@ -43,13 +43,13 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/cuenta/pedido
           {abiertas.length > 0 && (
             <section aria-labelledby="t-abiertas">
               <h2 id="t-abiertas" className="mb-3 text-xl font-semibold">Abiertos ({abiertas.length})</h2>
-              <div className="grid gap-3 lg:grid-cols-2">{abiertas.map((s) => <TarjetaSolicitud key={s.id} solicitud={s} mostrarEstado />)}</div>
+              <div className="grid border-t border-borde lg:grid-cols-2 lg:gap-x-10">{abiertas.map((s) => <TarjetaSolicitud key={s.id} solicitud={s} mostrarEstado />)}</div>
             </section>
           )}
           {otras.length > 0 && (
             <section aria-labelledby="t-cerradas">
               <h2 id="t-cerradas" className="mb-3 text-xl font-semibold">Cerrados o vencidos ({otras.length})</h2>
-              <div className="grid gap-3 lg:grid-cols-2">{otras.map((s) => <TarjetaSolicitud key={s.id} solicitud={s} mostrarEstado />)}</div>
+              <div className="grid border-t border-borde lg:grid-cols-2 lg:gap-x-10">{otras.map((s) => <TarjetaSolicitud key={s.id} solicitud={s} mostrarEstado />)}</div>
             </section>
           )}
         </div>

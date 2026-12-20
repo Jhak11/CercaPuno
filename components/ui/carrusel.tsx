@@ -83,7 +83,16 @@ export function Carrusel({
     <div role="region" aria-roledescription="carrusel" aria-label={etiqueta}>
       <ul ref={ref} className="carrusel" tabIndex={0} aria-label={etiqueta}>
         {Children.map(children, (hijo) => (
-          <li className="flex">{hijo}</li>
+          <li
+            className={cn(
+              "flex",
+              // Sobre una banda de color las tarjetas (sin caja) necesitan su propia superficie para el contraste
+              oscuro &&
+                "tema-reaplicar rounded-tarjeta bg-white p-3 text-piedra-900 shadow-tarjeta [&_article]:focus-within:ring-offset-white",
+            )}
+          >
+            {hijo}
+          </li>
         ))}
       </ul>
       {total > 1 && (

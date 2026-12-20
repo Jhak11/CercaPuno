@@ -2,13 +2,16 @@
 
 import { useOptimistic, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Heart } from "lucide-react";
+import { UserCheck, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { alternarTiendaFavoritaAccion } from "@/app/acciones/tiendas-favoritas";
 import { clasesBoton, type TamanoBoton } from "@/components/ui/boton";
 import { cn } from "@/lib/utils";
 
-/** Agregar / quitar de "Mis comercios", con respuesta inmediata y opción de deshacer. */
+/**
+ * Seguir / dejar de seguir un comercio ("Comercios que sigo"), con respuesta inmediata y opción de
+ * deshacer. Seguir = recibir avisos de sus novedades; no confundir con Guardar, que es para productos.
+ */
 export function BotonMisTiendas({
   tiendaId,
   nombre,
@@ -35,8 +38,8 @@ export function BotonMisTiendas({
 
   function alternar(deshaciendo = false) {
     if (!conSesion) {
-      toast("Ingresa para guardar tus comercios", {
-        description: "Tendrás a mano los comercios de confianza y te avisaremos de sus novedades.",
+      toast("Ingresa para seguir comercios", {
+        description: "Te avisaremos cuando publiquen productos nuevos o repongan stock.",
         action: {
           label: "Ingresar",
           onClick: () => router.push(`/ingresar?siguiente=${encodeURIComponent(ruta)}`),
@@ -51,21 +54,24 @@ export function BotonMisTiendas({
       if (!r.ok) {
         toast.error(
           r.motivo === "propia"
-            ? "No puedes agregar tu propio comercio."
-            : "No pudimos actualizar Mis comercios. Inténtalo otra vez.",
+            ? "No puedes seguir tu propio comercio."
+            : "No pudimos actualizar los comercios que sigues. Inténtalo otra vez.",
         );
         return;
       }
       if (!deshaciendo) {
-        toast.success(r.favorita ? `${nombre} está en Mis comercios` : `Quitaste ${nombre} de Mis comercios`, {
-          description: r.favorita ? "Te avisaremos cuando publique productos nuevos." : undefined,
+        toast.success(r.favorita ? `Ahora sigues a ${nombre}` : `Dejaste de seguir a ${nombre}`, {
+          description: r.favorita
+            ? "Te avisaremos cuando publique productos nuevos. Lo encuentras en Mi cuenta › Comercios que sigo."
+            : undefined,
           action: { label: "Deshacer", onClick: () => alternar(true) },
         });
       }
     });
   }
 
-  const etiqueta = favorita ? `Quitar ${nombre} de Mis comercios` : `Agregar ${nombre} a Mis comercios`;
+  const etiqueta = favorita ? `Dejar de seguir a ${nombre}` : `Seguir a ${nombre}`;
+  const Icono = favorita ? UserCheck : UserPlus;
 
   return (
     <button
@@ -78,21 +84,21 @@ export function BotonMisTiendas({
       className={clasesBoton(
         "secundario",
         soloIcono ? "icono" : tamano,
-        cn(favorita && "border-adobe-300 bg-adobe-50 text-adobe-700 hover:bg-adobe-100", className),
+        cn(favorita && "border-lago-300 bg-lago-50 text-lago-700 hover:bg-lago-100", className),
       )}
     >
-      <Heart
+      <Icono
         key={String(favorita)}
-        className={cn(favorita && "fill-adobe-600 text-adobe-600", tocado && favorita && "animar-latido")}
+        className={cn(favorita && "text-lago-600", tocado && favorita && "animar-latido")}
       />
       {!soloIcono && (
         // Ambos textos ocupan la misma celda: el botón reserva el ancho del más largo y no salta de fila
         <span className="grid">
           <span className={cn("col-start-1 row-start-1", favorita && "invisible")} aria-hidden={favorita}>
-            Agregar a Mis comercios
+            Seguir
           </span>
           <span className={cn("col-start-1 row-start-1 text-center", !favorita && "invisible")} aria-hidden={!favorita}>
-            En Mis comercios
+            Siguiendo
           </span>
         </span>
       )}

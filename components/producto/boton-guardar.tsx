@@ -48,7 +48,8 @@ export function BotonGuardar({
         return;
       }
       if (!deshaciendo) {
-        toast.success(r.guardado ? "Guardado en tu cuenta" : "Quitado de guardados", {
+        toast.success(r.guardado ? "Producto guardado" : "Quitado de Productos guardados", {
+          description: r.guardado ? "Lo encuentras en Mi cuenta › Productos guardados." : undefined,
           action: { label: "Deshacer", onClick: () => alternar(true) },
         });
       }

@@ -102,7 +102,7 @@ export function BarraFiltros({
     <Form
       action={accion}
       role="search"
-      className="animar-entrada mb-5 flex flex-wrap items-end gap-3 rounded-tarjeta border border-borde bg-white p-3 shadow-tarjeta sm:p-4"
+      className="animar-entrada mb-6 flex flex-wrap items-end gap-3 border-b border-borde pb-5"
     >
       <label className="min-w-0 flex-1 basis-56">
         <span className="sr-only">Buscar</span>
@@ -171,8 +171,8 @@ export function Pestanas({
 }) {
   return (
     <nav aria-label="Apartados" className="animar-entrada -mx-4 mb-6 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      {/* Control segmentado: la pestaña activa se rellena (estado visible) */}
-      <ul className="inline-flex gap-1 rounded-2xl border border-borde bg-white p-1 shadow-tarjeta">
+      {/* Pestañas sobre un filete: la activa se marca con una línea gruesa (estado visible) */}
+      <ul className="flex gap-6 border-b border-borde">
         {items.map((i) => {
           const activo = i.href === activa;
           return (
@@ -181,10 +181,10 @@ export function Pestanas({
                 href={i.href}
                 aria-current={activo ? "page" : undefined}
                 className={cn(
-                  "interactivo pulsable flex min-h-10 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 text-sm font-medium",
+                  "interactivo -mb-px flex min-h-11 items-center gap-2 whitespace-nowrap border-b-2 text-sm font-medium",
                   activo
-                    ? "bg-lago-700 text-white shadow-tarjeta"
-                    : "text-piedra-700 hover:bg-piedra-100 hover:text-piedra-900",
+                    ? "border-lago-700 text-piedra-900"
+                    : "border-transparent text-piedra-600 hover:border-borde-fuerte hover:text-piedra-900",
                 )}
               >
                 {i.etiqueta}
@@ -192,7 +192,7 @@ export function Pestanas({
                   <span
                     className={cn(
                       "rounded-full px-2 text-xs tabular-nums",
-                      activo ? "bg-white/20 text-white" : "bg-piedra-100 text-piedra-700",
+                      activo ? "bg-lago-50 text-lago-800" : "bg-piedra-100 text-piedra-700",
                     )}
                   >
                     {i.n}

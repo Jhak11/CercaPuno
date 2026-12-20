@@ -28,9 +28,9 @@ export function MigasDePan({
 }) {
   const superior = [...migas].reverse().find((m, i) => i > 0 && m.href)?.href;
   return (
-    <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-2", className)}>
-      {volver && superior && <BotonVolver respaldo={superior} />}
-      <nav aria-label="Migas de pan" className="min-w-0 text-sm text-piedra-600">
+    // Primero dónde estoy (migas) y, en su propia fila, de dónde vengo (Volver)
+    <div className={cn("flex flex-col items-start gap-3", className)}>
+      <nav aria-label="Migas de pan" className="min-w-0 max-w-full text-sm text-piedra-600">
         <ol className="flex flex-wrap items-center gap-1">
           {migas.map((m, i) => {
             const ultima = i === migas.length - 1;
@@ -51,6 +51,7 @@ export function MigasDePan({
           })}
         </ol>
       </nav>
+      {volver && superior && <BotonVolver respaldo={superior} />}
     </div>
   );
 }
@@ -70,12 +71,7 @@ export function EstadoVacio({
   className?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "flex flex-col items-center rounded-tarjeta border border-dashed border-borde-fuerte bg-white/70 px-6 py-14 text-center sm:py-16",
-        className,
-      )}
-    >
+    <div className={cn("flex flex-col items-center border-y border-borde px-6 py-14 text-center sm:py-16", className)}>
       <div className="mb-5 grid size-16 place-items-center rounded-full bg-lago-50 text-lago-700 ring-8 ring-lago-50/50 [&_svg]:size-7">
         {icono}
       </div>

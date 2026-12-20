@@ -1,13 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Bricolage_Grotesque, Inter } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
+import { SCRIPT_TEMA } from "@/components/ui/tema";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+// Títulos: sans moderna con carácter (identidad); texto: Inter (lectura). Máximo dos familias.
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
-  axes: ["opsz"],
+  axes: ["opsz", "wdth"],
 });
 
 export const metadata: Metadata = {
@@ -21,14 +23,20 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1a5267",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#050607" },
+    { media: "(prefers-color-scheme: dark)", color: "#050607" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-PE" className={`${inter.variable} ${fraunces.variable} h-full`}>
+    <html lang="es-PE" className={`${inter.variable} ${bricolage.variable} h-full`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+      </head>
       <body className="flex min-h-full flex-col">
         {/* Cada entorno pone su carcasa: (sitio) para compradores, negocios/ y admin/ para los paneles */}
         {children}

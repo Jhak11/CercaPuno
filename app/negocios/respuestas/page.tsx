@@ -60,7 +60,7 @@ async function Lista() {
       <p className="mb-2 text-sm text-piedra-600">
         {plural(respuestas.length, "respuesta enviada", "respuestas enviadas")}
       </p>
-      <ul className="divide-y divide-borde overflow-hidden rounded-tarjeta border border-borde bg-white animar-entrada shadow-tarjeta">
+      <ul className="divide-y divide-borde border-y border-borde animar-entrada">
         {respuestas.map((r) => (
           <li
             key={r.id}

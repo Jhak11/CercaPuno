@@ -131,7 +131,7 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/negocios/prod
       ) : (
         <>
           <p className="mb-2 text-sm text-piedra-600">{plural(productos.length, "producto")}</p>
-          <ul className="animar-entrada divide-y divide-borde overflow-hidden rounded-tarjeta border border-borde bg-white shadow-tarjeta">
+          <ul className="animar-entrada divide-y divide-borde border-y border-borde">
             {productos.map((p) => {
               const viejo = estaDesactualizado(p.actualizado_en);
               return (
@@ -204,7 +204,7 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/negocios/prod
 function Cupo({ publicados, lleno }: { publicados: number; lleno: boolean }) {
   const pct = Math.min(100, Math.round((publicados / LIMITE_PRODUCTOS) * 100));
   return (
-    <div className="animar-entrada mb-5 flex flex-wrap items-center justify-between gap-4 rounded-tarjeta border border-borde bg-white p-4 shadow-tarjeta sm:p-5">
+    <div className="border-y animar-entrada mb-5 flex flex-wrap items-center justify-between gap-4 border-borde py-4 sm:py-5">
       <div className="min-w-56 flex-1">
         <p className="text-sm font-medium text-piedra-800">
           {publicados} de {LIMITE_PRODUCTOS} productos publicados

@@ -136,7 +136,8 @@ export function Buscador({
       setActivo((a) => Math.max(a - 1, -1));
     } else if (e.key === "Escape") {
       if (abierto) setAbierto(false);
-      else setTexto("");
+      else if (texto) setTexto("");
+      else if (qActual) buscar(""); // segundo Escape: deshace la búsqueda y vuelve a todos los productos
     } else if (e.key === "Enter" && mostrarLista && activo >= 0) {
       e.preventDefault();
       elegir(opciones[activo]);
@@ -199,10 +200,12 @@ export function Buscador({
             type="button"
             onClick={() => {
               setTexto("");
-              inputRef.current?.focus();
+              // En resultados, borrar también deshace la búsqueda: se vuelve a ver todo
+              if (qActual) buscar("");
+              else inputRef.current?.focus();
             }}
             className="grid size-9 place-items-center rounded-lg text-piedra-500 hover:bg-piedra-100 hover:text-piedra-800"
-            aria-label="Borrar texto"
+            aria-label={qActual ? "Borrar búsqueda y ver todos los productos" : "Borrar texto"}
           >
             <X className="size-4" />
           </button>

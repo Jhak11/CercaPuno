@@ -39,7 +39,7 @@ async function Contenido({ params }: { params: PageProps<"/pedidos/[id]/editar">
         ]}
       />
       <h1 className="mb-6 text-titulo font-semibold">Editar pedido</h1>
-      <div className="rounded-3xl border border-borde bg-white p-5 sm:p-7">
+      <div className="border-y border-borde py-5 sm:py-7">
         <FormularioSolicitud categorias={categorias} zonas={zonas} inicial={{ ...s, contacto_whatsapp: s.contacto }} />
       </div>
     </>

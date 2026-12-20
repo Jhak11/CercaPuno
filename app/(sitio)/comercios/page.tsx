@@ -92,7 +92,7 @@ async function Directorio({ searchParams }: { searchParams: PageProps<"/comercio
   return (
     <>
       {/* Cabecera propia del directorio: lugar + datos de un vistazo (no la plantilla de Solicitudes) */}
-      <header className="fondo-directorio relative overflow-hidden rounded-3xl bg-lago-900 px-5 py-7 text-white sm:px-8 sm:py-9">
+      <header className="tema-original fondo-directorio relative overflow-hidden rounded-3xl bg-lago-900 px-5 py-7 text-white sm:px-8 sm:py-9">
         <div className="relative grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-lago-200">Directorio local</p>
@@ -163,7 +163,7 @@ async function Directorio({ searchParams }: { searchParams: PageProps<"/comercio
       ) : f.vista === "mapa" ? (
         <MapaComercios comercios={comercios} usuario={punto} />
       ) : (
-        <div data-lista className="mt-3 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 2xl:grid-cols-4">
+        <div data-lista className="mt-3 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 2xl:grid-cols-4">
           {comercios.map((t, i) => (
             <TarjetaTienda
               key={t.id}

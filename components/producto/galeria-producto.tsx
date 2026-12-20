@@ -11,17 +11,23 @@ const local = (src: string) => src.startsWith("/api/imagenes/");
 
 /**
  * Galería de la ficha: foto principal con miniaturas y vista ampliada.
+ * La foto se muestra completa (object-contain, sin recortes) y, en escritorio, a la altura de la pantalla:
+ * la ficha la mantiene fija mientras se lee la información (patrón de tiendas como Mercari).
  * Sin fotos, muestra el marcador de la categoría (igual que antes).
  */
 export function GaleriaProducto({ fotos, alt, icono }: { fotos: string[]; alt: string; icono: string }) {
   const [actual, setActual] = useState(0);
   const [abierta, setAbierta] = useState(false);
-  const marco = "aspect-square w-full rounded-3xl border border-borde sm:aspect-[4/3]";
+  const varias = fotos.length > 1;
+  const marco = cn(
+    "aspect-square w-full rounded-3xl border border-borde sm:aspect-[4/3]",
+    // Tope de alto: al cargar (con migas y miniaturas) la foto entra entera en la pantalla
+    varias ? "lg:max-h-[calc(100dvh-17.5rem)]" : "lg:max-h-[calc(100dvh-12.5rem)]",
+  );
 
   if (fotos.length === 0) return <ImagenProducto src={null} alt={alt} icono={icono} grande className={marco} />;
 
   const mover = (paso: number) => setActual((i) => (i + paso + fotos.length) % fotos.length);
-  const varias = fotos.length > 1;
 
   return (
     <div>
@@ -38,8 +44,8 @@ export function GaleriaProducto({ fotos, alt, icono }: { fotos: string[]; alt: s
               fill
               priority={actual === 0}
               unoptimized={local(fotos[actual])}
-              sizes="(min-width: 1024px) 560px, 100vw"
-              className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+              sizes="(min-width: 1024px) 58vw, 100vw"
+              className="object-contain"
             />
             <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-sm font-medium text-piedra-800 shadow-tarjeta">
               <Expand aria-hidden className="size-4" /> Ampliar
@@ -48,7 +54,7 @@ export function GaleriaProducto({ fotos, alt, icono }: { fotos: string[]; alt: s
         </Dialog.Trigger>
 
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-piedra-950/85" />
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/85" />
           <Dialog.Content
             className="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 focus:outline-none"
             onKeyDown={(e) => {
@@ -105,7 +111,10 @@ export function GaleriaProducto({ fotos, alt, icono }: { fotos: string[]; alt: s
       </Dialog.Root>
 
       {varias && (
-        <ul className="mt-3 grid grid-cols-4 gap-2" aria-label="Fotos del producto">
+        <ul
+          className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-6 lg:h-16 lg:grid-cols-[repeat(auto-fill,4rem)]"
+          aria-label="Fotos del producto"
+        >
           {fotos.map((src, i) => (
             <li key={src}>
               <button

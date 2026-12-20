@@ -21,7 +21,7 @@ export function Confirmar({
     <Dialog.Root>
       <Dialog.Trigger asChild>{disparador}</Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-piedra-950/40" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55" />
         <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white p-6 shadow-elevada focus:outline-none">
           <Dialog.Title className="font-display text-xl font-semibold">{titulo}</Dialog.Title>
           <Dialog.Description className="mt-2 text-piedra-700">{descripcion}</Dialog.Description>
@@ -30,7 +30,9 @@ export function Confirmar({
               <Boton variante="secundario">Cancelar</Boton>
             </Dialog.Close>
             <Dialog.Close asChild>
-              <Boton variante="peligro" onClick={alConfirmar}>{textoConfirmar}</Boton>
+              <Boton variante="peligro" onClick={alConfirmar}>
+                {textoConfirmar}
+              </Boton>
             </Dialog.Close>
           </div>
         </Dialog.Content>

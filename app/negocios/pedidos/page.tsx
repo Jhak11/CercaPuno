@@ -64,7 +64,7 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/negocios/pedi
     <>
       <Form
         action="/negocios/pedidos"
-        className="grid gap-3 rounded-tarjeta border border-borde bg-white p-4 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-center shadow-tarjeta"
+        className="border-y grid gap-3 border-borde py-4 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-center"
       >
         <select name="cat" aria-label="Categoría" defaultValue={cat ?? "todas"} className={clasesInput(false)}>
           <option value="todas">Todas las categorías</option>
@@ -103,7 +103,7 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/negocios/pedi
           Prueba con «Todas las categorías» o con otra zona.
         </EstadoVacio>
       ) : (
-        <div className="mt-3 grid gap-3 xl:grid-cols-2">
+        <div className="mt-3 grid border-t border-borde xl:grid-cols-2 xl:gap-x-10">
           {solicitudes.map((s) => (
             <TarjetaSolicitud key={s.id} solicitud={s} respondida={s.respondida} href={`/negocios/pedidos/${s.id}`} />
           ))}

@@ -34,7 +34,7 @@ async function Lista() {
         <EditorCategoria padres={padres} />
       </TituloAdmin>
       <PestanasTaxonomia activa="categorias" />
-      <ul className="divide-y divide-borde rounded-tarjeta border border-borde bg-white animar-entrada shadow-tarjeta overflow-hidden">
+      <ul className="divide-y divide-borde border-y border-borde animar-entrada">
         {todas.map((c) => {
           const hija = c.padre_id !== null;
           return (

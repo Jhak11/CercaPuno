@@ -9,6 +9,7 @@ import { enlaceEnPanel } from "@/lib/modo";
 import { obtenerSesionVigente } from "@/lib/sesion";
 import { cn } from "@/lib/utils";
 import { MenuPanel } from "./menu-panel";
+import { BotonTema } from "@/components/ui/tema";
 
 type Entorno = "negocios" | "admin";
 
@@ -17,8 +18,8 @@ const ENTORNOS = {
     base: "/negocios",
     nombre: "Negocios",
     Icono: Store,
-    tono: "bg-adobe-50 text-adobe-800 ring-adobe-100",
-    barra: "bg-adobe-600",
+    tono: "bg-cielo-50 text-cielo-800 ring-cielo-100",
+    barra: "bg-cielo-600",
   },
   admin: {
     base: "/admin",
@@ -38,18 +39,19 @@ function Marca({ entorno }: { entorno: Entorno }) {
       aria-label={`CercaPuno ${e.nombre}, ir al inicio del panel`}
     >
       <svg viewBox="0 0 32 32" className="size-8" aria-hidden>
-        <rect width="32" height="32" rx="9" fill="#1a5267" />
-        <path d="M16 6.5c-4.4 0-8 3.4-8 7.7 0 5.6 8 11.3 8 11.3s8-5.7 8-11.3c0-4.3-3.6-7.7-8-7.7Z" fill="#faf7f2" />
+        <rect width="32" height="32" rx="9" fill="#1c71ad" />
+        <path d="M16 6.5c-4.4 0-8 3.4-8 7.7 0 5.6 8 11.3 8 11.3s8-5.7 8-11.3c0-4.3-3.6-7.7-8-7.7Z" fill="#f5f7f9" />
         <path
           d="M10.5 15.5c1.6-1.2 3.2-1.2 4.8 0s3.2 1.2 4.8 0"
-          stroke="#b5461f"
+          stroke="#5fc3e4"
           strokeWidth="1.8"
           fill="none"
           strokeLinecap="round"
         />
       </svg>
-      <span className="font-display text-xl font-semibold tracking-tight text-piedra-900">
-        Cerca<span className="text-adobe-600">Puno</span>
+      {/* En pantallas muy angostas basta el logo: el chip del entorno es lo que orienta */}
+      <span className="hidden font-display text-xl font-semibold tracking-tight text-piedra-900 min-[420px]:inline">
+        Cerca<span className="text-cielo-600">Puno</span>
       </span>
       <span
         className={cn(
@@ -78,6 +80,7 @@ async function Cuenta({ entorno }: { entorno: Entorno }) {
           {tienda.nombre}
         </span>
       )}
+      <BotonTema />
       <Campana
         noLeidas={conteo.total}
         recientes={recientes.map((n) => ({
@@ -97,7 +100,7 @@ async function Cuenta({ entorno }: { entorno: Entorno }) {
  */
 export function EncabezadoPanel({ entorno }: { entorno: Entorno }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-borde bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-40 zona-tinta border-b border-borde bg-tinta/95 backdrop-blur">
       <div aria-hidden className={cn("h-1", ENTORNOS[entorno].barra)} />
       <a
         href="#contenido"
@@ -105,7 +108,7 @@ export function EncabezadoPanel({ entorno }: { entorno: Entorno }) {
       >
         Saltar al contenido
       </a>
-      <div className="contenedor-ancho flex h-15 items-center justify-between gap-3">
+      <div className="flex h-15 items-center justify-between gap-3 px-4 sm:px-6">
         <Marca entorno={entorno} />
         <Suspense fallback={<Esqueleto className="h-9 w-28" />}>
           <Cuenta entorno={entorno} />

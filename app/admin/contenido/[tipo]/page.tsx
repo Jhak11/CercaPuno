@@ -93,9 +93,12 @@ async function Lista({ params, searchParams }: PageProps<"/admin/contenido/[tipo
       {r.filas.length === 0 ? (
         <EstadoVacio icono={<Shapes />} titulo="No hay resultados con esos filtros" />
       ) : (
-        <ul className="divide-y divide-borde rounded-tarjeta border border-borde bg-white animar-entrada shadow-tarjeta overflow-hidden">
+        <ul className="divide-y divide-borde border-y border-borde animar-entrada">
           {r.filas.map((c) => (
-            <li key={c.id} className="flex flex-wrap items-center gap-3 p-4 sm:flex-nowrap interactivo hover:bg-piedra-50/70">
+            <li
+              key={c.id}
+              className="flex flex-wrap items-center gap-3 p-4 sm:flex-nowrap interactivo hover:bg-piedra-50/70"
+            >
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <Link href={`/admin/reportes/${conf.tipo}/${c.id}`} className="font-semibold hover:underline">

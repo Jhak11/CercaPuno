@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { LoaderCircle, Search } from "lucide-react";
+import { LoaderCircle, Search, X } from "lucide-react";
 import { clasesInput } from "@/components/ui/campo";
 import { IconoCategoria } from "@/components/ui/icono-categoria";
 import { hayFiltrosPedidos, urlPedidos, type ConRespuestas, type FiltrosPedidos } from "@/lib/pedidos";
@@ -59,8 +59,8 @@ export function FiltrosPedidos({
                   className={cn(
                     chip,
                     activo
-                      ? "border-adobe-700 bg-adobe-700 text-white"
-                      : "border-borde-fuerte bg-white text-piedra-800 hover:border-adobe-400",
+                      ? "border-cielo-700 bg-cielo-700 text-white"
+                      : "border-borde-fuerte bg-white text-piedra-800 hover:border-cielo-400",
                   )}
                 >
                   <IconoCategoria nombre={r.icono ?? null} className="size-4" />
@@ -85,8 +85,22 @@ export function FiltrosPedidos({
               value={texto}
               onChange={(e) => escribir(e.target.value)}
               placeholder="¿Alguien ya pidió lo que buscas?"
-              className={clasesInput(false, "pl-9")}
+              className={clasesInput(false, "pl-9 pr-11 [&::-webkit-search-cancel-button]:hidden")}
             />
+            {texto && (
+              <button
+                type="button"
+                onClick={() => {
+                  clearTimeout(temporizador.current);
+                  setTexto("");
+                  ir({ q: "" });
+                }}
+                aria-label="Borrar búsqueda"
+                className="absolute right-1.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-lg text-piedra-500 hover:bg-piedra-100 hover:text-piedra-800"
+              >
+                <X aria-hidden className="size-4" />
+              </button>
+            )}
           </div>
         </div>
         <div className="w-full sm:w-48">
@@ -120,7 +134,7 @@ export function FiltrosPedidos({
               onClick={() => ir({ respuestas: e.valor })}
               className={cn(
                 "inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium interactivo",
-                f.respuestas === e.valor ? "bg-adobe-700 text-white" : "text-piedra-700 hover:bg-piedra-100",
+                f.respuestas === e.valor ? "bg-cielo-700 text-white" : "text-piedra-700 hover:bg-piedra-100",
               )}
             >
               {e.etiqueta}

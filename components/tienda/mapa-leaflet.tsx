@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
 const icono = () =>
   L.divIcon({
     className: "marcador-tienda",
-    html: `<svg width="36" height="44" viewBox="0 0 36 44" aria-hidden="true"><path d="M18 43s15-14.1 15-25.5C33 8.9 26.3 2 18 2S3 8.9 3 17.5C3 28.9 18 43 18 43Z" fill="#1a5267" stroke="#fff" stroke-width="2.5"/><circle cx="18" cy="17.5" r="6" fill="#fff"/></svg>`,
+    html: `<svg width="36" height="44" viewBox="0 0 36 44" aria-hidden="true"><path d="M18 43s15-14.1 15-25.5C33 8.9 26.3 2 18 2S3 8.9 3 17.5C3 28.9 18 43 18 43Z" fill="#1c71ad" stroke="#fff" stroke-width="2.5"/><circle cx="18" cy="17.5" r="6" fill="#fff"/></svg>`,
     iconSize: [36, 44],
     iconAnchor: [18, 43],
     popupAnchor: [0, -38],

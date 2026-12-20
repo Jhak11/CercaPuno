@@ -1,5 +1,6 @@
 "use client";
 
+import { ErroresFormulario } from "@/components/formularios/errores-formulario";
 import { useActionState, useTransition } from "react";
 import { Save, Trash2 } from "lucide-react";
 import { eliminarProductoAccion, guardarProductoAccion } from "@/app/acciones/negocios";
@@ -114,6 +115,7 @@ export function FormularioProducto({
         </div>
       </fieldset>
 
+      <ErroresFormulario estado={estado} />
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-borde pt-5">
         <Boton type="submit" tamano="lg" cargando={pendiente} textoCargando={producto ? "Guardando…" : "Publicando…"}>
           <Save />

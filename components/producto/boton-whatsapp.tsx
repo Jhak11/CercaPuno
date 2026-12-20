@@ -61,7 +61,7 @@ export function BotonWhatsApp({
         {etiqueta}
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-piedra-950/40" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55" />
         <Dialog.Content
           className={cn(
             "fixed z-50 bg-white p-5 shadow-elevada focus:outline-none sm:p-6",
@@ -76,12 +76,22 @@ export function BotonWhatsApp({
               <div>
                 <Dialog.Title className="font-display text-xl font-semibold">Revisa tu mensaje</Dialog.Title>
                 <Dialog.Description className="text-sm text-piedra-600">
-                  Para {destinatario ? <strong className="font-semibold text-piedra-800">{destinatario}</strong> : "el comercio"} · {formatearTelefono(numero)}
+                  Para{" "}
+                  {destinatario ? (
+                    <strong className="font-semibold text-piedra-800">{destinatario}</strong>
+                  ) : (
+                    "el comercio"
+                  )}{" "}
+                  · {formatearTelefono(numero)}
                 </Dialog.Description>
               </div>
             </div>
             <Dialog.Close asChild>
-              <button type="button" className="grid size-10 place-items-center rounded-xl text-piedra-600 hover:bg-piedra-100" aria-label="Cerrar">
+              <button
+                type="button"
+                className="grid size-10 place-items-center rounded-xl text-piedra-600 hover:bg-piedra-100"
+                aria-label="Cerrar"
+              >
                 <X className="size-5" />
               </button>
             </Dialog.Close>
@@ -116,7 +126,12 @@ export function BotonWhatsApp({
                 aria-disabled={vacio || undefined}
                 onClick={(e) => {
                   if (vacio) return void e.preventDefault();
-                  if (tienda) registrarContacto({ tiendaId: tienda.id, slug: tienda.slug, nombre: destinatario ?? "el comercio" });
+                  if (tienda)
+                    registrarContacto({
+                      tiendaId: tienda.id,
+                      slug: tienda.slug,
+                      nombre: destinatario ?? "el comercio",
+                    });
                 }}
                 className={clasesBoton("whatsapp", "md", vacio ? "pointer-events-none opacity-50" : undefined)}
               >

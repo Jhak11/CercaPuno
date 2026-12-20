@@ -71,7 +71,7 @@ async function Resumen() {
       sub: `${m.tiendas_suspendidas} suspendidos · ${m.tiendas_sin_productos} sin productos`,
       Icono: Store,
       href: "/admin/tiendas",
-      tono: "adobe" as const,
+      tono: "cielo" as const,
     },
     {
       etiqueta: "Productos publicados",
@@ -96,7 +96,7 @@ async function Resumen() {
       sub: `${m.solicitudes_sin_respuesta} sin respuesta hace +3 días`,
       Icono: Megaphone,
       href: "/admin/contenido/solicitudes",
-      tono: "adobe" as const,
+      tono: "cielo" as const,
     },
     {
       etiqueta: "Cuentas suspendidas",
@@ -194,7 +194,7 @@ async function Resumen() {
                   key={x.id}
                   href={`/admin/reportes/solicitud/${x.id}`}
                   inicio={
-                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-adobe-50 text-adobe-700 ring-1 ring-inset ring-adobe-100">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-cielo-50 text-cielo-700 ring-1 ring-inset ring-cielo-100">
                       <Megaphone aria-hidden className="size-4" />
                     </span>
                   }
@@ -207,7 +207,7 @@ async function Resumen() {
               ))}
             </ListaPanel>
           )}
-          <p className="border-t border-borde bg-piedra-50/60 px-5 py-3 text-sm text-piedra-600">
+          <p className="border-t border-borde px-1 py-3 text-sm text-piedra-600">
             Sugerencia: si se repiten en una categoría, faltan comercios de ese rubro. Revisa la taxonomía o invita
             comercios.
           </p>

@@ -70,14 +70,14 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/buscar">
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <BotonFiltrosMovil {...propsFiltros} activos={chips.length} />
+            <BotonFiltrosMovil {...propsFiltros} activos={chips.filter((c) => c.clave !== "q").length} />
             {total > 0 && <SelectorOrden filtros={f} />}
             <SelectorVista filtros={f} />
           </div>
         </div>
 
         {chips.length > 0 && (
-          <ul aria-label="Filtros aplicados" className="mt-4 flex flex-wrap items-center gap-2">
+          <ul aria-label="Búsqueda y filtros aplicados" className="mt-4 flex flex-wrap items-center gap-2">
             {chips.map((c) => (
               <li key={c.clave}>
                 <Link
@@ -92,10 +92,10 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/buscar">
             ))}
             <li>
               <Link
-                href={urlBusqueda({ q: f.q, vista: f.vista })}
+                href={urlBusqueda({ vista: f.vista })}
                 className="px-2 text-sm font-medium text-lago-700 hover:underline"
               >
-                Limpiar filtros
+                {chips.length > 1 ? "Limpiar todo" : f.q ? "Ver todos los productos" : "Limpiar filtros"}
               </Link>
             </li>
           </ul>
@@ -116,8 +116,8 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/buscar">
                     <Megaphone /> Pedir este producto a los comercios
                   </Link>
                   {chips.length > 0 && (
-                    <Link href={urlBusqueda({ q: f.q, vista: f.vista })} className={clasesBoton("secundario", "lg")}>
-                      Quitar filtros
+                    <Link href={urlBusqueda({ vista: f.vista })} className={clasesBoton("secundario", "lg")}>
+                      <X /> Ver todos los productos
                     </Link>
                   )}
                 </>
@@ -161,7 +161,7 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/buscar">
                 </>
               )}
 
-              <aside className="mt-10 flex flex-col items-start gap-4 rounded-tarjeta border border-adobe-100 bg-adobe-50 p-5 sm:flex-row sm:items-center sm:justify-between">
+              <aside className="mt-10 flex flex-col items-start gap-4 rounded-tarjeta border border-cielo-100 bg-cielo-50 p-5 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-piedra-800">
                   <strong className="font-semibold">¿No es lo que buscas?</strong> Pídelo y deja que los comercios te
                   encuentren.
@@ -191,6 +191,13 @@ function nombreCategoria(id: number | null, categorias: CategoriaConHijas[]) {
 function chipsActivos(f: FiltrosBusqueda, categorias: CategoriaConHijas[], zonas: Zona[]) {
   const chips: { clave: string; etiqueta: string; quitar: string }[] = [];
   const base = { ...f, pag: 1 };
+  // El término buscado también es un filtro que se puede quitar (control y libertad: deshacer la búsqueda)
+  if (f.q)
+    chips.push({
+      clave: "q",
+      etiqueta: `«${f.q}»`,
+      quitar: urlBusqueda(base, { q: "" }),
+    });
   const cat = nombreCategoria(f.cat, categorias);
   if (cat)
     chips.push({

@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 import { contarNoLeidas } from "@/lib/datos-notificaciones";
 import { obtenerSesion } from "@/lib/sesion";
-import { NavCuenta } from "./nav-cuenta";
+import { MigasCuenta, NavCuenta } from "./nav-cuenta";
 
 export default function LayoutCuenta({ children }: LayoutProps<"/cuenta">) {
   return (
     <div className="contenedor py-6">
+      <MigasCuenta />
       <h1 className="text-titulo font-semibold">Mi cuenta</h1>
       <Suspense fallback={<NavCuenta />}>
         <NavConConteo />

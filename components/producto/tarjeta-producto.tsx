@@ -18,14 +18,14 @@ export function TarjetaProducto({
   return (
     <TarjetaEnlace className={cn("flex-col", p.disponibilidad === "agotado" && "opacity-80")}>
       {/* Sobre la foto solo la disponibilidad: la foto se ve limpia */}
-      <div className="relative">
+      <div className="relative overflow-hidden rounded-tarjeta">
         <ImagenProducto src={p.foto_url} alt={p.nombre} icono={p.categoria_icono} zoom className="aspect-[4/3]" />
         <div className="absolute left-2.5 top-2.5 max-w-[calc(100%-1.25rem)]">
           <InsigniaDisponibilidad estado={p.disponibilidad} className="shadow-tarjeta" />
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col gap-2 p-4">
+      <div className="flex flex-1 flex-col gap-2 px-0.5 pt-3.5">
         <p className="text-meta font-medium uppercase text-piedra-600">{p.categoria}</p>
         <h3 className="line-clamp-2 font-sans text-[0.9375rem] font-semibold text-piedra-900">
           {/* El enlace cubre toda la tarjeta (foto incluida): un solo destino, un solo tabulador */}
@@ -61,12 +61,12 @@ export function TarjetaProducto({
           )}
           <MarcaFrescura fecha={p.actualizado_en} />
         </div>
-        <SignificanteTarjeta className="mt-2 border-t border-borde pt-3">Ver producto</SignificanteTarjeta>
+        <SignificanteTarjeta className="mt-2 border-t border-borde pt-2.5">Ver producto</SignificanteTarjeta>
       </div>
     </TarjetaEnlace>
   );
 }
 
 export function RejillaProductos({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">{children}</div>;
+  return <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-8">{children}</div>;
 }

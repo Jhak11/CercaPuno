@@ -34,7 +34,7 @@ const GRUPOS = [
 
 export function PiePagina() {
   return (
-    <footer className="mt-16 border-t border-borde bg-piedra-100 pb-24 md:pb-0">
+    <footer className="zona-tinta mt-16 bg-tinta pb-24 md:pb-0">
       <div className="contenedor-ancho grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Logo />
@@ -48,7 +48,7 @@ export function PiePagina() {
             <ul className="mt-3 space-y-2">
               {g.enlaces.map((e) => (
                 <li key={e.href}>
-                  <Link href={e.href} className="text-sm text-piedra-700 hover:text-lago-700 hover:underline">
+                  <Link href={e.href} className="enlace text-sm text-piedra-700 hover:text-piedra-900">
                     {e.etiqueta}
                   </Link>
                 </li>
@@ -58,9 +58,11 @@ export function PiePagina() {
         ))}
       </div>
       <div className="border-t border-borde">
-        <p className="contenedor-ancho py-4 text-xs text-piedra-600">
-          CercaPuno · Proyecto académico de Interacción Humano Computador · Puno, Perú
-        </p>
+        <div className="contenedor-ancho py-4">
+          <p className="text-xs text-piedra-600">
+            CercaPuno · Proyecto académico de Interacción Humano Computador · Puno, Perú
+          </p>
+        </div>
       </div>
     </footer>
   );

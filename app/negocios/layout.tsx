@@ -11,19 +11,20 @@ export default function LayoutNegocios({ children }: LayoutProps<"/negocios">) {
     <>
       <Suspense fallback={null}>
         <RastreadorHistorial />
-        <ProgresoNavegacion className="bg-adobe-200" />
+        <ProgresoNavegacion className="bg-cielo-200" />
       </Suspense>
       <EncabezadoPanel entorno="negocios" />
-      <main id="contenido" className="contenedor-ancho flex-1 py-6 lg:py-10">
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10 xl:gap-14">
-          <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
-            <Suspense fallback={<NavNegocios />}>
-              <NavConConteo />
-            </Suspense>
-          </aside>
-          <div className="min-w-0">{children}</div>
-        </div>
-      </main>
+      {/* Barra lateral a toda la altura, pegada al borde; el contenido usa el resto del ancho */}
+      <div className="flex flex-1 flex-col lg:flex-row">
+        <aside className="border-b border-borde px-4 py-3 sm:px-6 lg:sticky lg:top-[65px] lg:flex lg:h-[calc(100dvh-65px)] lg:w-72 lg:shrink-0 lg:flex-col lg:border-b-0 lg:border-r lg:bg-white lg:p-0 xl:w-80">
+          <Suspense fallback={<NavNegocios />}>
+            <NavConConteo />
+          </Suspense>
+        </aside>
+        <main id="contenido" className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-10 xl:px-14">
+          <div className="mx-auto max-w-[76rem]">{children}</div>
+        </main>
+      </div>
     </>
   );
 }

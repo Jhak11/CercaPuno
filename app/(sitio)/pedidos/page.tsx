@@ -5,7 +5,7 @@ import { Megaphone, Plus } from "lucide-react";
 import { FiltrosPedidos } from "@/components/solicitud/filtros-pedidos";
 import { TarjetaSolicitud } from "@/components/solicitud/tarjeta-solicitud";
 import { clasesBoton } from "@/components/ui/boton";
-import { Esqueleto, EstadoVacio } from "@/components/ui/varios";
+import { Esqueleto, EstadoVacio, MigasDePan } from "@/components/ui/varios";
 import { obtenerCategorias, obtenerZonas } from "@/lib/datos";
 import { miTienda } from "@/lib/datos-negocios";
 import { estadisticasPedidos, listarSolicitudesAbiertas } from "@/lib/datos-solicitudes";
@@ -22,12 +22,17 @@ export const metadata: Metadata = { title: "Pedidos" };
 export default function PaginaPedidos({ searchParams }: PageProps<"/pedidos">) {
   return (
     <div className="contenedor-ancho py-8">
-      <header className="fondo-directorio relative overflow-hidden rounded-3xl bg-adobe-800 px-5 py-7 text-white sm:px-8 sm:py-9">
+      <MigasDePan
+        migas={[{ etiqueta: "Inicio", href: "/" }, { etiqueta: "Pedidos" }]}
+        className="mb-4"
+        volver={false}
+      />
+      <header className="fondo-directorio relative overflow-hidden rounded-3xl bg-cielo-800 px-5 py-7 text-white sm:px-8 sm:py-9">
         <div className="relative grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-adobe-100">Pedidos de la comunidad</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-cielo-100">Pedidos de la comunidad</p>
             <h1 className="mt-1.5 text-titulo font-semibold text-white">Lo que se busca en Puno</h1>
-            <p className="mt-2 max-w-xl text-adobe-50">
+            <p className="mt-2 max-w-xl text-cielo-50">
               Productos que alguien no encontró en los comercios. Mira qué comercios ya respondieron o súmate si buscas
               lo mismo.
             </p>
@@ -36,7 +41,7 @@ export default function PaginaPedidos({ searchParams }: PageProps<"/pedidos">) {
               className={clasesBoton(
                 "secundario",
                 "lg",
-                "mt-5 hidden border-transparent text-adobe-800 sm:inline-flex",
+                "mt-5 hidden border-transparent text-cielo-800 sm:inline-flex",
               )}
             >
               <Megaphone /> Hacer un pedido
@@ -63,7 +68,7 @@ export default function PaginaPedidos({ searchParams }: PageProps<"/pedidos">) {
       {/* Acceso directo en móvil, sobre la barra de pestañas */}
       <Link
         href="/pedidos/nuevo"
-        className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-30 inline-flex h-14 items-center gap-2 rounded-full bg-adobe-700 px-5 font-semibold text-white shadow-elevada hover:bg-adobe-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lago-600 sm:hidden"
+        className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-30 inline-flex h-14 items-center gap-2 rounded-full bg-cielo-700 px-5 font-semibold text-white shadow-elevada hover:bg-cielo-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lago-600 sm:hidden"
       >
         <Plus aria-hidden className="size-5" /> Hacer un pedido
       </Link>
@@ -82,7 +87,7 @@ async function Estadisticas() {
     <dl className="flex gap-3">
       {datos.map((d) => (
         <div key={d.etiqueta} className="rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15">
-          <dt className="text-xs text-adobe-50">{d.etiqueta}</dt>
+          <dt className="text-xs text-cielo-50">{d.etiqueta}</dt>
           <dd className="font-display text-3xl font-semibold tabular-nums">{d.valor}</dd>
         </div>
       ))}
@@ -135,7 +140,7 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/pedidos">["se
           Publícalo y los comercios de Puno que lo tengan te responderán.
         </EstadoVacio>
       ) : (
-        <div data-lista className="mt-3 grid gap-4 pb-20 sm:pb-0 lg:grid-cols-2">
+        <div data-lista className="mt-3 grid border-t border-borde pb-20 sm:pb-0 lg:grid-cols-2 lg:gap-x-10">
           {pedidos.map((s) => (
             <TarjetaSolicitud key={s.id} solicitud={s} respondida={s.respondida} />
           ))}

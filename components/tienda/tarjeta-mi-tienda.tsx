@@ -13,9 +13,9 @@ import { InterruptorAviso } from "./interruptor-aviso";
 /** Tarjeta de /cuenta/comercios: todo lo necesario para volver a comprar sin buscar. */
 export function TarjetaMiTienda({ tienda: t }: { tienda: TiendaFavorita }) {
   return (
-    <article className="flex flex-col gap-3 rounded-tarjeta border border-borde bg-white p-4 shadow-tarjeta">
+    <article className="border-y flex flex-col gap-3 border-borde py-4">
       <div className="flex gap-3">
-        <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-adobe-50 text-adobe-700">
+        <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-cielo-50 text-cielo-700">
           <IconoCategoria nombre={t.rubro_icono} className="size-6" />
         </div>
         <div className="min-w-0 flex-1">
@@ -42,7 +42,7 @@ export function TarjetaMiTienda({ tienda: t }: { tienda: TiendaFavorita }) {
           <Estrellas promedio={t.valoracion_promedio} total={t.valoraciones_total} />
         </li>
         {t.nuevos_semana > 0 && (
-          <li className="flex items-center gap-1 font-medium text-adobe-700">
+          <li className="flex items-center gap-1 font-medium text-cielo-700">
             <Sparkles aria-hidden className="size-3.5" />
             {plural(t.nuevos_semana, "producto nuevo", "productos nuevos")} esta semana
           </li>
