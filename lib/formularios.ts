@@ -37,3 +37,6 @@ export const precioOpcional = z
   .transform((v) => (v === "" ? null : Number(v)));
 
 export const disponibilidad = z.enum(["disponible", "por_confirmar", "agotado"], { message: "Elige la disponibilidad" });
+
+/** Para productos: el comerciante solo declara «disponible» o «agotado» (ver DISPONIBILIDAD_ELEGIBLE). */
+export const disponibilidadProducto = z.enum(["disponible", "agotado"], { message: "Elige la disponibilidad" });

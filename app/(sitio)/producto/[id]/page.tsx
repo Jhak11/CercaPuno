@@ -29,7 +29,7 @@ import {
 import { obtenerSesion } from "@/lib/sesion";
 import { Reportar } from "@/components/moderacion/reportar";
 import { DISPONIBILIDAD } from "@/lib/taxonomia";
-import { formatearPrecio, formatearTelefono } from "@/lib/utils";
+import { formatearPrecio } from "@/lib/utils";
 
 export default function PaginaProducto({ params }: PageProps<"/producto/[id]">) {
   return (
@@ -83,20 +83,20 @@ async function Ficha({ params }: { params: PageProps<"/producto/[id]">["params"]
         <div className="space-y-10 lg:col-span-5">
           <div>
             <div className="border-y border-borde py-5 sm:py-6">
-              <InsigniaDisponibilidad estado={p.disponibilidad} completa className="text-sm" />
-              <h1 className="mt-3 text-titulo font-semibold">{p.nombre}</h1>
-              <PrecioProducto precio={p.precio} oferta={p} titulo={p.oferta_titulo} variante="ficha" className="mt-4" />
-              <p className="mt-1 text-sm text-piedra-600">
-                Precio declarado por el comercio. Puede variar: confírmalo al consultar.
-              </p>
+              {/* Qué es → cuánto cuesta → ¿hay? (una sola línea de estado y una sola nota) */}
+              <h1 className="text-titulo font-semibold">{p.nombre}</h1>
+              <PrecioProducto precio={p.precio} oferta={p} titulo={p.oferta_titulo} variante="ficha" className="mt-3" />
 
-              <div className="mt-5 space-y-3 border-t border-borde pt-4">
-                <MarcaFrescura fecha={p.actualizado_en} variante="detallada" />
-                <p className="flex items-start gap-2 text-sm text-piedra-700">
-                  <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-piedra-500" />
-                  {DISPONIBILIDAD[p.disponibilidad].descripcion}
-                </p>
+              <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+                <InsigniaDisponibilidad estado={p.disponibilidad} completa className="text-sm" />
+                <MarcaFrescura fecha={p.actualizado_en} variante="auto" className="text-sm" />
               </div>
+              <p className="mt-3 flex items-start gap-2 text-sm text-piedra-600">
+                <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-piedra-500" />
+                {p.disponibilidad === "disponible"
+                  ? "Precio y existencia los declara el comercio. Confírmalos por WhatsApp antes de ir."
+                  : DISPONIBILIDAD[p.disponibilidad].descripcion}
+              </p>
 
               {/* Acción principal clara (en móvil se repite fija abajo) */}
               <div className="mt-6 hidden gap-3 sm:flex">
@@ -227,31 +227,45 @@ async function Guardar({ productoId, soloIcono = false }: { productoId: string; 
 
 function TarjetaTiendaFicha({ p }: { p: ProductoDetalle }) {
   return (
-    <TarjetaEnlace className="flex-col p-5">
-      <p className="text-meta font-semibold uppercase text-piedra-500">Lo vende</p>
-      <div className="mt-1.5 flex items-center justify-between gap-3">
-        <h2 className="flex min-w-0 items-center gap-2 font-sans text-lg font-semibold">
-          <Store aria-hidden className="size-5 shrink-0 text-cielo-600" />
-          <EnlaceTarjeta href={`/comercios/${p.tienda_slug}`} className="truncate">
-            {p.tienda}
-          </EnlaceTarjeta>
-        </h2>
+    // Quién lo vende: ancla visual (ícono) + nombre + una línea de datos + estado de apertura.
+    // Mismo tamaño de texto en todo el bloque; la jerarquía la da el peso, no el tamaño.
+    <TarjetaEnlace className="flex-col rounded-tarjeta border border-borde bg-white p-4 sm:p-5">
+      <div className="flex items-start gap-3">
+        <span
+          aria-hidden
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-cielo-50 text-cielo-600"
+        >
+          <Store className="size-5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm text-piedra-600">Vendido por</p>
+          <h2 className="font-sans text-base font-semibold text-piedra-900">
+            <EnlaceTarjeta href={`/comercios/${p.tienda_slug}`} className="line-clamp-2">
+              {p.tienda}
+            </EnlaceTarjeta>
+          </h2>
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm text-piedra-700">
+            <Estrellas promedio={p.tienda_valoracion} total={p.tienda_valoraciones} />
+            {p.zona && (
+              <>
+                <span aria-hidden className="text-piedra-400">·</span>
+                <span>{p.zona}</span>
+              </>
+            )}
+          </p>
+        </div>
         <span className="relative z-10 shrink-0">
-          <Suspense fallback={<Esqueleto className="h-11 w-28 rounded-xl" />}>
-            <AccionMisTiendas tienda={{ id: p.tienda_id, nombre: p.tienda }} tamano="md" />
+          <Suspense fallback={<Esqueleto className="size-11 rounded-xl" />}>
+            <span className="sm:hidden">
+              <AccionMisTiendas tienda={{ id: p.tienda_id, nombre: p.tienda }} soloIcono />
+            </span>
+            <span className="hidden sm:inline-flex">
+              <AccionMisTiendas tienda={{ id: p.tienda_id, nombre: p.tienda }} tamano="md" />
+            </span>
           </Suspense>
         </span>
       </div>
-      <ul className="mt-2 space-y-1 text-sm text-piedra-700">
-        {p.zona && <li>{p.zona}</li>}
-        <li>
-          <EstadoApertura estado={p.apertura} />
-        </li>
-        <li>
-          <Estrellas promedio={p.tienda_valoracion} total={p.tienda_valoraciones} />
-        </li>
-        <li>WhatsApp: {formatearTelefono(p.tienda_whatsapp)}</li>
-      </ul>
+      <EstadoApertura estado={p.apertura} className="mt-3" />
       <SignificanteTarjeta className="mt-4 border-t border-borde pt-3">Ver comercio y su catálogo</SignificanteTarjeta>
     </TarjetaEnlace>
   );

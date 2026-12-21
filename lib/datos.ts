@@ -335,7 +335,7 @@ export async function obtenerProducto(id: string): Promise<ProductoDetalle | nul
   if (!esUuid(id)) return null;
   const [fila] = await comoAnon(
     (tx) => tx<ProductoDetalle[]>`
-      select p.id, p.nombre, p.descripcion, p.precio::float8 as precio, p.foto_url, p.disponibilidad,
+      select p.id, p.nombre, p.descripcion, p.precio::float8 as precio, p.foto_url, disponibilidad_publica(p.disponibilidad, p.actualizado_en) as disponibilidad,
              p.actualizado_en, p.etiquetas, p.fotos_extra,
              c.id as categoria_id, c.nombre as categoria, c.slug as categoria_slug, c.icono as categoria_icono,
              c.padre_id as categoria_padre_id, cp.nombre as categoria_padre,
@@ -381,7 +381,7 @@ export async function listarTiendas(f: { q?: string; rubro?: number | null; zona
       select t.id, t.nombre, t.slug, t.descripcion, t.horario,
              c.nombre as rubro, c.icono as rubro_icono, z.nombre as zona,
              count(p.id) filter (where p.activo)::int as productos_activos,
-             count(p.id) filter (where p.activo and p.disponibilidad = 'disponible')::int as productos_disponibles,
+             count(p.id) filter (where p.activo and disponibilidad_publica(p.disponibilidad, p.actualizado_en) = 'disponible')::int as productos_disponibles,
              max(p.actualizado_en) as actualizado_en,
              t.valoracion_promedio::float8 as valoracion_promedio, t.valoraciones_total,
              (select to_jsonb(ea) from estado_apertura(t.id) ea) as apertura,
@@ -414,7 +414,7 @@ export async function obtenerTienda(slug: string): Promise<TiendaDetalle | null>
              t.lat::float8 as lat, t.lng::float8 as lng, t.zona_id, t.rubro_id,
              c.nombre as rubro, c.icono as rubro_icono, z.nombre as zona,
              (select count(*)::int from productos p where p.tienda_id = t.id and p.activo) as productos_activos,
-             (select count(*)::int from productos p where p.tienda_id = t.id and p.activo and p.disponibilidad = 'disponible') as productos_disponibles,
+             (select count(*)::int from productos p where p.tienda_id = t.id and p.activo and disponibilidad_publica(p.disponibilidad, p.actualizado_en) = 'disponible') as productos_disponibles,
              (select max(actualizado_en) from productos p where p.tienda_id = t.id) as actualizado_en,
              t.valoracion_promedio::float8 as valoracion_promedio, t.valoraciones_total,
              (select to_jsonb(ea) from estado_apertura(t.id) ea) as apertura,
@@ -476,7 +476,7 @@ export async function listarGuardados(usuarioId: string) {
   return comoUsuario(
     usuarioId,
     (tx) => tx<(ProductoResumen & { guardado_en: Date })[]>`
-      select p.id, p.nombre, p.precio::float8 as precio, p.foto_url, p.disponibilidad, p.actualizado_en,
+      select p.id, p.nombre, p.precio::float8 as precio, p.foto_url, disponibilidad_publica(p.disponibilidad, p.actualizado_en) as disponibilidad, p.actualizado_en,
              c.id as categoria_id, c.nombre as categoria, c.icono as categoria_icono,
              t.id as tienda_id, t.nombre as tienda, t.slug as tienda_slug, z.nombre as zona,
              null::float8 as distancia_km, g.creado_en as guardado_en,

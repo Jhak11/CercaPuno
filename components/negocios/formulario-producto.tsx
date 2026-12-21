@@ -11,7 +11,13 @@ import { Confirmar } from "@/components/ui/confirmar";
 import type { CategoriaConHijas } from "@/lib/datos";
 import type { MiProducto } from "@/lib/datos-negocios";
 import type { EstadoForm } from "@/lib/formularios";
-import { DISPONIBILIDAD, type Disponibilidad } from "@/lib/taxonomia";
+import { DIAS_FRESCURA, DISPONIBILIDAD, DISPONIBILIDAD_ELEGIBLE, type Disponibilidad } from "@/lib/taxonomia";
+
+/** Ayuda para el comerciante (las descripciones de DISPONIBILIDAD están escritas para el comprador). */
+const AYUDA_DISP: Record<(typeof DISPONIBILIDAD_ELEGIBLE)[number], string> = {
+  disponible: `Lo tienes para vender. Si pasan ${DIAS_FRESCURA} días sin revisarlo, el comprador lo verá «Por confirmar».`,
+  agotado: "Por ahora no lo tienes. Sigue visible, al final de los resultados.",
+};
 
 export function FormularioProducto({
   producto,
@@ -60,15 +66,15 @@ export function FormularioProducto({
 
       <fieldset>
         <legend className="mb-1.5 text-sm font-medium text-piedra-800">Disponibilidad</legend>
-        <div className="grid gap-2 sm:grid-cols-3">
-          {(Object.keys(DISPONIBILIDAD) as Disponibilidad[]).map((d) => (
+        <div className="grid gap-2 sm:grid-cols-2">
+          {DISPONIBILIDAD_ELEGIBLE.map((d) => (
             <label
               key={d}
               className="cursor-pointer rounded-xl border-2 border-borde p-3 has-[:checked]:border-lago-700 has-[:checked]:bg-lago-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-lago-600"
             >
               <input type="radio" name="disponibilidad" value={d} defaultChecked={disp === d} className="sr-only" />
               <span className="block font-semibold">{DISPONIBILIDAD[d].corta}</span>
-              <span className="block text-xs text-piedra-600">{DISPONIBILIDAD[d].descripcion}</span>
+              <span className="block text-xs text-piedra-600">{AYUDA_DISP[d]}</span>
             </label>
           ))}
         </div>

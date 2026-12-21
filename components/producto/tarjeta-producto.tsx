@@ -22,12 +22,11 @@ export function TarjetaProducto({
       <div className="relative overflow-hidden rounded-tarjeta">
         <ImagenProducto src={p.foto_url} alt={p.nombre} icono={p.categoria_icono} zoom className="aspect-[4/3]" />
         <div className="absolute left-2.5 top-2.5 max-w-[calc(100%-1.25rem)]">
-          <InsigniaDisponibilidad estado={p.disponibilidad} className="shadow-tarjeta" />
+          <InsigniaDisponibilidad estado={p.disponibilidad} variante="icono" className="shadow-tarjeta" />
         </div>
       </div>
 
       <div className="flex flex-1 flex-col gap-2 px-0.5 pt-3.5">
-        <p className="text-meta font-medium uppercase text-piedra-600">{p.categoria}</p>
         <h3 className="line-clamp-2 font-sans text-[0.9375rem] font-semibold text-piedra-900">
           {/* El enlace cubre toda la tarjeta (foto incluida): un solo destino, un solo tabulador */}
           <EnlaceTarjeta href={`/producto/${p.id}`}>{p.nombre}</EnlaceTarjeta>

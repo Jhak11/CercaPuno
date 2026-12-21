@@ -103,7 +103,7 @@ join public.categorias c on c.slug = v.rubro
 join public.zonas z on z.slug = v.zona;
 
 -- ---------- Productos ----------
--- horas = hace cuántas horas se actualizó (algunos > 15 días para probar el aviso de frescura)
+-- horas = hace cuántas horas se actualizó. Los disponibles con más de 15 días (360 h) se muestran «Por confirmar» (migración 0021)
 insert into public.productos (tienda_id, categoria_id, nombre, descripcion, precio, disponibilidad, etiquetas, creado_en, actualizado_en)
 select t.id, c.id, v.nombre, v.descripcion, v.precio, v.disp::public.disponibilidad, v.etiquetas,
        now() - make_interval(hours => v.horas + 240), now() - make_interval(hours => v.horas)
@@ -113,33 +113,33 @@ from (values
   ('ferreteria-el-altiplano', 'herramientas', 'Juego de destornilladores 6 piezas', 'Punta plana y estrella, mango antideslizante.', 24.50, 'disponible', array['desarmador'], 50),
   ('ferreteria-el-altiplano', 'herramientas', 'Tornillo autorroscante 1" x 100 unidades', 'Tornillos para drywall y madera, cabeza estrella.', 9.00, 'disponible', array['tornillos','pernos'], 8),
   ('ferreteria-el-altiplano', 'electricos', 'Foco LED 12 W luz cálida', 'Rosca E27, ahorro de energía, 1050 lúmenes.', 7.50, 'disponible', array['foco','bombilla','led'], 30),
-  ('ferreteria-el-altiplano', 'electricos', 'Extensión eléctrica 5 m con 3 tomas', 'Cable vulcanizado con interruptor.', 28.00, 'por_confirmar', array['alargador'], 200),
+  ('ferreteria-el-altiplano', 'electricos', 'Extensión eléctrica 5 m con 3 tomas', 'Cable vulcanizado con interruptor.', 28.00, 'disponible', array['alargador'], 400),
   ('ferreteria-el-altiplano', 'gasfiteria', 'Llave de paso 1/2" PVC', 'Para tubería de agua fría.', 6.50, 'disponible', array['válvula'], 72),
   ('ferreteria-el-altiplano', 'gasfiteria', 'Terma eléctrica 50 litros', 'Terma de acumulación, ideal para el frío de Puno.', 459.00, 'agotado', array['calentador','ducha'], 400),
   ('ferreteria-el-altiplano', 'herramientas', 'Wincha métrica 5 m', 'Cinta metálica con freno.', 12.00, 'disponible', array['flexómetro','metro'], 120),
   -- TecnoPuno
   ('tecnopuno-accesorios', 'cables-cargadores', 'Cargador rápido USB tipo C 25 W', 'Compatible con Samsung y otros Android. Incluye cable.', 35.00, 'disponible', array['cargador','usb-c'], 5),
   ('tecnopuno-accesorios', 'cables-cargadores', 'Cable USB tipo C a tipo C 2 m', 'Cable trenzado reforzado, carga rápida.', 18.00, 'disponible', array['cable'], 26),
-  ('tecnopuno-accesorios', 'cables-cargadores', 'Cable Lightning para iPhone 1 m', 'Carga y sincronización.', 22.00, 'por_confirmar', array['iphone','cable'], 100),
+  ('tecnopuno-accesorios', 'cables-cargadores', 'Cable Lightning para iPhone 1 m', 'Carga y sincronización.', 22.00, 'disponible', array['iphone','cable'], 400),
   ('tecnopuno-accesorios', 'accesorios-celular', 'Protector de pantalla de vidrio templado', 'Varios modelos: Samsung A, Redmi, Motorola. Consultar disponibilidad del modelo.', 10.00, 'disponible', array['mica','vidrio'], 15),
   ('tecnopuno-accesorios', 'accesorios-celular', 'Audífonos inalámbricos Bluetooth 5.3', 'Estuche de carga, 20 h de batería.', 59.90, 'disponible', array['audifonos','bluetooth'], 44),
   ('tecnopuno-accesorios', 'accesorios-celular', 'Power bank 10 000 mAh', 'Dos salidas USB, indicador LED.', 49.00, 'agotado', array['batería portátil'], 170),
   ('tecnopuno-accesorios', 'repuestos-pc', 'Memoria RAM DDR4 8 GB 3200 MHz', 'Para PC de escritorio.', 95.00, 'disponible', array['ram'], 60),
   ('tecnopuno-accesorios', 'repuestos-pc', 'Disco sólido SSD 480 GB SATA', 'Mejora la velocidad de tu laptop o PC.', 135.00, 'disponible', array['ssd','disco'], 90),
-  ('tecnopuno-accesorios', 'repuestos-pc', 'Cámara web Full HD 1080p', 'Con micrófono integrado, ideal para clases virtuales.', 79.00, 'por_confirmar', array['webcam','camara'], 380),
+  ('tecnopuno-accesorios', 'repuestos-pc', 'Cámara web Full HD 1080p', 'Con micrófono integrado, ideal para clases virtuales.', 79.00, 'disponible', array['webcam','camara'], 400),
   -- Librería Bazar Titicaca
   ('libreria-bazar-titicaca', 'utiles', 'Cuaderno cuadriculado A4 100 hojas', 'Tapa dura, varios diseños.', 6.50, 'disponible', array['cuaderno'], 10),
   ('libreria-bazar-titicaca', 'utiles', 'Caja de colores 24 unidades', 'Lápices de colores largos.', 14.90, 'disponible', array['colores'], 35),
   ('libreria-bazar-titicaca', 'utiles', 'Calculadora científica 240 funciones', 'Aprobada para exámenes de admisión.', 45.00, 'disponible', array['calculadora'], 80),
   ('libreria-bazar-titicaca', 'oficina', 'Papel bond A4 75 g millar', 'Paquete de 500 hojas.', 19.00, 'disponible', array['papel'], 18),
-  ('libreria-bazar-titicaca', 'oficina', 'Tóner compatible HP 85A', 'Rinde aprox. 1600 páginas.', 65.00, 'por_confirmar', array['impresora','toner'], 230),
+  ('libreria-bazar-titicaca', 'oficina', 'Tóner compatible HP 85A', 'Rinde aprox. 1600 páginas.', 65.00, 'disponible', array['impresora','toner'], 400),
   ('libreria-bazar-titicaca', 'oficina', 'Archivador de palanca lomo ancho', 'Tamaño oficio.', 8.50, 'agotado', array['file'], 300),
   ('libreria-bazar-titicaca', 'oficina', 'Anillado y empastado de tesis', 'Empastado en tapa dura con letras doradas. Entrega en 24 h.', 35.00, 'disponible', array['tesis','servicio'], 40),
   -- Textiles Wari
   ('textiles-wari', 'textiles-andinos', 'Chompa de alpaca tejida a mano', 'Tallas S a XL, colores naturales.', 120.00, 'disponible', array['alpaca','suéter'], 12),
   ('textiles-wari', 'textiles-andinos', 'Chalina de baby alpaca', 'Suave y abrigadora, 1.80 m.', 65.00, 'disponible', array['bufanda','alpaca'], 28),
   ('textiles-wari', 'textiles-andinos', 'Chullo tradicional de Puno', 'Con orejeras y diseños de la región.', 25.00, 'disponible', array['gorro'], 55),
-  ('textiles-wari', 'ropa', 'Guantes térmicos de lana', 'Talla única.', 18.00, 'por_confirmar', array['guantes'], 160),
+  ('textiles-wari', 'ropa', 'Guantes térmicos de lana', 'Talla única.', 18.00, 'disponible', array['guantes'], 400),
   ('textiles-wari', 'textiles-andinos', 'Manta aguayo multicolor', 'Ideal para decoración o cargar.', 45.00, 'disponible', array['aguayo','lliclla'], 90),
   ('textiles-wari', 'ropa', 'Pollera para danza (alquiler)', 'Para festividad de la Candelaria. Consultar tallas.', 80.00, 'agotado', array['candelaria','traje'], 500),
   -- Botica Salud Andina
@@ -147,11 +147,11 @@ from (values
   ('botica-salud-andina', 'farmacia', 'Oxímetro de pulso digital', 'Mide saturación de oxígeno y pulso.', 55.00, 'disponible', array['oximetro','saturación'], 20),
   ('botica-salud-andina', 'farmacia', 'Termómetro digital', 'Lectura en 60 segundos.', 12.00, 'disponible', array['termometro'], 70),
   ('botica-salud-andina', 'cuidado-personal', 'Bloqueador solar FPS 50+ 120 ml', 'Alta radiación UV del altiplano.', 39.90, 'disponible', array['protector solar'], 34),
-  ('botica-salud-andina', 'cuidado-personal', 'Bálsamo labial con protección solar', 'Para labios resecos por el frío.', 8.00, 'por_confirmar', array['labios'], 210),
+  ('botica-salud-andina', 'cuidado-personal', 'Bálsamo labial con protección solar', 'Para labios resecos por el frío.', 8.00, 'disponible', array['labios'], 400),
   ('botica-salud-andina', 'cuidado-personal', 'Crema hidratante para piel seca 200 ml', 'Con manteca de karité.', 22.50, 'disponible', array['crema'], 48),
   -- Repuestos Laykakota
   ('repuestos-laykakota', 'repuestos-auto', 'Batería 12 V 13 placas', 'Para autos sedán, con garantía de 1 año.', 320.00, 'disponible', array['bateria','acumulador'], 30),
-  ('repuestos-laykakota', 'repuestos-auto', 'Pastillas de freno Toyota Yaris', 'Juego delantero.', 85.00, 'por_confirmar', array['frenos'], 260),
+  ('repuestos-laykakota', 'repuestos-auto', 'Pastillas de freno Toyota Yaris', 'Juego delantero.', 85.00, 'disponible', array['frenos'], 400),
   ('repuestos-laykakota', 'repuestos-auto', 'Bujía para mototaxi Bajaj', 'Original.', 14.00, 'disponible', array['bujia','mototaxi'], 16),
   ('repuestos-laykakota', 'lubricantes', 'Aceite de motor 20W-50 galón', 'Mineral, para motores gasolineros.', 75.00, 'disponible', array['aceite'], 22),
   ('repuestos-laykakota', 'lubricantes', 'Refrigerante anticongelante 1 L', 'Protege el motor en temperaturas bajo cero.', 18.00, 'disponible', array['anticongelante'], 64),
@@ -159,7 +159,7 @@ from (values
   -- Hogar Lago Sagrado
   ('hogar-lago-sagrado', 'menaje', 'Olla a presión 6 litros', 'Acero inoxidable, cocina más rápido en la altura.', 145.00, 'disponible', array['olla'], 14),
   ('hogar-lago-sagrado', 'menaje', 'Termo de acero 1 litro', 'Mantiene el calor 12 horas.', 39.00, 'disponible', array['termo'], 40),
-  ('hogar-lago-sagrado', 'menaje', 'Juego de tazas de cerámica x 6', 'Diseño andino.', 42.00, 'por_confirmar', array['tazas'], 190),
+  ('hogar-lago-sagrado', 'menaje', 'Juego de tazas de cerámica x 6', 'Diseño andino.', 42.00, 'disponible', array['tazas'], 400),
   ('hogar-lago-sagrado', 'limpieza', 'Escoba y recogedor con mango largo', 'Recogedor con borde de goma.', 19.90, 'disponible', array['escoba'], 54),
   ('hogar-lago-sagrado', 'decoracion', 'Frazada polar 2 plazas', 'Extra abrigadora.', 69.00, 'disponible', array['frazada','cobija'], 25),
   ('hogar-lago-sagrado', 'decoracion', 'Torito de Pucará de cerámica', 'Artesanía tradicional, tamaño mediano.', 35.00, 'disponible', array['artesania'], 110),
@@ -168,7 +168,7 @@ from (values
   ('patitas-del-lago', 'alimento-mascotas', 'Alimento para perro adulto 15 kg', 'Croquetas sabor carne.', 115.00, 'disponible', array['croquetas','perro'], 9),
   ('patitas-del-lago', 'alimento-mascotas', 'Alimento para gato 3 kg', 'Sabor pescado.', 42.00, 'disponible', array['gato'], 38),
   ('patitas-del-lago', 'accesorios-mascotas', 'Chompa abrigadora para perro', 'Tallas S, M y L.', 28.00, 'disponible', array['ropa','perro'], 20),
-  ('patitas-del-lago', 'accesorios-mascotas', 'Collar con placa grabada', 'Grabado de nombre incluido.', 25.00, 'por_confirmar', array['collar'], 150),
+  ('patitas-del-lago', 'accesorios-mascotas', 'Collar con placa grabada', 'Grabado de nombre incluido.', 25.00, 'disponible', array['collar'], 400),
   ('patitas-del-lago', 'accesorios-mascotas', 'Cama acolchada para mascota', 'Lavable, tamaño mediano.', 65.00, 'disponible', array['cama'], 75),
   ('patitas-del-lago', 'accesorios-mascotas', 'Arenero cerrado para gato', 'Con filtro de olores.', 58.00, 'agotado', array['arena','gato'], 420)
 ) as v(tienda, cat, nombre, descripcion, precio, disp, etiquetas, horas)

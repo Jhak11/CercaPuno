@@ -86,14 +86,14 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/negocios/prod
                       : "border-borde-fuerte bg-white text-piedra-800 hover:border-lago-400 hover:bg-lago-50",
                   )}
                 >
-                  {d ? DISPONIBILIDAD[d].corta : "Todos"}
+                  {d === "por_confirmar" ? "Sin actualizar" : d ? DISPONIBILIDAD[d].corta : "Todos"}
                   <span
                     className={cn(
                       "rounded-full px-1.5 text-xs tabular-nums",
                       disp === d ? "bg-white/20" : "bg-piedra-100 text-piedra-600",
                     )}
                   >
-                    {d ? todos.filter((p) => p.disponibilidad === d).length : todos.length}
+                    {d ? todos.filter((p) => p.disponibilidad_publica === d).length : todos.length}
                   </span>
                 </Link>
               </li>

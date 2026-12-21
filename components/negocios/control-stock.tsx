@@ -1,7 +1,7 @@
 "use client";
 
 import { useOptimistic, useTransition } from "react";
-import { CircleCheck, CircleDashed, CircleX, Eye, EyeOff, RefreshCw } from "lucide-react";
+import { CircleCheck, CircleX, Eye, EyeOff, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { cambiarActivoAccion, cambiarDisponibilidadAccion, confirmarVigenciaAccion } from "@/app/acciones/negocios";
 import { Boton } from "@/components/ui/boton";
@@ -18,15 +18,13 @@ const OPCIONES: {
     Icono: CircleCheck,
     activo: "bg-exito-700 text-white",
   },
-  {
-    valor: "por_confirmar",
-    Icono: CircleDashed,
-    activo: "bg-aviso-700 text-white",
-  },
   { valor: "agotado", Icono: CircleX, activo: "bg-error-700 text-white" },
 ];
 
-/** Cambio rápido de stock: un toque, respuesta inmediata y opción de deshacer. */
+/**
+ * Cambio rápido de stock: un toque, respuesta inmediata y opción de deshacer.
+ * Solo dos opciones: «Por confirmar» lo calcula el sistema por antigüedad (ver «Sigue igual»).
+ */
 export function ControlStock({
   id,
   nombre,

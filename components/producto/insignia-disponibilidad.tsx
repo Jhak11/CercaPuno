@@ -23,16 +23,33 @@ export function InsigniaDisponibilidad({
   estado,
   completa = false,
   ayuda = false,
+  variante = "pildora",
   className,
 }: {
   estado: Disponibilidad;
   completa?: boolean;
   /** Añade un "?" que explica el estado (solo «Por confirmar», el ambiguo). */
   ayuda?: boolean;
+  /** «icono»: el caso normal (disponible) se reduce a un check; las excepciones conservan el texto. */
+  variante?: "pildora" | "icono";
   className?: string;
 }) {
   const { clase, Icono } = estilos[estado];
   const info = DISPONIBILIDAD[estado];
+  if (variante === "icono" && estado === "disponible") {
+    return (
+      <span
+        title={info.etiqueta}
+        className={cn(
+          "inline-flex size-7 items-center justify-center rounded-full bg-white text-exito-700 shadow-tarjeta",
+          className,
+        )}
+      >
+        <Icono aria-hidden className="size-[1.125rem]" strokeWidth={2.5} />
+        <span className="sr-only">{info.etiqueta}</span>
+      </span>
+    );
+  }
   const insignia = (
     <span
       className={cn(

@@ -15,7 +15,7 @@ export const DISPONIBILIDAD: Record<Disponibilidad, { etiqueta: string; corta: s
   por_confirmar: {
     etiqueta: "Por confirmar",
     corta: "Por confirmar",
-    descripcion: "El comercio no ha confirmado la existencia. Consulta por WhatsApp.",
+    descripcion: "El comercio no actualiza este producto hace más de 15 días. Consulta por WhatsApp antes de ir.",
   },
   agotado: {
     etiqueta: "Agotado",
@@ -23,6 +23,9 @@ export const DISPONIBILIDAD: Record<Disponibilidad, { etiqueta: string; corta: s
     descripcion: "El comercio indicó que por ahora no tiene este producto.",
   },
 };
+
+/** Lo que el comerciante puede declarar. «Por confirmar» lo calcula el sistema (disponible + más de DIAS_FRESCURA días). */
+export const DISPONIBILIDAD_ELEGIBLE = ["disponible", "agotado"] as const satisfies readonly Disponibilidad[];
 
 export const ORDENES = {
   relevancia: "Más relevantes",

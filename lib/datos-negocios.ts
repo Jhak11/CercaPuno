@@ -73,7 +73,7 @@ export async function miTienda(usuarioId: string): Promise<MiTienda | null> {
              (select max(actualizado_en) from productos p where p.tienda_id = t.id) as actualizado_en,
              t.valoracion_promedio::float8 as valoracion_promedio, t.valoraciones_total,
              (select to_jsonb(ea) from estado_apertura(t.id) ea) as apertura,
-             (select count(*)::int from productos p where p.tienda_id = t.id and p.activo and p.disponibilidad = 'disponible') as productos_disponibles,
+             (select count(*)::int from productos p where p.tienda_id = t.id and p.activo and disponibilidad_publica(p.disponibilidad, p.actualizado_en) = 'disponible') as productos_disponibles,
              t.portada_url, t.logo_url,
              case when t.aviso_hasta is null or t.aviso_hasta >= (now() at time zone 'America/Lima')::date then t.aviso end as aviso,
              t.aviso as aviso_texto, to_char(t.aviso_hasta, 'YYYY-MM-DD') as aviso_hasta,
@@ -184,7 +184,9 @@ export type MiProducto = {
   precio: number | null;
   foto_url: string | null;
   fotos_extra: string[];
-  disponibilidad: Disponibilidad;
+  disponibilidad: Disponibilidad; // lo que declaró el comercio
+  /** Lo que ve el comprador (disponible + más de 15 días → por confirmar). Solo en misProductos. */
+  disponibilidad_publica?: Disponibilidad;
   etiquetas: string[];
   activo: boolean;
   categoria_id: number;
@@ -206,14 +208,14 @@ export async function misProductos(usuarioId: string, f: { disp?: Disponibilidad
   return comoUsuario(
     usuarioId,
     (tx) => tx<MiProducto[]>`
-      select p.id, p.nombre, p.descripcion, p.precio::float8 as precio, p.foto_url, p.fotos_extra, p.disponibilidad, p.etiquetas, p.activo,
+      select p.id, p.nombre, p.descripcion, p.precio::float8 as precio, p.foto_url, p.fotos_extra, p.disponibilidad, disponibilidad_publica(p.disponibilidad, p.actualizado_en) as disponibilidad_publica, p.etiquetas, p.activo,
              p.categoria_id, c.nombre as categoria, c.icono as categoria_icono, p.actualizado_en,
              p.oculto_en, p.oculto_motivo, o.precio_oferta, o.descuento, o.oferta_hasta
       from productos p
       join tiendas t on t.id = p.tienda_id and t.id = ${sqlComercioActivo(tx, usuarioId, elegido)}
       join categorias c on c.id = p.categoria_id
       left join lateral oferta_vigente(p.id) o on true
-      where (${f.disp ?? null}::disponibilidad is null or p.disponibilidad = ${f.disp ?? null}::disponibilidad)
+      where (${f.disp ?? null}::disponibilidad is null or disponibilidad_publica(p.disponibilidad, p.actualizado_en) = ${f.disp ?? null}::disponibilidad)
         and (${q}::text is null or f_unaccent(lower(p.nombre)) like '%' || f_unaccent(lower(${q}::text)) || '%')
       order by p.activo desc, p.actualizado_en desc`,
   );
@@ -306,7 +308,7 @@ export async function resumenNegocio(usuarioId: string, tiendaId: string) {
       select
         count(*) filter (where p.activo)::int as activos,
         count(*) filter (where p.activo and p.disponibilidad = 'agotado')::int as agotados,
-        count(*) filter (where p.activo and p.disponibilidad = 'por_confirmar')::int as por_confirmar,
+        count(*) filter (where p.activo and disponibilidad_publica(p.disponibilidad, p.actualizado_en) = 'por_confirmar')::int as por_confirmar,
         count(*) filter (where p.activo and p.actualizado_en < now() - interval '15 days')::int as desactualizados,
         (select count(*)::int from respuestas r where r.tienda_id = ${tiendaId}::uuid) as respuestas
       from productos p where p.tienda_id = ${tiendaId}::uuid`,

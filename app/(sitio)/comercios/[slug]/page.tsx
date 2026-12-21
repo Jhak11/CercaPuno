@@ -1,6 +1,7 @@
 import Form from "next/form";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import {
   ArrowUpRight,
@@ -176,7 +177,7 @@ async function Perfil({ params, searchParams }: Pick<PageProps<"/comercios/[slug
             <p className="mt-2 text-sm text-piedra-600">WhatsApp {formatearTelefono(t.whatsapp)}</p>
             <Reportar tipo="tienda" id={t.id} className="-ml-2 mt-1" />
           </div>
-          <div id="ubicacion" className="scroll-mt-32 lg:pt-6">
+          <div id="ubicacion" className="scroll-mt-32 lg:pt-20">
             <h2 className="sr-only">Ubicación</h2>
             <MapaTienda
               tiendaId={t.id}
@@ -398,6 +399,8 @@ function diaEnPuno() {
 
 async function BloqueHorario({ tiendaId, nota }: { tiendaId: string; nota: string | null }) {
   const turnos = await horariosDeTienda(tiendaId);
+  // «Hoy» depende de la petición, no del prerender: connection() lo vuelve dinámico antes de leer la hora
+  await connection();
   return (
     <section id="horario" aria-labelledby="t-horario" className="mt-12 scroll-mt-32">
       <h2 id="t-horario" className="mb-4 flex items-center gap-2 text-seccion font-semibold">

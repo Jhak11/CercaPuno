@@ -25,7 +25,7 @@ import {
 import { ErrorImagen, guardarImagen } from "@/lib/imagenes";
 import {
   camposDe,
-  disponibilidad,
+  disponibilidadProducto,
   erroresDe,
   idOpcional,
   precioOpcional,
@@ -34,7 +34,7 @@ import {
 } from "@/lib/formularios";
 import { contrasenaCorrecta } from "@/lib/datos-cuenta";
 import { obtenerSesionVigente } from "@/lib/sesion";
-import { mensajeLimiteComercios, mensajeLimiteProductos, type Disponibilidad } from "@/lib/taxonomia";
+import { DISPONIBILIDAD_ELEGIBLE, mensajeLimiteComercios, mensajeLimiteProductos, type Disponibilidad } from "@/lib/taxonomia";
 
 const esLimite = (e: unknown) => e instanceof Error && e.message.includes("LIMITE_PRODUCTOS");
 
@@ -227,7 +227,7 @@ const esquemaProducto = z.object({
   categoria_id: idOpcional.refine((v) => v !== null, "Elige una categoría"),
   precio: precioOpcional,
   descripcion: textoOpcional(1000),
-  disponibilidad,
+  disponibilidad: disponibilidadProducto,
   etiquetas: z.string().transform((v) =>
     [
       ...new Set(
@@ -292,7 +292,7 @@ export async function guardarProductoAccion(_prev: EstadoForm, form: FormData): 
 
 export async function cambiarDisponibilidadAccion(id: string, disp: Disponibilidad) {
   const s = await comerciante();
-  if (!s || !esUuid(id) || !["disponible", "por_confirmar", "agotado"].includes(disp)) return { ok: false };
+  if (!s || !esUuid(id) || !(DISPONIBILIDAD_ELEGIBLE as readonly string[]).includes(disp)) return { ok: false };
   await cambiarDisponibilidad(s.id, id, disp);
   updateTag(ETIQUETA_CATALOGO);
   revalidatePath("/negocios/productos");

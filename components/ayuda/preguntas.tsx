@@ -31,11 +31,11 @@ export const PREGUNTAS_COMPRADOR: Pregunta[] = [
 export const PREGUNTAS_NEGOCIOS: Pregunta[] = [
   [
     "¿Cómo marco un producto como agotado?",
-    "En «Mis productos», usa el control de disponibilidad de la tarjeta (Disponible, Por confirmar o Agotado). El cambio se ve al instante en la búsqueda y queda registrada la fecha de actualización.",
+    "En «Mis productos», usa el control de disponibilidad de la tarjeta (Disponible o Agotado). El cambio se ve al instante en la búsqueda y queda registrada la fecha de actualización.",
   ],
   [
     "¿Por qué mi producto dice «sin actualizar»?",
-    "Los compradores confían más en la información reciente. Si un producto pasa 15 días sin cambios, te lo recordamos en el Resumen. Basta con revisar su disponibilidad para que vuelva a contar como actualizado.",
+    "Los compradores confían más en la información reciente. Si un producto disponible pasa 15 días sin cambios, los compradores lo ven «Por confirmar» y te lo recordamos en el Resumen. Pulsa «Sigue igual» o cambia su disponibilidad para que vuelva a mostrarse «Disponible».",
   ],
   [
     "¿Cómo respondo un pedido de un comprador?",
