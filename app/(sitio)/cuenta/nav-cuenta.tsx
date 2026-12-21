@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
-import { Bell, Bookmark, Megaphone, Settings, UserCheck } from "lucide-react";
+import { Bell, Heart, Megaphone, Settings, UserCheck } from "lucide-react";
 import { InsigniaConteo } from "@/components/notificaciones/icono-notificacion";
 import type { ConteoNotificaciones } from "@/lib/datos-notificaciones";
 import { MigasDePan } from "@/components/ui/varios";
@@ -17,7 +17,7 @@ const PESTANAS: {
   aviso?: string;
 }[] = [
   // "Guardados" y "Mis comercios" se confundían: se nombra el objeto y la acción (guardar ≠ seguir)
-  { href: "/cuenta/guardados", etiqueta: "Productos guardados", Icono: Bookmark },
+  { href: "/cuenta/guardados", etiqueta: "Productos guardados", Icono: Heart },
   { href: "/cuenta/comercios", etiqueta: "Comercios que sigo", Icono: UserCheck },
   {
     href: "/cuenta/pedidos",

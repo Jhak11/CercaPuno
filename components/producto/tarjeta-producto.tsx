@@ -5,6 +5,7 @@ import { ImagenProducto } from "./imagen-producto";
 import { InsigniaDisponibilidad } from "./insignia-disponibilidad";
 import { MarcaFrescura } from "./marca-frescura";
 import { PrecioProducto } from "./precio-producto";
+import { CorazonGuardar } from "./corazon-guardar";
 import { BotonComparar } from "@/components/comparador/boton-comparar";
 import { EnlaceTarjeta, SignificanteTarjeta, TarjetaEnlace } from "@/components/ui/tarjeta-enlace";
 
@@ -18,12 +19,13 @@ export function TarjetaProducto({
   const distancia = formatearDistancia(p.distancia_km);
   return (
     <TarjetaEnlace className={cn("flex-col", p.disponibilidad === "agotado" && "opacity-80")}>
-      {/* Sobre la foto solo la disponibilidad: la foto se ve limpia */}
+      {/* Sobre la foto solo la disponibilidad y el corazón de guardar: la foto se ve limpia */}
       <div className="relative overflow-hidden rounded-tarjeta">
         <ImagenProducto src={p.foto_url} alt={p.nombre} icono={p.categoria_icono} zoom className="aspect-[4/3]" />
         <div className="absolute left-2.5 top-2.5 max-w-[calc(100%-1.25rem)]">
           <InsigniaDisponibilidad estado={p.disponibilidad} variante="icono" className="shadow-tarjeta" />
         </div>
+        <CorazonGuardar productoId={p.id} nombre={p.nombre} className="absolute right-2.5 top-2.5" />
       </div>
 
       <div className="flex flex-1 flex-col gap-2 px-0.5 pt-3.5">

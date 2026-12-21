@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useTransition } from "react";
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { Bookmark, ChevronDown, LogOut, Megaphone, Settings, UserCheck } from "lucide-react";
+import { ChevronDown, Heart, LogOut, Megaphone, Settings, UserCheck } from "lucide-react";
 import { salir } from "@/app/acciones/auth";
 import { PerfilesEnMenu, useCambiarPerfil } from "./cambio-perfil";
 import { clasesBoton } from "@/components/ui/boton";
@@ -76,7 +76,7 @@ export function MenuUsuario({ sesion, nombreComercio }: { sesion: Sesion | null;
           )}
           <Menu.Item asChild>
             <Link href="/cuenta/guardados" className={item}>
-              <Bookmark /> Productos guardados
+              <Heart /> Productos guardados
             </Link>
           </Menu.Item>
           <Menu.Item asChild>

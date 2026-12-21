@@ -3,8 +3,8 @@
 import { refresh, revalidatePath } from "next/cache";
 import { z } from "zod";
 import { esUuid } from "@/lib/db";
-import { actualizarPerfil, alternarGuardado } from "@/lib/datos";
-import { iniciarSesion, obtenerSesionVigente } from "@/lib/sesion";
+import { actualizarPerfil, alternarGuardado, idsGuardados } from "@/lib/datos";
+import { iniciarSesion, obtenerSesion, obtenerSesionVigente } from "@/lib/sesion";
 import type { EstadoFormulario } from "./auth";
 
 export type ResultadoGuardar = { ok: true; guardado: boolean } | { ok: false; motivo: "sin_sesion" | "invalido" };
@@ -42,4 +42,11 @@ export async function guardarPerfil(_prev: EstadoFormulario, form: FormData): Pr
   revalidatePath("/negocios/perfil");
   revalidatePath("/admin/perfil");
   return { ok: true, campos };
+}
+
+/** Ids guardados de quien navega: los corazones de las tarjetas los piden una sola vez por visita. */
+export async function misGuardadosAccion(): Promise<{ conSesion: boolean; ids: string[] }> {
+  const sesion = await obtenerSesion();
+  if (!sesion) return { conSesion: false, ids: [] };
+  return { conSesion: true, ids: [...(await idsGuardados(sesion.id))] };
 }

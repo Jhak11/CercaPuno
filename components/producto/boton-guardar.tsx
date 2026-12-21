@@ -1,10 +1,11 @@
 "use client";
 
-import { useOptimistic, useTransition } from "react";
+import { useEffect, useOptimistic, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Bookmark, BookmarkCheck } from "lucide-react";
+import { Heart } from "lucide-react";
 import { toast } from "sonner";
 import { alternarGuardadoAccion } from "@/app/acciones/cuenta";
+import { guardadosCliente } from "@/lib/guardados-cliente";
 import { clasesBoton, type TamanoBoton } from "@/components/ui/boton";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +29,7 @@ export function BotonGuardar({
   const ruta = usePathname();
   const [pendiente, iniciar] = useTransition();
   const [guardado, setGuardadoOptimista] = useOptimistic(inicial);
+  useEffect(() => guardadosCliente.marcar(productoId, inicial), [productoId, inicial]);
 
   function alternar(deshaciendo = false) {
     if (!conSesion) {
@@ -44,9 +46,11 @@ export function BotonGuardar({
       setGuardadoOptimista(!guardado);
       const r = await alternarGuardadoAccion(productoId);
       if (!r.ok) {
+        guardadosCliente.marcar(productoId, guardado);
         toast.error("No pudimos guardar el producto. Inténtalo otra vez.");
         return;
       }
+      guardadosCliente.marcar(productoId, r.guardado); // los corazones de las tarjetas de la misma página
       if (!deshaciendo) {
         toast.success(r.guardado ? "Producto guardado" : "Quitado de Productos guardados", {
           description: r.guardado ? "Lo encuentras en Mi cuenta › Productos guardados." : undefined,
@@ -56,7 +60,6 @@ export function BotonGuardar({
     });
   }
 
-  const Icono = guardado ? BookmarkCheck : Bookmark;
   const texto = guardado ? "Guardado" : "Guardar";
 
   return (
@@ -69,10 +72,10 @@ export function BotonGuardar({
       className={clasesBoton(
         "secundario",
         soloIcono ? "icono" : tamano,
-        cn(guardado && "border-lago-600 bg-lago-50 text-lago-800 hover:bg-lago-100", className),
+        cn("hover:text-rose-600", guardado && "border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100", className),
       )}
     >
-      <Icono className={cn(guardado && "fill-lago-200")} />
+      <Heart className={cn(guardado && "fill-current text-rose-600")} />
       {!soloIcono && texto}
     </button>
   );

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Bookmark } from "lucide-react";
-import { BotonGuardar } from "@/components/producto/boton-guardar";
+import { Heart } from "lucide-react";
 import { RejillaProductos, TarjetaProducto } from "@/components/producto/tarjeta-producto";
 import { clasesBoton } from "@/components/ui/boton";
 import { RejillaEsqueleto } from "@/components/ui/esqueletos";
@@ -28,7 +27,7 @@ async function Lista() {
   if (productos.length === 0) {
     return (
       <EstadoVacio
-        icono={<Bookmark />}
+        icono={<Heart />}
         titulo="Aún no guardaste productos"
         acciones={
           <Link href="/buscar" className={clasesBoton("primario", "lg")}>
@@ -50,12 +49,7 @@ async function Lista() {
       </p>
       <RejillaProductos>
         {productos.map((p) => (
-          <div key={p.id} className="relative">
-            <TarjetaProducto producto={p} />
-            <div className="absolute right-2 top-2 z-10">
-              <BotonGuardar productoId={p.id} inicial conSesion soloIcono />
-            </div>
-          </div>
+          <TarjetaProducto key={p.id} producto={p} />
         ))}
       </RejillaProductos>
     </>
