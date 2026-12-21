@@ -1,7 +1,9 @@
 // Utilidad de base de datos local (Docker).
-//   node scripts/db.mjs reset   → borra todo y vuelve a crear esquema + RLS + búsqueda + semilla
+//   node scripts/db.mjs reset   → borra todo y vuelve a crear esquema + RLS + búsqueda + taxonomía + demostración
 //   node scripts/db.mjs migrate → aplica solo las migraciones
-//   node scripts/db.mjs seed    → carga solo la semilla
+//   node scripts/db.mjs seed    → carga la taxonomía y los datos de demostración
+//   node scripts/db.mjs demo --confirmar → BORRA cuentas (salvo administradores) y contenido, y recarga la demostración.
+//                                          Sirve para dejar la base desplegada lista para pruebas de usabilidad.
 //   node scripts/db.mjs setup   → base remota nueva (Supabase): migraciones + semilla, sin la capa de compatibilidad
 //   node scripts/db.mjs admin <correo> → convierte una cuenta existente en administrador (no hay registro público de admins)
 //
@@ -66,6 +68,7 @@ try {
     await ejecutar(join(raiz, "db", "local", "00_supabase_compat.sql"));
     await migrar();
     await ejecutar(join(raiz, "db", "seed.sql"));
+    await ejecutar(join(raiz, "db", "demo.sql"));
   } else if (comando === "migrate") {
     await migrar();
   } else if (comando === "setup") {
@@ -75,6 +78,7 @@ try {
     console.log("Preparando base remota (Supabase)…");
     await migrar();
     await ejecutar(join(raiz, "db", "seed.sql"));
+    await ejecutar(join(raiz, "db", "demo.sql"));
   } else if (comando === "admin") {
     const correo = (process.argv[3] ?? "").trim().toLowerCase();
     if (!correo) throw new Error("Uso: node scripts/db.mjs admin <correo>");
@@ -90,6 +94,17 @@ try {
     console.log(`${filas[0].nombre} ahora es administrador.`);
   } else if (comando === "seed") {
     await ejecutar(join(raiz, "db", "seed.sql"));
+    await ejecutar(join(raiz, "db", "demo.sql"));
+  } else if (comando === "demo") {
+    if (!process.argv.includes("--confirmar")) {
+      throw new Error("demo borra todas las cuentas (salvo administradores) y el contenido. Repite con --confirmar.");
+    }
+    console.log(`Recargando datos de demostración en ${local ? "la base local" : "la base REMOTA"}…`);
+    // Una sola transacción: si algo falla, la base queda como estaba
+    await sql.begin(async (tx) => {
+      await tx.unsafe(readFileSync(join(raiz, "db", "demo", "limpiar.sql"), "utf8"));
+      await tx.unsafe(readFileSync(join(raiz, "db", "demo.sql"), "utf8"));
+    });
   } else {
     console.error(`Comando desconocido: ${comando}`);
     process.exitCode = 1;
