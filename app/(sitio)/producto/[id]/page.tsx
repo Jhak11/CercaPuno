@@ -89,7 +89,7 @@ async function Ficha({ params }: { params: PageProps<"/producto/[id]">["params"]
 
               <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
                 <InsigniaDisponibilidad estado={p.disponibilidad} completa className="text-sm" />
-                <MarcaFrescura fecha={p.actualizado_en} variante="auto" className="text-sm" />
+                <MarcaFrescura fecha={p.actualizado_en} className="text-sm" />
               </div>
               <p className="mt-3 flex items-start gap-2 text-sm text-piedra-600">
                 <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-piedra-500" />

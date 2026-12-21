@@ -14,20 +14,18 @@ export function MarcaFrescura({
   className,
 }: {
   fecha: Date | string;
-  /** «auto»: compacta si está al día; detallada (ocupa toda la fila) si está desactualizada. */
-  variante?: "compacta" | "detallada" | "auto";
+  variante?: "compacta" | "detallada";
   className?: string;
 }) {
   const vieja = estaDesactualizado(fecha);
   const iso = new Date(fecha).toISOString();
 
-  if (variante === "detallada" || (variante === "auto" && vieja)) {
+  if (variante === "detallada") {
     return (
       <div
         className={cn(
           "flex items-start gap-2 rounded-xl px-3 py-2.5 text-sm",
           vieja ? "bg-aviso-50 text-aviso-700" : "bg-piedra-100 text-piedra-700",
-          variante === "auto" && "basis-full",
           className,
         )}
       >
