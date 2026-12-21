@@ -9,6 +9,7 @@ import { clasesBoton } from "@/components/ui/boton";
 import { IconoCategoria } from "@/components/ui/icono-categoria";
 import { Esqueleto, TituloSeccion } from "@/components/ui/varios";
 import { Carrusel } from "@/components/ui/carrusel";
+import { LetreroComoFunciona } from "@/components/navegacion/letrero-como-funciona";
 import { ProgresoLectura, type SeccionLectura } from "@/components/ui/progreso-lectura";
 import { Revelar } from "@/components/ui/revelar";
 import { EnlaceTarjeta, TarjetaEnlace } from "@/components/ui/tarjeta-enlace";
@@ -37,6 +38,7 @@ export default function Inicio() {
   return (
     <>
       <ProgresoLectura secciones={SECCIONES} alAsomar="portada" />
+      <LetreroComoFunciona />
 
       {/* Portada a sangre: la foto de Puno da contexto; el buscador es el protagonista */}
       {/* Con la lista de sugerencias abierta, la portada sube sobre las categorías superpuestas */}

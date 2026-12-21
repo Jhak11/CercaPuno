@@ -459,6 +459,91 @@
   }
 }
 
+/* ---------- Letrero colgante «¿Primera vez?» (inicio) ----------
+   Gira desde el borde del navbar (transform-origin arriba): cae y se balancea como un péndulo amortiguado. */
+@keyframes letrero-caer {
+  0% {
+    transform: translateY(-115%) rotate(0deg);
+  }
+  42% {
+    transform: translateY(0) rotate(7deg);
+  }
+  60% {
+    transform: rotate(-4.5deg);
+  }
+  75% {
+    transform: rotate(2.5deg);
+  }
+  88% {
+    transform: rotate(-2.5deg);
+  }
+  100% {
+    transform: rotate(-1.5deg);
+  }
+}
+@keyframes letrero-vaiven {
+  0%,
+  100% {
+    transform: rotate(-1.5deg);
+  }
+  30% {
+    transform: rotate(2deg);
+  }
+  65% {
+    transform: rotate(-3deg);
+  }
+}
+@keyframes letrero-recoger {
+  from {
+    transform: rotate(-1.5deg);
+  }
+  to {
+    transform: translateY(-130%) rotate(0deg);
+  }
+}
+.letrero {
+  transform-origin: top center;
+  transform: rotate(-1.5deg);
+  animation: letrero-caer 1.2s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+/* Ya colgado: sin animación de base (si no, la caída se repetiría al terminar el vaivén) */
+.letrero[data-asentado] {
+  animation: none;
+}
+.letrero[data-asentado]:hover,
+.letrero[data-asentado]:focus-within {
+  animation: letrero-vaiven 0.9s ease-in-out;
+}
+.letrero[data-recogiendo] {
+  animation: letrero-recoger 0.45s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+}
+/* La sección de destino se ilumina un instante al llegar (retroalimentación) */
+@keyframes resaltar-seccion {
+  from {
+    background-color: var(--color-cielo-100);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+.resaltar-seccion {
+  border-radius: 1.5rem;
+  animation: resaltar-seccion 1.6s ease-out 0.35s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .letrero,
+  .letrero[data-asentado]:hover,
+  .letrero[data-asentado]:focus-within,
+  .letrero[data-recogiendo] {
+    animation: none;
+  }
+  .resaltar-seccion {
+    animation-duration: 0.01s;
+    outline: 2px solid var(--color-cielo-500);
+    outline-offset: 0.5rem;
+  }
+}
+
 /* Portada de comercio sin foto: rombos andinos suaves sobre el azul del lago */
 .fondo-comercio {
   background-color: var(--color-lago-50);
