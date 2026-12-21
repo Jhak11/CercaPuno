@@ -29,7 +29,7 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/cuenta/pedido
     <>
       <AvisoUrl aviso={sp.aviso} mensajes={{ eliminada: "Pedido eliminado." }} />
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-piedra-700">Revisa las respuestas de los comercios y cierral pedido cuando encuentres el producto.</p>
+        <p className="text-piedra-700">Revisa las respuestas de los comercios y cierra el pedido cuando encuentres el producto.</p>
         <Link href="/pedidos/nuevo" className={clasesBoton("acento")}>
           <Megaphone /> Nuevo pedido
         </Link>

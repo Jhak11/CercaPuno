@@ -122,7 +122,7 @@ export async function PerfilCuenta({
         </div>
       </header>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
         <IndiceAjustes secciones={secciones} />
 
         <div className="min-w-0">
@@ -135,7 +135,7 @@ export async function PerfilCuenta({
             <dl className="divide-y divide-borde border-t border-borde">
               <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-4">
                 <dt className="text-sm text-piedra-600">Correo</dt>
-                <dd className="font-medium text-piedra-900">{cuenta.correo}</dd>
+                <dd className="min-w-0 break-all font-medium text-piedra-900">{cuenta.correo}</dd>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-4 py-4">
                 <div>

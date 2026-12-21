@@ -39,7 +39,7 @@ export function IndiceAjustes({ secciones }: { secciones: SeccionIndice[] }) {
   }, [secciones]);
 
   return (
-    <nav aria-label="Secciones de cuenta y ajustes" className="lg:sticky lg:top-[calc(var(--alto-cabecera,4rem)_+_1.5rem)] lg:self-start">
+    <nav aria-label="Secciones de cuenta y ajustes" className="min-w-0 lg:sticky lg:top-[calc(var(--alto-cabecera,4rem)_+_1.5rem)] lg:self-start">
       <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:block lg:space-y-0.5 lg:px-0">
         {secciones.map((s) => (
           <li key={s.id} className="shrink-0">

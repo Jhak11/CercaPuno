@@ -80,23 +80,26 @@ function NavCuentaConRuta({ conteo }: { conteo?: ConteoNotificaciones }) {
 
 function NavCuentaBase({ ruta, conteo }: { ruta: string; conteo?: ConteoNotificaciones }) {
   return (
-    <nav aria-label="Secciones de mi cuenta" className="-mx-4 mt-4 overflow-x-auto border-b border-borde px-4">
-      <ul className="flex gap-1">
-        {PESTANAS.map(({ href, etiqueta, Icono, conteo: clave, aviso }) => {
+    // Móvil: cuadrícula de 2 columnas con las 5 secciones a la vista (las pestañas con scroll ocultaban
+    // la sección activa). Desde sm: pestañas subrayadas en una fila.
+    <nav aria-label="Secciones de mi cuenta" className="mt-4 sm:-mx-4 sm:overflow-x-auto sm:border-b sm:border-borde sm:px-4">
+      <ul className="grid grid-cols-2 gap-2 sm:flex sm:gap-1">
+        {PESTANAS.map(({ href, etiqueta, Icono, conteo: clave, aviso }, i) => {
           const activo = ruta.startsWith(href);
           return (
-            <li key={href}>
+            <li key={href} className={cn("min-w-0 sm:shrink-0", i === PESTANAS.length - 1 && PESTANAS.length % 2 === 1 && "col-span-2")}>
               <Link
                 href={href}
                 aria-current={activo ? "page" : undefined}
                 className={cn(
-                  "-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 border-transparent px-3 py-3 font-medium text-piedra-700 hover:text-piedra-900",
-                  activo && "border-lago-700 text-lago-800",
+                  "relative flex min-h-11 items-center gap-2 rounded-lg border border-borde bg-white px-3 py-2 text-sm font-medium leading-tight text-piedra-700 hover:text-piedra-900",
+                  "sm:-mb-px sm:min-h-0 sm:whitespace-nowrap sm:rounded-none sm:border-0 sm:border-b-2 sm:border-transparent sm:bg-transparent sm:py-3 sm:text-base sm:leading-normal",
+                  activo && "border-lago-300 bg-lago-50 text-lago-800 sm:border-lago-700 sm:bg-transparent",
                 )}
               >
-                <Icono aria-hidden className="size-4" />
-                {etiqueta}
-                {clave && conteo && <InsigniaConteo n={conteo[clave]} etiqueta={aviso ?? ""} />}
+                <Icono aria-hidden className="size-4 shrink-0" />
+                <span className="min-w-0">{etiqueta}</span>
+                {clave && conteo && <InsigniaConteo n={conteo[clave]} etiqueta={aviso ?? ""} className="absolute -right-1.5 -top-1.5 sm:static" />}
               </Link>
             </li>
           );
